@@ -136,14 +136,16 @@ N = new mathematics; X = dropped.
 
 ## Status
 
-Updated Nov 29, 11:50 AM PT. Branch `cursor/tunnell-odd-geometry-class1-78b8`, commit f4ef5c1478. In this folder:
-`master.lean` (456,145 bytes; the whole proof, one `/- Section -/` marker per section, ends with
-`theorem OMA.solution`), `order.txt` (section order), `dyadic-interface.md` (interface of the structural count),
-`numerics/`. On the branch: `work/geometry-class1/` (master, `split.py`, `b.sh`, `sec.py`, `rep.py`).
-
-**The whole chain compiles, 105 sections, through `TunnellPublicGeometric` and `OMA.solution`. One `sorry` is
-left: `TunnellDyadicGluing.geom_height` (the structural count), handed to bc-a3163677.** `tools/lint.py` on the
-assembled file reports only that `sorry`.
+Updated Nov 29, 11:45 AM PT. **Done: the step proof passes the official check.**
+Branch `cursor/tunnell-odd-geometry-class1-78b8`, commit 879b024b34:
+`proofs/CongruentNumber.Tunnell_odd.R3.H4.R1.H1.R1.H2.lean`, 472,135 bytes (cap 524,288), no `sorry`.
+`OMA_FC=$PWD/.oma/formal-conjectures tools/check.sh proofs/CongruentNumber.Tunnell_odd.R3.H4.R1.H1.R1.H2.lean /tmp/verdict.json`
+gives `"verdict": "accepted"`, reason `kernel accepted; axioms within propext, Classical.choice, Quot.sound`;
+wall time 117 to 134 s on 8 cores (three runs); peak resident memory of the `lean` process 12.6 GB, of which
+5.9 GB anonymous and 6.7 GB file-backed (the mapped Mathlib oleans).
+In this folder: `master.lean` (identical to the proof file; one `/- Section -/` marker per section),
+`order.txt`, `dyadic-interface.md`, `TunnellJoinedGeometric.lean` (bc-a3163677), `DyadicOne.lean`,
+`SphereFacts.lean`, `numerics/`. On the branch: `work/geometry-class1/` (master, `split.py`, `b.sh`, `sec.py`, `rep.py`).
 
 | block | sections | state |
 |---|---|---|
@@ -154,7 +156,7 @@ assembled file reports only that `sorry`.
 | gluing | FilteredGlue, IdealGluings, OddGlueCoordinates, GlueMaximal, IdealFormBasis, BinaryPairModel, FramedGlue, GluePacket, IntegralPacket, GlueIsometry, GlueNorms, GeometricPacket | compile (factor 8) |
 | dyadic | ToricLocalSign (trimmed), QuaternionToricSum, RamifiedTwoTable, DyadicOne (bc-a3163677), RamifiedTwoOrder (`unit_criterion`), TwoProjectionTransport (`pair_criterion`) | compile |
 | sphere and balance | SphereFacts (lead), NormBalance (`frame_step`, `tau_balance`) | compile |
-| structural count | JoinedGeometric (`normShell`, `raw`, `geom`, `U0`, `V0`, `geom_height`) | definitions compile; `geom_height` is `sorry` (bc-a3163677, `dyadic-interface.md`) |
+| structural count | JoinedGeometric (`normShell`, `raw`, `geom`, `U0`, `V0`, `geom_height`) | compile (section by bc-a3163677) |
 | trace tail | GeometricCoefficient (with `twist_geom`: twist by 𝔓 preserves the count), RamifiedFrameFiber (`ambigEquiv` over the full 2-torsion), LineCoefficient, ReferenceGenus (characters (−2/p)), UniformBasis, TraceChoices, Rectangular*, LineIntegral, AnalyticLine, *Density*, OddTraceHeight, TraceDegree, TraceSeries, TraceHeight | compile |
 | public | SignedFinite (`shellPeriod` = 4ΣΦ), WindingTraceSource, PublicMoment (h = 2·#representatives, θ), PublicRectangle, PublicGeometric (`result` with U = U0/4, V = V0/16) | compile |
 
