@@ -1,11 +1,18 @@
-import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1
+import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1
 import Mathlib
 
-/-! For a cyclic extension the adelic norm index and the norm-one classes give the class formation. Its finite-place reciprocity maps satisfy the product formula on principal elements. Restrict these maps to global integral units. -/
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1
+/-!
+For a cyclic extension the adelic norm index and the norm-one classes give the class formation. Its finite-place reciprocity maps satisfy the product formula on principal elements. Restrict these maps to global integral units.
+
+This file merges the odd counterparts of several consecutive reductions of the even case
+(the tree under CongruentNumber.Tunnell_even.R1) into one step: the intermediate statements are
+proved here from the hypotheses below, with the original arguments.
+-/
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1
+section
 open NumberField IsDedekindDomain
 open scoped NumberField Classical TensorProduct IsMulCommutative
-
 def H1 : Prop :=
   ∀(D N:Type)[Field D][NumberField D][Field N][NumberField N][Algebra D N]
    [FiniteDimensional D N][IsGalois D N](g:Gal(N/D)),(∀ s,s∈Subgroup.zpowers g) →
@@ -15,6 +22,9 @@ def H1 : Prop :=
    let q:=QuotientGroup.mk' (Units.map (Algebra.TensorProduct.includeRight (R:=D) (A:=A) (B:=N)).toMonoidHom).range
    let a(s:Gal(N/D)):=Units.mapEquiv (Algebra.TensorProduct.congr (AlgEquiv.refl (R:=A) (A₁:=A)) s).toMulEquiv
    P.index=Module.finrank D N ∧ ∀ z:Tˣ,(∏ s:Gal(N/D),q (a s z))=1 → ∃ y:Tˣ,q (a g y / y)=q z
+
+section
+end
 
 def H2 : Prop :=
   (∀(D N:Type)[Field D][NumberField D][Field N][NumberField N][Algebra D N]
@@ -36,6 +46,9 @@ def H2 : Prop :=
   z∈(Units.map (algebraMap ℚ A).toMonoidHom).range ⊔
     (Units.map (Algebra.norm A (S:=A⊗[ℚ]CyclotomicField m ℚ))).range →
   m ∣ v.asIdeal.absNorm ^ n - 1)
+
+section
+end
 
 def H3 : Prop :=
   (∀ (D M:Type) [Field D] [NumberField D] [Field M] [NumberField M] [Algebra D M]
@@ -61,6 +74,9 @@ def H3 : Prop :=
       (∀ w:HeightOneSpectrum (𝓞 D),w≠v → z.val.2 w=1) →
       (z∈P ↔ ∃ y:(t.adicCompletion N)ˣ,Algebra.norm V (y:t.adicCompletion N)=x.val)
 
+section
+end
+
 def H4 : Prop :=
   ∀ (D N:Type) [Field D] [NumberField D] [Field N] [NumberField N] [Algebra D N]
     [FiniteDimensional D N] [IsAbelianGalois D N],(∀ i:InfinitePlace D,i.IsComplex) →
@@ -71,12 +87,16 @@ def H4 : Prop :=
       ∀ w:HeightOneSpectrum (𝓞 D), w≠v → (j v x).val.2 w=1) →
     ∀ x:Dˣ, ∏ᶠ v, QuotientGroup.mk' P (j v (Units.map (algebraMap D (v.adicCompletion D)).toMonoidHom x))=1
 
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1
+section
+end
 
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1
+section
 open NumberField IsDedekindDomain
 open scoped NumberField Classical TensorProduct IsMulCommutative
-
 private theorem fromProduct : H1 → ((∀(D N:Type)[Field D][NumberField D][Field N][NumberField N][Algebra D N]
    [FiniteDimensional D N][IsGalois D N](g:Gal(N/D)),(∀ s,s∈Subgroup.zpowers g) →
    let A:=AdeleRing (𝓞 D) D
@@ -93,7 +113,7 @@ private theorem fromProduct : H1 → ((∀(D N:Type)[Field D][NumberField D][Fie
      ∃ t:HeightOneSpectrum (𝓞 N),t.asIdeal.LiesOver v.asIdeal ∧ ∃ f:V→+*t.adicCompletion N,
       Continuous f ∧ (∀ c:D,f (c:V)=((algebraMap D N c:N):t.adicCompletion N)) ∧
       letI : Algebra V (t.adicCompletion N):=f.toAlgebra
-      ∀ x:Vˣ, σ v x=1 ↔ ∃ y:(t.adicCompletion N)ˣ,Algebra.norm V (y:t.adicCompletion N)=x.val) → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1.H1 := by
+      ∀ x:Vˣ, σ v x=1 ↔ ∃ y:(t.adicCompletion N)ˣ,Algebra.norm V (y:t.adicCompletion N)=x.val) → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1.H3 := by
   intro classes build
   obtain product := build classes
   intro D N _ _ _ _ _ _ _ complex
@@ -156,5 +176,15 @@ private theorem product : H2 → H3 → H4 → ((∀(D N:Type)[Field D][NumberFi
     change e (q (j v x))=1 ↔ _
     exact (map_eq_one_iff e e.injective).trans ((QuotientGroup.eq_one_iff _).trans (hk x (j v x) h1 h2 h3))
 
-theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1.H1 := fun a b c d => fromProduct a (product b c d)
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1
+set_option maxHeartbeats 1600000 in
+theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1 : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1.H3 := fun a b c d => fromProduct a (product b c d)
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1
+
+theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1.H3 :=
+  fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1 h1 h2 h3 h4
+
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1

@@ -1,10 +1,17 @@
-import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1
+import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1_H2_R1
 import Mathlib
 
-/-! Positive-degree lifts factor through a finite quotient when three prime norms add there. The Frobenius power-sum formula computes their difference, and inertia descent puts its trace in the relative norm subgroup. -/
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1
-open scoped Classical
+/-!
+Positive-degree lifts factor through a finite quotient when three prime norms add there. The Frobenius power-sum formula computes their difference, and inertia descent puts its trace in the relative norm subgroup.
 
+This file merges the odd counterparts of several consecutive reductions of the even case
+(the tree under CongruentNumber.Tunnell_even.R1) into one step: the intermediate statements are
+proved here from the hypotheses below, with the original arguments.
+-/
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1_H2_R1_H1_R1
+section
+open scoped Classical
 def H1 : Prop :=
   ∀ (G : ProfiniteGrp.{0}) (A : Rep.{0} ℤ G),
   let S := ClosedSubgroup G
@@ -31,6 +38,9 @@ def H1 : Prop :=
   (∀ (s t : U H) (x y z : B H), R s x.val → R t y.val → R (s*t) z.val →
     z - x - y ∈ W) →
   ∃ r : Additive Q →+ B H ⧸ W, ∀ (s : U H) (x : B H), R s x.val → r (Additive.ofMul (s : Q)) = x
+
+section
+end
 
 def H2 : Prop :=
   ∀ (G : ProfiniteGrp.{0}) (A : Rep.{0} ℤ G),
@@ -62,6 +72,9 @@ def H2 : Prop :=
     (∀ i, d (g i).val = 1) ∧ unit x ∧ (∀ i, unit (y i)) ∧
     A.ρ f.val x - x = ∑ i, (A.ρ (g i).val (y i) - y i) ∧ tr I L x = a+b-c
 
+section
+end
+
 def H3 : Prop :=
   ∀ (G : ProfiniteGrp) (A : Rep ℤ G),
   let S := ClosedSubgroup G
@@ -88,7 +101,11 @@ def H3 : Prop :=
   A.ρ f.val x - x = ∑ i, (A.ρ (g i).val (y i) - y i) →
   ∃ b : B J, tr H J b.val = tr I L x
 
-theorem main : H1 → H2 → H3 → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1.H1 := by
+section
+end
+
+set_option maxHeartbeats 1600000 in
+theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 : H1 → H2 → H3 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1_H2_R1.H1 := by
   intro lift correction descent
   intro G A
   dsimp only
@@ -107,4 +124,12 @@ theorem main : H1 → H2 → H3 → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H
   intro s n F b a x de sh tb va th
   exact hr s x ⟨n,F,b,a,de,sh,tb,va,th⟩
 
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1_H2_R1_H1_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1_H2_R1_H1_R1
+
+theorem main : H1 → H2 → H3 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1_H2_R1.H1 :=
+  fun h1 h2 h3 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3
+
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1_H2_R1_H1_R1

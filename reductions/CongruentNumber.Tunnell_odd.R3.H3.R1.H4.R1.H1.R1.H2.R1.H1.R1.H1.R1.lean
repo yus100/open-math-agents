@@ -1,12 +1,19 @@
-import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1
+import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H2_R1_H1_R1
 import Mathlib
 
-/-! A primitive local Gaussian division point determines its global analytic division field. A sufficiently deep lift of a nontorsion point has a nonabelian completion in its relative Kummer extension. -/
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1
+/-!
+A primitive local Gaussian division point determines its global analytic division field. A sufficiently deep lift of a nontorsion point has a nonabelian completion in its relative Kummer extension.
+
+This file merges the odd counterparts of several consecutive reductions of the even case
+(the tree under CongruentNumber.Tunnell_even.R1) into one step: the intermediate statements are
+proved here from the hypotheses below, with the original arguments.
+-/
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H2_R1_H1_R1_H1_R1
+section
 open Set hiding inclusion
 open Module Function Complex NumberField IsDedekindDomain IsLocalRing IntermediateField MeasureTheory WeierstrassCurve WeierstrassCurve.Affine
 open scoped Classical NumberField
-
 set_option maxHeartbeats 2700000 in
 def H1 : Prop :=
 ∀ (n p:ℕ) (hp:p.Prime),0<n → 3<p → p%4=1 → ¬p∣2*n → ∀ q:GaussianInt,q.norm.natAbs=p →
@@ -27,6 +34,9 @@ def H1 : Prop :=
     let P:=WeierstrassCurve.Affine.Point.some x y k
     addOrderOf P=p^(r+1) ∧ a.re • P+a.im • (.some (-x) ((f j:N)*y) l)=0
 
+section
+end
+
 set_option maxHeartbeats 2700000 in
 def H2 : Prop :=
 ∀(n p:ℕ)(hp:p.Prime),0<n→p%4=1→¬p∣2*n→∀(M:PeriodPair),M.ω₁=((∫x in Ioi (n:ℝ),(Real.sqrt (x^3-(n:ℝ)^2*x))⁻¹):ℝ)→M.ω₂=I*M.ω₁→∀q:GaussianInt,q.norm.natAbs=p→
@@ -45,6 +55,9 @@ let V:=((⟨0,0,0,-(n:K)^2,0⟩:WeierstrassCurve K).baseChange D).toAffine
 adjoin K {x,y}=⊤∧addOrderOf P=m∧a.re•P+a.im•Point.some (-x) _ l=0∧let O:=s.adicCompletionIntegers D;let L:=s.adicCompletion D
 ∃τ:O,(τ:L)=(-x/y:D)∧maximalIdeal O=Ideal.span {τ}∧1<Valued.v (x:L)
 
+section
+end
+
 def H3 : Prop :=
 ∀(n p:ℕ),0<n→p.Prime→p%4=1→¬p∣2*n→∀q:GaussianInt,q.norm.natAbs=p→
   let K:=ℚ⟮I⟯;∀[NumberField K](i:K),(i:ℂ)=I→∀(v:HeightOneSpectrum (𝓞 K))(z:𝓞 K),z∈v.asIdeal→(z:K)=q.re+q.im*i→
@@ -55,6 +68,9 @@ def H3 : Prop :=
   a.re•Point.some x y h+a.im•Point.some (-x) _ l=Point.map (Algebra.ofId K N) P→
   let k:=v.adicCompletion K;let E:=j.adicCompletion N
   ∀g:k→+*E,Continuous g→(∀b:K,g (b:k)=(algebraMap K N b:E))→letI:=g.toAlgebra;¬IsAbelianGalois k E
+
+section
+end
 
 set_option maxHeartbeats 2700000 in
 def H4 : Prop :=
@@ -70,6 +86,9 @@ def H4 : Prop :=
   ∃u b:N,adjoin D {u,b}=⊤∧cm K N i u b (Point.map (Algebra.ofId K N) P)∧
     ∃Q:((W D).baseChange D).toAffine.Point,cm D N (algebraMap K D i) u b (Point.map (Algebra.ofId D N) Q)
 
+section
+end
+
 theorem specified {K T:Type}[Field K][Field T][NumberField K][NumberField T][Algebra K T]
     (v:HeightOneSpectrum (𝓞 K))(w:HeightOneSpectrum (𝓞 T))(z:𝓞 K)
     (unique:∀b≠v,z∉b.asIdeal)(mem:algebraMap (𝓞 K) (𝓞 T) z∈w.asIdeal) : w.asIdeal.LiesOver v.asIdeal := by
@@ -82,14 +101,17 @@ theorem changeOrder {F:Type}[Field F]{V:WeierstrassCurve F}(d e:DecidableEq F)(Z
     (letI:=d;addOrderOf Z=m)→(letI:=e;addOrderOf Z=m) := by
   cases Subsingleton.elim d e
   exact id
+
 theorem changeRelation {F:Type}[Field F]{V:WeierstrassCurve F}(d e:DecidableEq F)(q:GaussianInt)(Z Y P:V.toAffine.Point) :
     (letI:=d;q.re•Z+q.im•Y=P)→(letI:=e;q.re•Z+q.im•Y=P) := by
   cases Subsingleton.elim d e
   exact id
+
 theorem relationAtOne {F:Type}[Field F]{V:WeierstrassCurve F}[d:DecidableEq F](q:GaussianInt)(Z Y P:V.toAffine.Point) :
     (q^(0+1)).re•Z+(q^(0+1)).im•Y=P→q.re•Z+q.im•Y=P := by
   rw [show q^(0+1)=q from pow_one q]
   exact id
+
 theorem changeMap {B F:Type}[Field B][Field F][Algebra B F][IsScalarTower B B F](V:WeierstrassCurve B)(P:(V.baseChange B).toAffine.Point)
     (dB eB:DecidableEq B)(dF eF:DecidableEq F) :
     (letI:=dB;letI:=dF;Point.map (W':=V.toAffine) (Algebra.ofId B F) P) =
@@ -98,8 +120,8 @@ theorem changeMap {B F:Type}[Field B][Field F][Algebra B F][IsScalarTower B B F]
   cases Subsingleton.elim dF eF
   rfl
 
-set_option maxHeartbeats 8500000 in
-theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1.H1 := by
+set_option maxHeartbeats 68000000 in
+theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H2_R1_H1_R1.H1 := by
   intro primitive ordinary depth lift
   refine fun n hn M m₁ m₂ nt p hp split good q hq=>?_
   let K:=ℚ⟮I⟯
@@ -166,4 +188,13 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_
     letI:=va
     apply nonab r (Nat.lt_succ_self B) N j (Ideal.LiesOver.trans j.asIdeal v.asIdeal a.asIdeal) u b hu lu
     exact ku.trans (changeMap (W K) P (inferInstance:DecidableEq K) (inferInstance:DecidableEq K) (inferInstance:DecidableEq N) (Classical.decEq N))
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H2_R1_H1_R1_H1_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H2_R1_H1_R1_H1_R1
+
+theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H2_R1_H1_R1.H1 :=
+  fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4
+
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H2_R1_H1_R1_H1_R1

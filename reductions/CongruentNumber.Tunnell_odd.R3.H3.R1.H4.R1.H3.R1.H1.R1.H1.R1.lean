@@ -1,15 +1,25 @@
-import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1
+import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1
 import Mathlib
 
+/-!
+The S-unit logarithmic lattice gives the quotient of its fixed-unit index by its norm-one index. The supported-idèle exact sequence and the finite and infinite local factors then compute the norm index for the cyclic idèle classes.
 
-/-! The S-unit logarithmic lattice gives the quotient of its fixed-unit index by its norm-one index. The supported-idèle exact sequence and the finite and infinite local factors then compute the norm index for the cyclic idèle classes. -/
+This file merges the odd counterparts of several consecutive reductions of the even case
+(the tree under CongruentNumber.Tunnell_even.R1) into one step: the intermediate statements are
+proved here from the hypotheses below, with the original arguments.
+-/
 
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1
-
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1_H1_R1
 section
-
 open NumberField IsDedekindDomain
 open scoped NumberField TensorProduct Classical
+open NumberField IsDedekindDomain
+open scoped NumberField TensorProduct Classical
+open NumberField IsDedekindDomain
+open scoped NumberField TensorProduct Classical
+open NumberField IsDedekindDomain
+open scoped NumberField TensorProduct Classical
+section
 
 def H1 : Prop :=
   (
@@ -29,12 +39,12 @@ def H1 : Prop :=
     0<u.1 → 0<u.2 → 0<v.1 → 0<v.2 → 0<w.1 ∧ 0<w.2 ∧ v.1*u.2*w.2=v.2*u.1*w.1
 )
 
+section
+end
+
 end
 
 section
-
-open NumberField IsDedekindDomain
-open scoped NumberField TensorProduct Classical
 
 def H2 : Prop :=
   (
@@ -73,12 +83,12 @@ def H2 : Prop :=
    (idx C).1=P.index
 )
 
+section
+end
+
 end
 
 section
-
-open NumberField IsDedekindDomain
-open scoped NumberField TensorProduct Classical
 
 def H3 : Prop :=
   (
@@ -103,12 +113,12 @@ def H3 : Prop :=
    ∃ u:MulDistribMulAction G U,letI:=u; ∀s:G,∀x:U,((s•x).val:N)=s (x.val:N)
 )
 
+section
+end
+
 end
 
 section
-
-open NumberField IsDedekindDomain
-open scoped NumberField TensorProduct Classical
 
 def H4 : Prop :=
   (
@@ -141,9 +151,13 @@ def H4 : Prop :=
    0<h ∧ 0<k ∧ h=k*∏t:MulAction.orbitRel.Quotient G X,Nat.card (MulAction.stabilizer G t.out)
 )
 
+section
 end
 
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1
+end
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1_H1_R1
 
 section
 open NumberField IsDedekindDomain
@@ -151,12 +165,12 @@ open scoped TensorProduct NumberField Classical
 open scoped NumberField TensorProduct Classical
 
  
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1_H1_R1
+section
 open NumberField IsDedekindDomain
 open scoped NumberField TensorProduct Classical
 noncomputable section
-
-
 
 theorem deriveSupportedIdeleClasses : (
 ∀ (K L:Type) [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L] [FiniteDimensional K L] [IsGalois K L],
@@ -198,12 +212,14 @@ theorem deriveSupportedIdeleClasses : (
    let b:=q.comp ((a g).toMonoidHom / MonoidHom.id Tˣ)
    let k:=b.range.relIndex (n.ker.map q)
    0<k ∧ P.index=Module.finrank D N*k
-) → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1.H1 := by
+) → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1.H1 := by
   intro units supported D N _ _ _ _ _ _ _ g gen
   exact supported D N g gen (units D N)
 
 end
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1_H1_R1
 
 end
 
@@ -559,8 +575,19 @@ end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_
 
 end
 
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1
-theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1.H1 :=
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1_H1_R1
+section
+set_option maxHeartbeats 1600000 in
+theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1 : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1.H1 :=
   fun v1 v2 v3 v4 =>
-    (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1.deriveSupportedIdeleClasses v2.1 (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1.deriveSupportedIdeleHerbrand v1 v2.2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H3_R1.deriveSupportedClassLocalFactors v3 v4)))
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1
+    (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1_H1_R1.deriveSupportedIdeleClasses v2.1 (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1.deriveSupportedIdeleHerbrand v1 v2.2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H3_R1.deriveSupportedClassLocalFactors v3 v4)))
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1_H1_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1_H1_R1
+
+theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1.H1 :=
+  fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1 h1 h2 h3 h4
+
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1_H1_R1

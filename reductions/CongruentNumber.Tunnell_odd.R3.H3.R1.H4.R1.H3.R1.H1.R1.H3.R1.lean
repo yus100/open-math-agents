@@ -1,15 +1,26 @@
-import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1
+import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1
 import Mathlib
 
+/-!
+Start with a finite support for ramification and ideal classes. Auxiliary split primes separate the local powers of supported units. The principal ideles convert this separation to a subgroup equality.
 
-/-! Start with a finite support for ramification and ideal classes. Auxiliary split primes separate the local powers of supported units. The principal ideles convert this separation to a subgroup equality. -/
+This file merges the odd counterparts of several consecutive reductions of the even case
+(the tree under CongruentNumber.Tunnell_even.R1) into one step: the intermediate statements are
+proved here from the hypotheses below, with the original arguments.
+-/
 
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1
-
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1_H3_R1
 section
-
 open NumberField IsDedekindDomain
 open scoped NumberField Classical TensorProduct IsMulCommutative
+open NumberField IsDedekindDomain
+open scoped NumberField Classical TensorProduct IsMulCommutative
+open NumberField IsDedekindDomain
+open scoped NumberField TensorProduct Classical
+open NumberField IsDedekindDomain
+open scoped NumberField TensorProduct Classical
+open scoped NumberField Classical TensorProduct IsMulCommutative
+section
 
 def H1 : Prop :=
   (
@@ -29,12 +40,12 @@ def H1 : Prop :=
         ∃ z:E,z^p=algebraMap D E x.val.val)
 )
 
+section
+end
+
 end
 
 section
-
-open NumberField IsDedekindDomain
-open scoped NumberField Classical TensorProduct IsMulCommutative
 
 def H2 : Prop :=
   (
@@ -64,12 +75,12 @@ def H2 : Prop :=
       ∃ y:(v.val.adicCompletionIntegers D)ˣ, ((y.val.val:v.val.adicCompletion D)^p)*(x.val.val:v.val.adicCompletion D)=(u v).val.val)
 )
 
+section
+end
+
 end
 
 section
-
-open NumberField IsDedekindDomain
-open scoped NumberField TensorProduct Classical
 
 def H3 : Prop :=
   (
@@ -86,13 +97,12 @@ def H3 : Prop :=
     (∀v:V,v∉S∪T → (Units.map (v.adicCompletionIntegers D).subtype.toMonoidHom).range≤norm (v.adicCompletion D))) → j.range⊔(Units.map (Algebra.norm A (S:=A⊗[D]M))).range=⊤
 )
 
+section
+end
+
 end
 
 section
-
-open NumberField IsDedekindDomain
-open scoped NumberField TensorProduct Classical
-open scoped NumberField Classical TensorProduct IsMulCommutative
 
 def H4 : Prop :=
   (
@@ -122,9 +132,13 @@ def H4 : Prop :=
        (∀ v∈S,∃ y:v.adicCompletion D,y^p=(x.val.val:v.adicCompletion D)) → ∃ y:W,y^p=x) → (U S T).comap j=(powMonoidHom p:W→*W).range.map W.subtype)
 )
 
+section
 end
 
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1
+end
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1_H3_R1
 
 section
 open NumberField IsDedekindDomain
@@ -183,7 +197,7 @@ theorem deriveAuxiliarySplitPrimes : (
    ∀ S T:Finset V,let W:=(↑(S∪T):Set V).unit D
      (J (S∪T)).comap j=W ∧ ((∀ x:W,(∀ w:InfinitePlace D,∃ y:w.Completion,y^p=(x.val.val:w.Completion)) →
        (∀ v∈S,∃ y:v.adicCompletion D,y^p=(x.val.val:v.adicCompletion D)) → ∃ y:W,y^p=x) → (U S T).comap j=(powMonoidHom p:W→*W).range.map W.subtype)
-) → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1.H3 := by
+) → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1.H3 := by
   intro seed separate principal lower
   have separate := separate lower
   intro D _ _ E _ _
@@ -421,8 +435,19 @@ end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_
 
 end
 
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1
-theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1.H3 :=
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1_H3_R1
+section
+set_option maxHeartbeats 1600000 in
+theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1 : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1.H3 :=
   fun v1 v2 v3 v4 =>
     (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R1_H3_R1.deriveAuxiliarySplitPrimes v2.1 (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R1_H3_R1_H2_R1.deriveLocalUnitApproximation (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R1_H3_R1_H2_R1_H1_R1.deriveCyclicRadicalLocalization v1 v2.2) (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R1_H3_R1_H2_R1_H2_R1.deriveKummerLocalRootDetection v4.1 v3)) v4.2)
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1_H3_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1_H3_R1
+
+theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1.H3 :=
+  fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1 h1 h2 h3 h4
+
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1_H3_R1

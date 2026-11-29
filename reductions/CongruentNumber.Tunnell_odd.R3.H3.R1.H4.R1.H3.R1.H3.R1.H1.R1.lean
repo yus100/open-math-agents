@@ -1,17 +1,27 @@
-import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H3_R1
+import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H3_R1
 import Mathlib
 
-/-! The local order of a norm gives a cyclotomic obstruction for an unsplit prime-degree extension. Prime-degree layers then detect a general cyclic norm. -/
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H3_R1_H1_R1
+/-!
+The local order of a norm gives a cyclotomic obstruction for an unsplit prime-degree extension. Prime-degree layers then detect a general cyclic norm.
+
+This file merges the odd counterparts of several consecutive reductions of the even case
+(the tree under CongruentNumber.Tunnell_even.R1) into one step: the intermediate statements are
+proved here from the hypotheses below, with the original arguments.
+-/
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H3_R1_H1_R1
+section
 open NumberField IsDedekindDomain
 open scoped NumberField TensorProduct IsMulCommutative
-
 def H1 : Prop :=
   ∀ (E : Type) [Field E] [NumberField E] (t : HeightOneSpectrum (𝓞 E)) (v : HeightOneSpectrum (𝓞 ℚ)),
     t.asIdeal.LiesOver v.asIdeal → ∀ (f : v.adicCompletion ℚ →+* t.adicCompletion E), Continuous f →
     letI : Algebra (v.adicCompletion ℚ) (t.adicCompletion E) := f.toAlgebra
     ∀ y : (t.adicCompletion E)ˣ, WithZero.log (Valued.v (Algebra.norm (v.adicCompletion ℚ) y.val)) =
       (t.asIdeal.inertiaDeg (𝓞 ℚ) : ℤ) * WithZero.log (Valued.v y.val)
+
+section
+end
 
 def H2 : Prop :=
   (∀ (D M:Type) [Field D] [NumberField D] [Field M] [NumberField M] [Algebra D M]
@@ -36,6 +46,9 @@ def H2 : Prop :=
   ∃ z:Aˣ, z.val.1=1 ∧ (∀ w:HeightOneSpectrum (𝓞 D), w≠v → z.val.2 w=1) ∧
     z∉(Units.map (algebraMap D A).toMonoidHom).range ⊔ (Units.map (Algebra.norm A (S:=A⊗[D]N))).range
 
+section
+end
+
 def H3 : Prop :=
   (∀ (D M:Type) [Field D] [NumberField D] [Field M] [NumberField M] [Algebra D M]
   [FiniteDimensional D M] [IsAbelianGalois D M], let A:=AdeleRing (𝓞 D) D
@@ -57,10 +70,22 @@ def H3 : Prop :=
   ∀(x:Vˣ)(z:Aˣ),z.val.1=1 → z.val.2 v=x.val → (∀ w:HeightOneSpectrum (𝓞 D),w≠v → z.val.2 w=1) →
     z∈P → x∈(Units.map (Algebra.norm V (S:=V⊗[D]N))).range
 
-theorem main : H1 → H2 → H3 → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H3_R1.H1 := by
+section
+end
+
+set_option maxHeartbeats 1600000 in
+theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H3_R1_H1_R1 : H1 → H2 → H3 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H3_R1.H1 := by
   intro valuation prime induction lattice rational localIndex
   apply induction _ localIndex (prime lattice rational valuation)
   intro D N _ _ _ _ _ _ _
   exact (lattice D N).1
 
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H3_R1_H1_R1
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H3_R1_H1_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H3_R1_H1_R1
+
+theorem main : H1 → H2 → H3 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H3_R1.H1 :=
+  fun h1 h2 h3 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H3_R1_H1_R1 h1 h2 h3
+
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H3_R1_H1_R1

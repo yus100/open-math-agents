@@ -1,12 +1,22 @@
-import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1
+import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1
 import Mathlib
 
-/-! A cyclic Kummer extension has a tame Galois character at a distinguished prime. Global good reduction accounts for primes away from the residue characteristic. The finite Artin map and Hilbert 90 descend the character to the first division field. -/
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1
+/-!
+A cyclic Kummer extension has a tame Galois character at a distinguished prime. Global good reduction accounts for primes away from the residue characteristic. The finite Artin map and Hilbert 90 descend the character to the first division field.
+
+This file merges the odd counterparts of several consecutive reductions of the even case
+(the tree under CongruentNumber.Tunnell_even.R1) into one step: the intermediate statements are
+proved here from the hypotheses below, with the original arguments.
+-/
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H2_R1
+section
 open Set hiding inclusion
 open MeasureTheory Complex NumberField IsDedekindDomain IntermediateField IsLocalRing WeierstrassCurve.Affine
 open scoped Classical NumberField
-
+open Complex
+open IsDedekindDomain NumberField
+open scoped Classical NumberField
 set_option maxHeartbeats 3000000 in
 def H1 : Prop :=
   ∀n:ℕ,0<n→∀M:PeriodPair,M.ω₁=((∫x in Ioi (n:ℝ),(Real.sqrt (x^3-(n:ℝ)^2*x))⁻¹):ℝ)→M.ω₂=I*M.ω₁→
@@ -31,7 +41,9 @@ let m:=maximalIdeal O;let k₀:=ZMod p
 (∀t:Gal(C/L),t∈Subgroup.zpowers σ)∧Function.Surjective κ∧
 ∀(a:C≃+*C)(l:k₀),(a=μ∧l=k∨a=σ.toRingEquiv∧l=1)→(∀z,Valued.v (a z)=Valued.v z)∧∃s:E≃+*E,(∀z,s (g z)=g (a z))∧∀b c:Gal(E/C),(∀z,s (b z)=c (s z))→(κ c).toAdd=l*(κ b).toAdd
 
-open Complex
+section
+end
+
 set_option maxHeartbeats 1500000 in
 def H2 : Prop :=
   ∀(Ω:Type)[Field Ω][CharZero Ω][IsAlgClosed Ω][Algebra.IsAlgebraic ℚ Ω](K:Type)[Field K][NumberField K][Algebra K Ω](n:ℕ),0<n→
@@ -41,8 +53,9 @@ Module.finrank D N∣p^r→let W:WeierstrassCurve D:=⟨0,0,0,-(n:D)^2,0⟩
 adjoin D {x,y}=⊤→p^r•(Point.some x y h)=Point.baseChange (W':=W.toAffine) D N P→
 ∀(v:HeightOneSpectrum (𝓞 D))(j:HeightOneSpectrum (𝓞 N)),(p:𝓞 D)∉v.asIdeal→j.asIdeal.LiesOver v.asIdeal→j.asIdeal.ramificationIdx (𝓞 D)=1
 
-open IsDedekindDomain NumberField
-open scoped Classical NumberField
+section
+end
+
 private theorem descend {A B k:Type*} [AddCommGroup A] [AddCommGroup B] [Field k]
     (N:A→+B) (s d:A→+A) (D:B→+B) (q:k) (hq:q≠1)
     (hN:∀ x,N (d x)=D (N x))
@@ -193,7 +206,7 @@ theorem obtain_character
     exact (congrArg₂ (·-·) hU hbase).trans (sub_zero 0)
 
 set_option maxHeartbeats 1400000 in
-theorem finish (law:OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1.H1)
+theorem finish (law:OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1.H1)
     {K T D N:Type} [Field K] [Field T] [NumberField T] [Field D] [NumberField D] [Field N] [NumberField N]
     [Algebra K T] [Algebra T D] [Algebra D N] (w:HeightOneSpectrum (𝓞 T)) (v:HeightOneSpectrum (𝓞 D))
     {p:ℕ} (hp:p.Prime) (hsplit:p%4=1)
@@ -280,9 +293,8 @@ let m:=maximalIdeal O;let k₀:=ZMod p
 
   exact ⟨τ,δ,k,χ,span,tangent,ord,hnz,eig,kill⟩
 
-
 set_option maxHeartbeats 1300000 in
-theorem step (law:OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1.H1) {K Ω:Type}[Field K][NumberField K][Field Ω][Algebra K Ω] (A:ℕ→IntermediateField K Ω)
+theorem step (law:OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1.H1) {K Ω:Type}[Field K][NumberField K][Field Ω][Algebra K Ω] (A:ℕ→IntermediateField K Ω)
     (decD:∀r:ℕ,DecidableEq (A r))(decN:∀(r:ℕ)(N:IntermediateField (A r) Ω),DecidableEq N)
     {n p J:ℕ}(hp:p.Prime)(hsplit:p%4=1)(hlarge:J<p)
     (hJ:∀p>J,p.Prime→∀(r:ℕ)(D:IntermediateField K Ω)[NumberField D](N:IntermediateField D Ω)[NumberField N][IsGalois D N][dD:DecidableEq D][dN:DecidableEq N],
@@ -338,9 +350,8 @@ let m:=maximalIdeal O;let k₀:=ZMod p
     · exact hJ p hlarge hp (r+1) D N deg x y xy P hgen hmul i j mem hj
   · exact finish (K:=K) (N:=N) law w v hp hsplit localData
 
-
-set_option maxHeartbeats 4900000 in
-theorem main : H1 → H2 → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1.H2 := by
+set_option maxHeartbeats 39200000 in
+theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1 : H1 → H2 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1.H2 := by
   intro geom away law n hn M h₁ h₂ nontorsion
   let K:=ℚ⟮I⟯
   let Ω:=algebraicClosure K ℂ
@@ -360,4 +371,12 @@ theorem main : H1 → H2 → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2
   exact step (K:=K) (Ω:=Ω) (n:=n) law A (fun r=>inferInstance) (fun r N=>inferInstance) hp hsplit ((le_max_right _ _).trans_lt hlarge) hJ w
     (@hB p ((le_max_left _ _).trans_lt hlarge) hp hsplit hgood q hq hT w z hz hez)
 
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H2_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H2_R1
+
+theorem main : H1 → H2 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1.H2 :=
+  fun h1 h2 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1 h1 h2
+
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H2_R1
