@@ -49,13 +49,13 @@ TunnellGenusMap
 TunnellPrincipalGenus
 TunnellPairComponents
 TunnellAntiGenus
-TunnellReferenceGenus
 TunnellRamifiedPlane
 TunnellOddDiscriminant
 TunnellRamifiedLines
 TunnellAllRamifiedLines
 TunnellRamifiedSwitch
 TunnellSwitchComponents
+TunnellTwoPrime
 TunnellFilteredGlue
 TunnellIdealGluings
 TunnellTwoProjection

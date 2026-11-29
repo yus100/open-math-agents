@@ -4429,51 +4429,6 @@ end TunnellAntiGenus
 end
 
 
-/- TunnellReferenceGenus -/
-section
-namespace TunnellReferenceGenus
-open TunnellShell TunnellHurwitz TunnellIdealHNF TunnellEmbeddedIdeals TunnellToricClass TunnellToricLocal
-open TunnellClassThetaCount TunnellFrameNorm TunnellIntertwinerTheta TunnellIdealGenerators TunnellPairComponents
-open TunnellProperClassGroup TunnellGenusMap TunnellGenusCharacter TunnellIdealThetaExpansion TunnellToric
-noncomputable section
-theorem reference {d : ℕ} (hn : Squarefree d) (hd : d%4=1) (h2 : d%4=1 ∧ 1<d) {v : Triple} (hv : v∈shell d) :
-    ∃ (C : Ideal (R d)) (hC : C≠⊥) (a : Q), a≠0 ∧ a∈J (-v) v ∧
-      image hv C=line a*J v (-v) ∧
-      ∀ p : ↥d.primeFactors, letI : Fact p.val.Prime := ⟨Nat.prime_of_mem_primeFactors p.property⟩
-      ((genus hn h2 hv (cls hn h2 hv hC) p:ℤˣ):ℤ)=quadraticChar (ZMod p.val) (-1) := by
-  have hw := shell_neg hv
-  obtain ⟨a,ha,h0,e⟩ := intertwine (-v) v hw hv
-  have hA : a∈J (-v) v := ⟨ha,e⟩
-  let A : IntegralIdeal v := ⟨line a*J v (-v),from_embedding hn h2 hv hw hA h0⟩
-  let C := preimage hv A
-  have hC : C≠⊥ := preimage_ne_bot hn h2 hv _
-  have H : image hv C=line a*J v (-v) := image_preimage hn h2 hv A
-  refine ⟨C,hC,a,h0,hA,H,?_⟩
-  intro p
-  letI : Fact p.val.Prime := ⟨Nat.prime_of_mem_primeFactors p.property⟩
-  have hpd := Nat.dvd_of_mem_primeFactors p.property
-  have hp2 : p.val≠2 := by intro e; rw [e] at hpd; omega
-  let x := good (p:=p.val) hn h2 hC
-  have hx : (valence x:ZMod p.val)≠0 := good_nonzero hn h2 hC
-  have xmem : embed d v hv x.val∈line a*J v (-v) := H ▸ ⟨x.val,x.property,rfl⟩
-  obtain ⟨q,hq,he⟩ := Submodule.mem_span_singleton_mul.mp xmem
-  obtain ⟨q,rfl⟩ := (show q∈J v (-v) from hq).1
-  have hanti := (show hamZ q∈J v (-v) from hq).2
-  rw [pure_neg,neg_mul] at hanti
-  have ee := congrArg Quaternion.normSq he
-  rw [map_mul,norm_ham,frame_norm hn h2 hv hw hC hA H,norm_embed hv,norm_valZ hn h2 hC x] at ee
-  have eZ : (normI C:ℤ)*TunnellHurwitzFour.nr q=valence x*(normI C:ℤ) := by exact_mod_cast ee
-  have eq : (TunnellHurwitzFour.nr q:ℤ)=valence x := by
-    rw [mul_comm (valence x:ℤ)] at eZ
-    exact mul_left_cancel₀ (show (normI C:ℤ)≠0 by exact_mod_cast (normI_positive (by omega) C hC).ne') eZ
-  have hq0 : ((TunnellHurwitzFour.nr q:ℤ):ZMod p.val)≠0 := by simpa only [eq,Int.cast_natCast] using hx
-  rw [genus_eval,charI_eq hn h2 (hpd.trans (dvd_mul_left d 2)) hC x hx]
-  simpa only [eq,Int.cast_natCast] using TunnellAntiGenus.anti_char hp2 hn (hpd.trans (dvd_mul_left d 2)) hv (neg_eq_iff_eq_neg.mp hanti) hq0
-end
-end TunnellReferenceGenus
-end
-
-
 /- TunnellRamifiedPlane -/
 section
 namespace TunnellRamifiedPlane
@@ -4830,6 +4785,112 @@ theorem fixed_components {n a : ℕ} (hn : Squarefree n) (h2 : n%4=1 ∧ 1<n) {v
     rw [mul_assoc I,hcomm,←mul_assoc I,←mul_assoc U,←mul_assoc U,hKI,hR]
 end
 end TunnellSwitchComponents
+end
+
+
+/- TunnellTwoPrime -/
+section
+namespace TunnellTwoPrime
+open TunnellShell TunnellHurwitz TunnellToricClass TunnellToricLocal TunnellEmbeddedIdeals TunnellRamifiedClasses
+open TunnellIdealHNF TunnellPairComponents TunnellRamifiedSwitch TunnellSwitchComponents
+noncomputable section
+def p2Data {n : ℕ} (ho : Odd n) : Data n :=
+  ⟨1,2,1,by decide,by decide,by decide,by
+    obtain ⟨k,hk⟩ := ho
+    exact ⟨k+1,by rw [hk]; push_cast; ring⟩⟩
+lemma P2_hnf {n : ℕ} (ho : Odd n) : P2 n=ideal (p2Data ho) := by
+  have h := hnf_eq2 ho (p2Data ho) rfl (one_dvd n)
+  change ideal (p2Data ho)=principal ((1:ℕ):TunnellIdealHNF.R n)*(P2 n*ram n 1) at h
+  have e : ram n 1=⊤ := by rw [ram,principal,Nat.cast_one,Ideal.span_singleton_one,top_sup_eq]
+  rw [h,e,Ideal.mul_top,Nat.cast_one,principal,Ideal.span_singleton_one,Ideal.top_mul]
+lemma P2_conj {n : ℕ} (ho : Odd n) : conjugate (P2 n)=P2 n := by
+  rw [P2_hnf ho]; ext z; change star z∈ideal (p2Data ho) ↔ _
+  simp only [mem_ideal,p2Data,Zsqrtd.im_star,Zsqrtd.re_star,dvd_neg,Nat.cast_one,one_mul,Nat.cast_ofNat,isUnit_one,IsUnit.dvd,true_and]
+  constructor <;> rintro ⟨k,hk⟩ <;> first | exact ⟨k+z.im,by linarith⟩ | exact ⟨k-z.im,by linarith⟩
+lemma P2_norm {n : ℕ} (ho : Odd n) : normI (P2 n)=2 := by
+  rw [P2_hnf ho]; simpa [normI,p2Data] using quotient_card (p2Data ho)
+variable {n : ℕ}
+lemma two_mem : (⟨2,0⟩:TunnellIdealHNF.R n)∈P2 n := (show principal (⟨2,0⟩:TunnellIdealHNF.R n)≤P2 n from le_sup_left) (Ideal.mem_span_singleton_self _)
+lemma pi_mem : (⟨1,1⟩:TunnellIdealHNF.R n)∈P2 n := (show principal (⟨1,1⟩:TunnellIdealHNF.R n)≤P2 n from le_sup_right) (Ideal.mem_span_singleton_self _)
+lemma embed_two {v : Triple} (hv : v∈shell n) : embed n v hv ⟨2,0⟩=2 := by
+  rw [embed_expand]; simp
+lemma embed_pi {v : Triple} (hv : v∈shell n) : embed n v hv ⟨1,1⟩=1+TunnellHurwitz.pure v := by
+  rw [embed_expand]; simp
+lemma image_J {v t : Triple} (hv : v∈shell n) (ht : t∈shell n) (I : Ideal (TunnellIdealHNF.R n)) :
+    J v t*image hv I=image ht I*J v t := by
+  have key (x : Q) (hx : x∈J v t) (z : TunnellIdealHNF.R n) : x*embed n v hv z=embed n t ht z*x := by
+    rw [embed_expand,embed_expand,mul_add,add_mul,←mul_assoc,←Int.cast_comm z.re x,←Int.cast_comm z.im x,mul_assoc,mul_assoc,hx.2]
+  apply le_antisymm <;> apply Submodule.mul_le.mpr
+  · intro x hx y hy
+    obtain ⟨z,hz,rfl⟩ := (mem_image _).mp hy
+    rw [key x hx z]; exact Submodule.mul_mem_mul ((mem_image _).mpr ⟨z,hz,rfl⟩) hx
+  · intro y hy x hx
+    obtain ⟨z,hz,rfl⟩ := (mem_image _).mp hy
+    rw [←key x hx z]; exact Submodule.mul_mem_mul hx ((mem_image _).mpr ⟨z,hz,rfl⟩)
+/-- the anti-intertwiners twisted by the prime above 2 -/
+def K2 {t : Triple} (ht : t∈shell n) (s : Triple) : Lattice := image ht (P2 n)*J (-s) t
+lemma image_le (hn : Squarefree n) (h2 : n%4=1 ∧ 1<n) {t : Triple} (ht : t∈shell n) (I : Ideal (TunnellIdealHNF.R n)) : image ht I≤J t t := by
+  rw [←image_order hn h2 ht]; rintro _ ⟨z,_,rfl⟩; exact ⟨z,trivial,rfl⟩
+lemma K2_le (hn : Squarefree n) (h2 : n%4=1 ∧ 1<n) {s t : Triple} (hs : s∈shell n) (ht : t∈shell n) : K2 ht s≤J (-s) t :=
+  (mul_le_mul_left (image_le hn h2 ht _) _).trans_eq (J_comp hn h2 (shell_neg hs) ht)
+lemma two_K2 {s t : Triple} (ht : t∈shell n) {y : Q} (hy : y∈J (-s) t) : 2*y∈K2 ht s := by
+  rw [←embed_two ht]; exact Submodule.mul_mem_mul ⟨_,two_mem,rfl⟩ hy
+lemma K2_transport (hn : Squarefree n) (h2 : n%4=1 ∧ 1<n) {v s t : Triple} (hv : v∈shell n) (hs : s∈shell n) (ht : t∈shell n) :
+    J v t*K2 hv v*J s v=K2 ht s := by
+  have h₁ : J v t*J (-v) v=J (-v) t := J_comp hn h2 (shell_neg hv) hv
+  have h₂ : J (-v) t*J s v=J (-s) t := by rw [←J_neg s v,J_comp hn h2 (shell_neg hs) (shell_neg hv)]
+  unfold K2
+  rw [←mul_assoc (J v t),image_J hv ht,mul_assoc,mul_assoc,←mul_assoc (J v t),h₁,h₂]
+theorem mem_K2 (hn : Squarefree n) (h2 : n%4=1 ∧ 1<n) {s t : Triple} (hs : s∈shell n) (ht : t∈shell n) (y : Q) :
+    y∈K2 ht s ↔ y∈J (-s) t ∧ ∃ z∈O, (1+TunnellHurwitz.pure t)*y=2*z := by
+  obtain ⟨k,hk⟩ : ∃ k:ℤ, 1-(n:ℤ)=2*k := ⟨-((n:ℤ)/2),by omega⟩
+  constructor
+  · intro hy
+    refine ⟨K2_le hn h2 hs ht hy,?_⟩
+    refine Submodule.mul_induction_on hy ?_ ?_
+    · intro p hp z hz
+      obtain ⟨x,hx,rfl⟩ := (mem_image _).mp hp
+      obtain ⟨α,β,rfl⟩ := sup_pair_mem hx
+      refine ⟨embed n t ht (α*⟨1,1⟩+β*⟨k,1⟩)*z,order.mul_mem (embed_integral n t ht _) hz.1,?_⟩
+      have e : (⟨1,1⟩:TunnellIdealHNF.R n)*(α*⟨2,0⟩+β*⟨1,1⟩)=⟨2,0⟩*(α*⟨1,1⟩+β*⟨k,1⟩) := by
+        apply Zsqrtd.ext <;> simp only [Zsqrtd.re_mul,Zsqrtd.im_mul,Zsqrtd.re_add,Zsqrtd.im_add]
+        · linear_combination β.re*hk
+        · linear_combination β.im*hk
+      rw [←embed_pi ht,←mul_assoc,←map_mul,e,map_mul,embed_two,mul_assoc]
+    · rintro a b ⟨z,hz,e⟩ ⟨w,hw,e'⟩
+      exact ⟨z+w,O.add_mem hz hw,by rw [mul_add,e,e',mul_add]⟩
+  · rintro ⟨hy,z,hz,e⟩
+    have h₂ : (2:Q)≠0 := nat_nonzero (a:=2) (by decide)
+    have hzJ : z∈J (-s) t := by
+      refine ⟨hz,mul_left_cancel₀ h₂ ?_⟩
+      calc 2*(TunnellHurwitz.pure t*z)=TunnellHurwitz.pure t*(2*z) := by noncomm_ring
+        _=TunnellHurwitz.pure t*((1+TunnellHurwitz.pure t)*y) := by rw [e]
+        _=(1+TunnellHurwitz.pure t)*(TunnellHurwitz.pure t*y) := by noncomm_ring
+        _=(1+TunnellHurwitz.pure t)*(y*TunnellHurwitz.pure (-s)) := by rw [hy.2]
+        _=((1+TunnellHurwitz.pure t)*y)*TunnellHurwitz.pure (-s) := by rw [mul_assoc]
+        _=(2*z)*TunnellHurwitz.pure (-s) := by rw [e]
+        _=2*(z*TunnellHurwitz.pure (-s)) := by rw [mul_assoc]
+    have hsq := pure_square ht
+    have h1 : (((n+1:ℕ):ℤ):Q)*y=2*(z-TunnellHurwitz.pure t*z) := by
+      calc _=(1-TunnellHurwitz.pure t)*((1+TunnellHurwitz.pure t)*y) := by
+             have : (1-TunnellHurwitz.pure t)*((1+TunnellHurwitz.pure t)*y)=y-(TunnellHurwitz.pure t*TunnellHurwitz.pure t)*y := by noncomm_ring
+             rw [this,hsq]; push_cast; noncomm_ring
+           _=_ := by rw [e]; noncomm_ring
+    obtain ⟨j,hj⟩ : ∃ j:ℕ, n+1=2*(2*j+1) := ⟨n/4,by omega⟩
+    have h3 : ((2*j+1:ℕ):Q)*y=z-TunnellHurwitz.pure t*z := by
+      apply mul_left_cancel₀ h₂
+      rw [←h1,hj]; push_cast; noncomm_ring
+    have hπ : (1+TunnellHurwitz.pure t)*z∈K2 ht s := by
+      rw [←embed_pi ht]; exact Submodule.mul_mem_mul ⟨_,pi_mem,rfl⟩ hzJ
+    have htz : TunnellHurwitz.pure t*z∈J (-s) t := ⟨order.mul_mem (pure_mem t) hz,by rw [mul_assoc,hzJ.2]⟩
+    have hM : ((2*j+1:ℕ):Q)*y∈K2 ht s := by
+      rw [h3,show z-TunnellHurwitz.pure t*z=(1+TunnellHurwitz.pure t)*z-2*(TunnellHurwitz.pure t*z) by noncomm_ring]
+      exact (K2 ht s).sub_mem hπ (two_K2 ht htz)
+    have hy2 : (j:Q)*(2*y)∈K2 ht s := by simpa only [zsmul_eq_mul,Int.cast_natCast] using (K2 ht s).smul_mem (j:ℤ) (two_K2 ht hy)
+    have : y=((2*j+1:ℕ):Q)*y-(j:Q)*(2*y) := by push_cast; noncomm_ring
+    rw [this]; exact (K2 ht s).sub_mem hM hy2
+end
+end TunnellTwoPrime
 end
 
 
