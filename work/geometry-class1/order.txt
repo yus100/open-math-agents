@@ -98,7 +98,6 @@ TunnellTraceDegree
 TunnellTraceSeries
 TunnellTraceHeight
 TunnellRankinLambert
-TunnellWaldspurgerLocal
 TunnellSignedFinite
 TunnellWindingTraceSource
 TunnellPublicMoment

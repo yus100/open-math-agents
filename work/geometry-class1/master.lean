@@ -7765,17 +7765,17 @@ structure Data (d : ℕ) where
 include hs hd in
 lemma per_class (a : (ProperIdealClass v)×(ProperIdealClass v)) {C₀ : Ideal (TunnellIdealHNF.R d)} (hC : C₀≠⊥) {u : Q} (hu : u∈J (-v) v) (hu0 : u≠0) (ec : image hv C₀=line u*J v (-v))
     (eC : ∀ i : P d, letI : Fact i.val.Prime := ⟨Nat.prime_of_mem_primeFactors i.property⟩
-      ((TunnellGenusMap.genus hn h2 hv (cls hn h2 hv hC) i:ℤˣ):ℤ)=quadraticChar (ZMod i.val) (-1)) :
+      ((TunnellGenusMap.genus hn h2 hv (cls hn h2 hv (pc_ne_bot hn hC)) i:ℤˣ):ℤ)=quadraticChar (ZMod i.val) (-2)) :
     letI := group hn h2 hv
     letI := TunnellFullClassTheta.classFintype hn h2 hv
     ∃ D : Data d, (cls hn h2 hv D.hI,cls hn h2 hv D.hJ)=a ∧
       ∀ m : ℕ, Odd m → weight D.U.atPrime D.V.atPrime m=
-        ∑ q : {b : (ProperIdealClass v)×(ProperIdealClass v) // pairMap (cls hn h2 hv hC) b=a},
+        ∑ q : {b : (ProperIdealClass v)×(ProperIdealClass v) // pairMap (cls hn h2 hv (pc_ne_bot hn hC)) b=a},
           geom d m (idealEquiv hn h2 hv q.val.2).val (idealEquiv hn h2 hv q.val.1).val := by
   classical
   letI := group hn h2 hv
   letI := TunnellFullClassTheta.classFintype hn h2 hv
-  let C := cls hn h2 hv hC
+  let C := cls hn h2 hv (pc_ne_bot hn hC)
   by_cases H : ∃ b : (ProperIdealClass v)×(ProperIdealClass v), pairMap C b=a
   · obtain ⟨⟨s,t⟩,rfl⟩ := H
     obtain ⟨A,hA,rfl⟩ := TunnellProperClassGroup.exists_rep hn h2 hv s
@@ -7786,7 +7786,7 @@ lemma per_class (a : (ProperIdealClass v)×(ProperIdealClass v)) {C₀ : Ideal (
     obtain ⟨V⟩ := TunnellUniformBasis.exists_basis hn h2 hJ
     refine ⟨⟨_,_,hI,hJ,U,V⟩,(classes hn hd h2 hv hA hB hC).symm,?_⟩
     intro m hm
-    obtain ⟨z,hz,he⟩ := odd_coefficient hv hm hs hn hd h2 hA hB hC hu hu0 ec U.atPrime V.atPrime
+    obtain ⟨z,hz,he⟩ := odd_coefficient hv hs hn hd h2 hA hB hC hu hu0 ec U.atPrime V.atPrime
     exact (weight_eq (Nat.odd_iff.mpr (by omega)) U.atPrime V.atPrime m hz).trans he
   · obtain ⟨I,hI,eI⟩ := TunnellProperClassGroup.exists_rep hn h2 hv a.1
     obtain ⟨J,hJ,eJ⟩ := TunnellProperClassGroup.exists_rep hn h2 hv a.2
@@ -7804,7 +7804,7 @@ lemma theta_class {I : Ideal (TunnellIdealHNF.R d)} (hI : I≠⊥) (z : ℂ) :
   obtain ⟨a,ha,h0,e⟩ := representative_frame hn h2 hv ⟨image hv I,image_isIdeal hn h2 hv I hI⟩
   exact frame_theta hn h2 hv (Finset.mem_filter.mp (TunnellGlueIsometry.rep hv hn h2 hI).property).1 hI ha h0 e z
 include hs hd in
-theorem total :
+theorem total (h8 : d%8=1) :
     letI := group hn h2 hv
     letI := TunnellFullClassTheta.classFintype hn h2 hv
     ∃ D : (ProperIdealClass v)×(ProperIdealClass v) → Data d,
@@ -7812,8 +7812,7 @@ theorem total :
         ∑ a, thetaI (D a).I z*thetaI (D a).J w) ∧
       ∀ m : ℕ, Odd m →
         (∑ a : (ProperIdealClass v)×(ProperIdealClass v), (weight (D a).U.atPrime (D a).V.atPrime m:ℚ)) =
-        (Fintype.card ↥(representatives d):ℚ)^2*(∑ k∈m.divisors,(k:ℚ))+
-          (TunnellShell.b d:ℚ)^2*(TunnellQuaternion.etaCoeff m:ℚ) := by
+        (Fintype.card ↥(representatives d):ℚ)^2*U0 m+((∑ w∈representatives d, TunnellSphere.Phi w:ℤ):ℚ)^2*V0 m := by
   classical
   letI := group hn h2 hv
   letI := TunnellFullClassTheta.classFintype hn h2 hv
@@ -7830,7 +7829,7 @@ theorem total :
     simp only [Finset.mul_sum]
   · intro m hm
     let f (a : (ProperIdealClass v)×(ProperIdealClass v)) := geom d m (E a.2).val (E a.1).val
-    let W := pairMap (cls hn h2 hv hC)
+    let W := pairMap (cls hn h2 hv (pc_ne_bot hn hC))
     have he : ∑ a : (ProperIdealClass v)×(ProperIdealClass v), weight (D a).U.atPrime (D a).V.atPrime m=∑ a : (ProperIdealClass v)×(ProperIdealClass v), f a := by
       simp_rw [fun a => hcoef a m hm]
       have H := (Equiv.sigmaFiberEquiv W).sum_comp f
@@ -7841,7 +7840,7 @@ theorem total :
     rw [eq,Fintype.sum_prod_type]
     change (∑ a : (ProperIdealClass v), ∑ b : (ProperIdealClass v), (geom d m (E b).val (E a).val:ℚ))=_
     rw [Finset.sum_comm]
-    have h := geom_height d hs hd hm
+    have h := geom_height d hs h8 h2.2 hm
     rw [←E.sum_comp (fun a => ∑ b : ↥(representatives d), (geom d m a.val b.val:ℚ))] at h
     refine Eq.trans (Finset.sum_congr rfl fun a _ => E.sum_comp (fun b => (geom d m (E a).val b.val:ℚ))) h
 end
@@ -7858,13 +7857,13 @@ open TunnellRectangularIdeal TunnellLineIntegral TunnellAnalyticLine TunnellLine
 open scoped Classical UpperHalfPlane
 noncomputable section
 variable {d : ℕ} {I J : Ideal (R d)}
-def degree (x : I×J) := (valence x.1+4*valence x.2)/d^2
+def degree (x : I×J) := (valence x.1+8*valence x.2)/d^2
 lemma value_eq (hs : Squarefree d) (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) (hI : I≠⊥) (hJ : J≠⊥)
     (U : TunnellUniformBasis.Basis d I) (V : TunnellUniformBasis.Basis d J) (r : Roots (parameter U.atPrime V.atPrime))
     (x : {x:I×J // condition U V r.val x}) : value x.val=(d:ℤ)^2*degree x.val := by
   have h := integral hs hn h2 hI hJ U V r x.property.1 x.property.2
-  have hd : d^2∣valence x.val.1+4*valence x.val.2 := by unfold value at h; exact_mod_cast h
-  change (valence x.val.1:ℤ)+4*valence x.val.2=_
+  have hd : d^2∣valence x.val.1+8*valence x.val.2 := by unfold value at h; exact_mod_cast h
+  change (valence x.val.1:ℤ)+8*valence x.val.2=_
   exact_mod_cast (Nat.mul_div_cancel' hd).symm
 lemma q_degree (hs : Squarefree d) (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) (hI : I≠⊥) (hJ : J≠⊥)
     (U : TunnellUniformBasis.Basis d I) (V : TunnellUniformBasis.Basis d J) (r : Roots (parameter U.atPrime V.atPrime))
@@ -7948,25 +7947,25 @@ variable {d : ℕ}
 def base [NeZero d] (D : Data d) (z : ℂ) :=
   letI : NeZero D.U.a := ⟨D.U.pos.ne'⟩
   letI : NeZero D.V.a := ⟨D.V.pos.ne'⟩
-  rect d D.U.a 1 D.U.b 0 z*rect d D.V.a 4 D.V.b 0 z
+  rect d D.U.a 1 D.U.b 0 z*rect d D.V.a 8 D.V.b 0 z
 def traced [NeZero d] (D : Data d) (z : ℂ) := TunnellAnalyticLine.trace D.U D.V z
 def coeff (D : Data d) (m : ℕ) := TunnellTraceChoices.weight D.U.atPrime D.V.atPrime m
-theorem exact [NeZero d] (hs : Squarefree d) (hn : Squarefree d) (hd : d%4=1) (h2 : d%4=1 ∧ 1<d) {v : Triple} (hv : v∈shell d) :
+theorem exact [NeZero d] (hs : Squarefree d) (hn : Squarefree d) (hd : d%4=1) (h2 : d%4=1 ∧ 1<d) {v : Triple} (hv : v∈shell d) (h8 : d%8=1) :
     letI := TunnellFullClassTheta.classFintype hn h2 hv
     ∃ D : ProperIdealClass v×ProperIdealClass v → Data d,
-      (∀ z w:ℍ, (w:ℂ)=4*(z:ℂ) → TunnellFullClassTheta.full hn h2 hv z*TunnellFullClassTheta.full hn h2 hv w=∑ a, base (D a) z) ∧
+      (∀ z w:ℍ, (w:ℂ)=8*(z:ℂ) → TunnellFullClassTheta.full hn h2 hv z*TunnellFullClassTheta.full hn h2 hv w=∑ a, base (D a) z) ∧
       (∀ z:ℍ, HasSum (fun m : ℕ => ((∑ a, coeff (D a) m:ℕ):ℂ)*(Function.Periodic.qParam 1 z)^m) (∑ a, traced (D a) z)) ∧
       ∀ m, Odd m → ((∑ a, coeff (D a) m:ℕ):ℚ)=
-        (Fintype.card ↥(representatives d):ℚ)^2*(∑ k∈m.divisors,(k:ℚ))+
-          (TunnellShell.b d:ℚ)^2*(TunnellQuaternion.etaCoeff m:ℚ) := by
+        (Fintype.card ↥(representatives d):ℚ)^2*TunnellDyadicGluing.U0 m+
+          ((∑ w∈representatives d, TunnellSphere.Phi w:ℤ):ℚ)^2*TunnellDyadicGluing.V0 m := by
   classical
   letI := TunnellFullClassTheta.classFintype hn h2 hv
-  obtain ⟨D,h,he⟩ := total hs hn hd h2 hv
+  obtain ⟨D,h,he⟩ := total hs hn hd h2 hv h8
   refine ⟨D,?_,?_,?_⟩
   · intro z w ew; rw [h z w]; apply Finset.sum_congr rfl; intro a _
     letI : NeZero (D a).U.a := ⟨(D a).U.pos.ne'⟩
     letI : NeZero (D a).V.a := ⟨(D a).V.pos.ne'⟩
-    change _=rect d (D a).U.a 1 (D a).U.b 0 z*rect d (D a).V.a 4 (D a).V.b 0 z
+    change _=rect d (D a).U.a 1 (D a).U.b 0 z*rect d (D a).V.a 8 (D a).V.b 0 z
     rw [unshifted (D a).U (D a).hI z.im_pos,unshifted (D a).V (D a).hJ z.im_pos,ew]; simp
   · intro z
     have H := hasSum_sum (s:=Finset.univ) fun a _ => TunnellTraceSeries.trace_expansion hs hn h2 (D a).hI (D a).hJ (D a).U (D a).V z.im_pos
@@ -7989,30 +7988,16 @@ end TunnellRankinCotangent
 end
 
 
-/- TunnellWaldspurgerLocal -/
-section
-namespace TunnellWaldspurgerLocal
-open Finset TunnellLocalFourier
-noncomputable def localPeriod (d : ℕ) : ℤ :=
-  open scoped Classical in
-  (((TunnellShell.shell d).filter (fun v=>v∈Set.range TunnellTestVector.first)).card:ℤ)-
-    ((TunnellShell.shell d).filter (fun v=>v∈Set.range TunnellTestVector.second)).card
-end TunnellWaldspurgerLocal
-end
-
-
 /- TunnellSignedFinite -/
 section
 namespace TunnellFiniteSymbols
-open Finset Polynomial TunnellRootPolynomial TunnellTwistCharacter TunnellWaldspurgerLocal
- 
-def shellPeriod (d : ℕ) : ℤ :=
-  (((TunnellShell.shell d).filter (fun v => v.1%4=v.2.1%4 ∧ v.2.2%8=0)).card:ℤ)-
-  ((TunnellShell.shell d).filter (fun v => v.1%4=v.2.1%4 ∧ v.2.2%4=0 ∧
-    (v.1+v.2.1+2*(v.2.2/4))%4=0)).card
-lemma shellPeriod_eq (d : ℕ) : shellPeriod d=localPeriod d := by
-  classical
-  simp only [shellPeriod,localPeriod,TunnellTestVector.first_iff,TunnellTestVector.second_iff]
+open Finset
+open scoped Classical
+noncomputable def shellPeriod (d : ℕ) : ℤ :=
+  (((TunnellShell.shell d).filter (fun v => (v.2.1-v.2.2)%8=0)).card:ℤ)-
+  ((TunnellShell.shell d).filter (fun v => (v.2.1-v.2.2)%8=4)).card
+lemma shellPeriod_eq (d : ℕ) (hs : Squarefree d) (h8 : d%8=1) (h1 : 1<d) :
+    shellPeriod d=4*∑ w∈TunnellToric.representatives d, TunnellSphere.Phi w := (TunnellSphere.phi_sum d hs h8 h1).symm
 end TunnellFiniteSymbols
 end
 
@@ -8020,13 +8005,10 @@ end
 /- TunnellWindingTraceSource -/
 section
 namespace TunnellWindingTrace
-open TunnellShell TunnellToric TunnellToricClass TunnellProperClassGroup TunnellOddTraceHeight TunnellRankinIntegral
-open TunnellFiniteSymbols TunnellFricke TunnellHalfFourier TunnellHalfPairing TunnellRankinCotangent
-open scoped UpperHalfPlane Classical
+open TunnellShell TunnellToric
+open scoped Classical
 noncomputable section
 def mass (d : ℕ) := Fintype.card ↥(representatives d)
-def sigma (m : ℕ) : ℂ := ∑ k∈m.divisors,(k:ℂ)
-def cuspCoeff (m : ℕ) : ℂ := (TunnellQuaternion.etaCoeff m:ℂ)
 end
 end TunnellWindingTrace
 end
@@ -8039,24 +8021,26 @@ open Polynomial Finset MatrixGroups ModularGroup CongruenceSubgroup MeasureTheor
 open scoped UpperHalfPlane Classical ComplexConjugate
 noncomputable section
 def mass (d : ℕ) : ℕ :=
-    let b := Icc (-((d:ℕ):ℤ)-1) (((d:ℕ):ℤ)+1)
-    let s := (b ×ˢ (b ×ˢ b)).filter (fun v => v.1^2+v.2.1^2+v.2.2^2=((d:ℕ):ℤ))
-    (s.filter (fun v => Odd v.1 ∧ Odd v.2.1 ∧ Even v.2.2 ∧ 0<v.1 ∧ 0<v.2.1)).card
-def theta (d : ℕ) (z : ℂ) := (mass d:ℂ) + 2*∑' m : ℕ,
-    (∑ e ∈ m.divisors, ((if Odd e then jacobiSym (-((d:ℕ):ℤ)) e else 0 : ℤ):ℂ))*Function.Periodic.qParam 1 z^m
-lemma mass_eq (d : ℕ) : mass d=TunnellWindingTrace.mass d := by
+    let b := Icc (-(d:ℤ)-1) ((d:ℤ)+1)
+    ((b ×ˢ (b ×ˢ b)).filter (fun v => v.1^2+v.2.1^2+v.2.2^2=(d:ℤ) ∧ Odd v.1 ∧ 0<v.1)).card
+def theta (d : ℕ) (z : ℂ) := (mass d:ℂ)/2 + 2*∑' m : ℕ,
+    (∑ e ∈ m.divisors, ((if Odd e then jacobiSym (-(d:ℤ)) e else 0 : ℤ):ℂ))*Function.Periodic.qParam 1 z^m
+lemma mass_eq (d : ℕ) (hs : Squarefree d) (h1 : 1<d) : mass d=2*TunnellWindingTrace.mass d := by
   classical
-  rw [TunnellWindingTrace.mass,Fintype.card_coe]
+  rw [TunnellWindingTrace.mass,Fintype.card_coe,TunnellSphere.mass_eq d hs h1]
   apply congrArg Finset.card
   ext v
-  simp only [TunnellToric.representatives,TunnellShell.shell,mem_filter]
-  rfl
-theorem theta_eq {d : ℕ} {v : TunnellShell.Triple} (hn : Squarefree d) (hd : d%4=1) (hv : v∈TunnellShell.shell d) (z : ℍ) :
-    theta d z=TunnellFullClassTheta.full hn (by omega) hv z := by
-  letI := TunnellFullClassTheta.classFintype hn (by omega) hv
-  have hcard := Fintype.card_congr (TunnellToricClass.idealEquiv hn (by omega) hv)
+  simp only [mem_filter,TunnellShell.mem_shell,TunnellShell.normSq]
+  constructor
+  · rintro ⟨_,h,h'⟩; exact ⟨h,h'⟩
+  · rintro ⟨h,h'⟩; exact ⟨(Finset.mem_filter.mp (TunnellShell.mem_shell.mpr h)).1,h,h'⟩
+theorem theta_eq {d : ℕ} {v : TunnellShell.Triple} (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) (hv : v∈TunnellShell.shell d) (z : ℍ) :
+    theta d z=TunnellFullClassTheta.full hn h2 hv z := by
+  letI := TunnellFullClassTheta.classFintype hn h2 hv
+  have hcard := Fintype.card_congr (TunnellToricClass.idealEquiv hn h2 hv)
   rw [TunnellFullClassTheta.full_expansion,hcard]
-  simp only [theta,mass_eq,TunnellWindingTrace.mass,TunnellRankin.theta,TunnellRankin.idealCoeff,TunnellRankin.negWeight,Int.cast_sum]
+  simp only [theta,mass_eq d hn h2.2,TunnellWindingTrace.mass,TunnellRankin.theta,TunnellRankin.idealCoeff,TunnellRankin.negWeight,Int.cast_sum]
+  push_cast; ring
 end
 end SignedSquarePublic
 end
@@ -8069,10 +8053,10 @@ open Finset Polynomial MeasureTheory MatrixGroups ModularGroup CongruenceSubgrou
 open scoped UpperHalfPlane Classical ComplexConjugate
 noncomputable section
 def R (d a k:ℕ) (b u:ℤ) (z:ℂ) := ∑' x:ℤ×ℤ,
-    Complex.exp (2*Real.pi*Complex.I*z*k*((a*x.1+b*x.2:ℤ)^2+(2*(d:ℂ))*((x.2:ℂ)+(a:ℂ)*u/d)^2)/a)
-def K (d:ℕ) (i:ℕ×ℤ×ℕ×ℤ) (u v:ℤ) (z:ℂ) := R d i.1 1 i.2.1 u z*R d i.2.2.1 4 i.2.2.2 v z
+    Complex.exp (2*Real.pi*Complex.I*z*k*((a*x.1+b*x.2:ℤ)^2+(d:ℂ)*((x.2:ℂ)+(a:ℂ)*u/d)^2)/a)
+def K (d:ℕ) (i:ℕ×ℤ×ℕ×ℤ) (u v:ℤ) (z:ℂ) := R d i.1 1 i.2.1 u z*R d i.2.2.1 8 i.2.2.2 v z
 def T (d:ℕ) (i:ℕ×ℤ×ℕ×ℤ) (z:ℂ) := ∑' w:ZMod d×ZMod d,
-    (∏ p:↥d.primeFactors, (Nat.card {t:ZMod p.val // (i.1:ZMod p.val)*t^2= -4*i.2.2.1 ∧
+    (∏ p:↥d.primeFactors, (Nat.card {t:ZMod p.val // (i.1:ZMod p.val)*t^2= -8*i.2.2.1 ∧
       (w.1.val:ZMod p.val)=t*w.2.val}:ℂ))*K d i w.1.val w.2.val z
 def G (d:ℕ) (i:ℕ×ℤ×ℕ×ℤ) := 0 < i.1 ∧ 0 < i.2.2.1 ∧ i.1.Coprime d ∧ i.2.2.1.Coprime d
 open TunnellTraceHeight TunnellOddTraceHeight TunnellRamifiedLines TunnellAnalyticLine
@@ -8085,12 +8069,12 @@ theorem R_eq {d a k:ℕ} [NeZero d] [NeZero a] [NeZero k] (b u:ℤ) (z:ℍ) :
 theorem base_eq {d:ℕ} [NeZero d] (D:Data d) (z:ℍ) : K d (form D) 0 0 z=base D z := by
   letI : NeZero D.U.a := ⟨D.U.pos.ne'⟩
   letI : NeZero D.V.a := ⟨D.V.pos.ne'⟩
-  change R d D.U.a 1 D.U.b 0 z*R d D.V.a 4 D.V.b 0 z=_
+  change R d D.U.a 1 D.U.b 0 z*R d D.V.a 8 D.V.b 0 z=_
   rw [R_eq,R_eq]; rfl
 def rootCount (p a c:ℕ) (x y:ZMod p) :=
-  Nat.card {t:ZMod p // (a:ZMod p)*t^2= -4*c ∧ x=t*y}
+  Nat.card {t:ZMod p // (a:ZMod p)*t^2= -8*c ∧ x=t*y}
 theorem count_eq {p a c:ℕ} [Fact p.Prime] (ha:(a:ZMod p)≠0) (x y:ZMod p) :
-    rootCount p a c x y=density (-(4:ZMod p)*c/a) (x,y) := by
+    rootCount p a c x y=density (-(8:ZMod p)*c/a) (x,y) := by
   unfold rootCount density RootsAt
   apply Nat.card_congr
   apply Equiv.subtypeEquivRight
@@ -8106,7 +8090,7 @@ theorem traced_eq {d:ℕ} [NeZero d] (D:Data d) (z:ℍ) : T d (form D) z=traced 
   letI : NeZero D.U.a := ⟨D.U.pos.ne'⟩
   letI : NeZero D.V.a := ⟨D.V.pos.ne'⟩
   letI (i:P d) : Fact i.val.Prime := ⟨Nat.prime_of_mem_primeFactors i.property⟩
-  let f (w:ZMod d×ZMod d) := rect d D.U.a 1 D.U.b w.1.val z*rect d D.V.a 4 D.V.b w.2.val z
+  let f (w:ZMod d×ZMod d) := rect d D.U.a 1 D.U.b w.1.val z*rect d D.V.a 8 D.V.b w.2.val z
   have he : traced D z=∑ r : Roots (parameter D.U.atPrime D.V.atPrime), ∑ w : ZMod d×ZMod d,
       if ∀ i:P d, reduce i w.1=r.val i*reduce i w.2 then f w else 0 := by
     unfold traced TunnellAnalyticLine.trace TunnellAnalyticLine.theta
@@ -8117,7 +8101,7 @@ theorem traced_eq {d:ℕ} [NeZero d] (D:Data d) (z:ℍ) : T d (form D) z=traced 
   rw [he,TunnellLineDensity.factor,T,tsum_fintype]
   apply sum_congr rfl; intro w _
   change (∏ i:P d,(rootCount i.val D.U.a D.V.a (w.1.val:ZMod i.val) (w.2.val:ZMod i.val):ℂ))*
-    (R d D.U.a 1 D.U.b w.1.val z*R d D.V.a 4 D.V.b w.2.val z)=_
+    (R d D.U.a 1 D.U.b w.1.val z*R d D.V.a 8 D.V.b w.2.val z)=_
   rw [R_eq,R_eq]
   congr 1
   apply prod_congr rfl; intro i _
@@ -8134,26 +8118,27 @@ namespace TunnellPublicGeometric
 open Finset Polynomial MeasureTheory MatrixGroups ModularGroup CongruenceSubgroup
 open scoped UpperHalfPlane Classical ComplexConjugate
 open TunnellPublicRectangle TunnellShell TunnellToricClass TunnellTraceHeight TunnellWindingTrace
-open SignedSquarePublic TunnellFiniteSymbols TunnellRankinCotangent TunnellHalfFourier
+open SignedSquarePublic TunnellFiniteSymbols TunnellRankinCotangent TunnellDyadicGluing
 noncomputable section
 theorem result : OMA.R_CongruentNumber_Tunnell_odd_R3_H4_R1_H1_R1.H2 := by
   classical
-  refine ⟨sigma,fun m => cuspCoeff m/4,?_⟩
-  intro d hs hd
+  refine ⟨fun m => (U0 m:ℂ)/4,fun m => (V0 m:ℂ)/16,?_⟩
+  intro d hs h8 h1
+  have hd : d%4=1 := by omega
+  have h2 : d%4=1 ∧ 1<d := ⟨hd,h1⟩
   letI : NeZero d := ⟨by omega⟩
-  have hn : Squarefree d := (Nat.squarefree_mul (Nat.odd_iff.mpr (by omega) : Odd d).coprime_two_left).mpr ⟨Nat.prime_two.squarefree,hs⟩
   obtain ⟨v,hv⟩ := TunnellThreeSquares.shell_nonempty d hd
-  letI := TunnellFullClassTheta.classFintype hn (by omega) hv
+  letI := TunnellFullClassTheta.classFintype hs h2 hv
   let C := ProperIdealClass v×ProperIdealClass v
-  obtain ⟨D,hD,hF,ha⟩ := TunnellTraceHeight.exact hs hn hd (by omega) hv
+  obtain ⟨D,hD,hF,ha⟩ := TunnellTraceHeight.exact hs hs hd h2 hv h8
   let E := (Fintype.equivFin C).symm
   let a (m:ℕ) := ((∑ x:C,coeff (D x) m:ℕ):ℂ)
   refine ⟨Fintype.card C,fun i => form (D (E i)),a,fun i => good _,?_,?_,?_⟩
   · intro z
-    change SignedSquarePublic.theta d z*SignedSquarePublic.theta d (4*(z:ℂ))=_
-    have hh := theta_eq hn hd hv (multiple 4 z)
-    change SignedSquarePublic.theta d (4*(z:ℂ))=_ at hh
-    rw [theta_eq hn hd hv,hh,hD z (multiple 4 z) rfl]
+    change SignedSquarePublic.theta d z*SignedSquarePublic.theta d (8*(z:ℂ))=_
+    have hh := theta_eq hs h2 hv (multiple 8 z)
+    change SignedSquarePublic.theta d (8*(z:ℂ))=_ at hh
+    rw [theta_eq hs h2 hv,hh,hD z (multiple 8 z) rfl]
     change _=∑ i,K d (form (D (E i))) 0 0 z
     simp_rw [base_eq]
     exact (E.sum_comp (fun x => base (D x) z)).symm
@@ -8163,10 +8148,10 @@ theorem result : OMA.R_CongruentNumber_Tunnell_odd_R3_H4_R1_H1_R1.H2 := by
     rw [E.sum_comp (fun x => traced (D x) z)]
     exact hF z
   · intro m hm
-    change a m=(SignedSquarePublic.mass d:ℂ)^2*sigma m+(shellPeriod d:ℂ)^2*(cuspCoeff m/4)
-    rw [mass_eq,shellPeriod_eq,show TunnellWaldspurgerLocal.localPeriod d=2*TunnellShell.b d from TunnellTestVector.signed_shell d (Nat.odd_iff.mpr (by omega))]
+    change a m=(SignedSquarePublic.mass d:ℂ)^2*((U0 m:ℂ)/4)+(shellPeriod d:ℂ)^2*((V0 m:ℂ)/16)
+    rw [mass_eq d hs h1,shellPeriod_eq d hs h8 h1]
     have he := congrArg (fun t:ℚ => (t:ℂ)) (ha m hm)
-    dsimp only [a]; unfold TunnellWindingTrace.mass sigma cuspCoeff
+    dsimp only [a]; unfold TunnellWindingTrace.mass
     push_cast at he ⊢
     linear_combination he
 end
@@ -8175,3 +8160,4 @@ end
 
 
 theorem OMA.solution : OMA.R_CongruentNumber_Tunnell_odd_R3_H4_R1_H1_R1.H2 := TunnellPublicGeometric.result
+
