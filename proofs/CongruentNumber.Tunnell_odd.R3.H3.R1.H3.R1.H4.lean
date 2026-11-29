@@ -1,4 +1,4 @@
-import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1
+import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H3_R1
 import Mathlib
 
 namespace TunnellActualFirstPlace
@@ -8498,4 +8498,4 @@ end
 end TunnellProductionEvaluation
 end
 
-theorem OMA.solution : OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1.H2 := TunnellProductionEvaluation.result
+theorem OMA.solution : OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H3_R1.H4 := TunnellProductionEvaluation.result

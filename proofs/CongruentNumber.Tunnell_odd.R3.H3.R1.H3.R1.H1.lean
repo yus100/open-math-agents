@@ -1,4 +1,4 @@
-import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1
+import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H3_R1
 import Mathlib
 /-
 Portions adapted from EllipticCurves and the LSG Weierstrass library. LSG copyright (c) 2026. All rights reserved. Both libraries are licensed under the Apache License, Version 2.0, reproduced below.
@@ -264,7 +264,7 @@ def H2 : Prop :=
     let H:=∏ i,(∏ j,(X (U i+V)-X (Q j)))^w i
     (∑ i,w i=0) ∧ (∀ i,addOrderOf (U i)=4*n) ∧ (m • V=0) ∧ (∀ j,a • Q j=0) ∧ (∀ j,Q j≠0) ∧ (H≠0) ∧ (H:ℂ)=G z
 
-theorem main : H1 → H2 → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1.H1 := by
+theorem main : H1 → H2 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H3_R1.H1 := by
   intro arithmetic represent
   refine fun n hn M h₁ h₂ hmod hlarge m hm hcop z hz => ?_
   obtain ⟨X,hX,ι,κ,hi,hk,w,U,V,Q,hw,hU,hV,hQ,hQ₀,hH,e⟩ :=
@@ -9645,4 +9645,4 @@ theorem TunnellBalancedIntegrality.arithmetic : TunnellBalancedIntegrality.H1 :=
   subst X
   exact TunnellCMAbsoluteUnit.absolute_unit (↥A) (by omega) htwo.2 w hw U V Q hc hU hV hQ hQ₀ hu
 
-theorem OMA.solution : OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1.H1 := TunnellBalancedIntegrality.main TunnellBalancedIntegrality.arithmetic TunnellPublicUnitRepresentation.result
+theorem OMA.solution : OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H3_R1.H1 := TunnellBalancedIntegrality.main TunnellBalancedIntegrality.arithmetic TunnellPublicUnitRepresentation.result
