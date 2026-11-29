@@ -43,3 +43,11 @@ def inv2(t):
     t=re.sub(r'have (h\w*) : ([^=≠]+?)≠⊥ :=',r'have \1 : IsInv (\2) :=',t)
     t=re.sub(r'normal_form \(by omega\) (h\w+)\b(?!\.)',r'normal_form (by omega) \1.1',t)
     return t
+def d2n(t):
+    """sections written for n = 2*d with d odd: now the odd number n itself"""
+    for a,b in [("(hs : Squarefree d) (hn : Squarefree (2*d))","(hn : Squarefree n)"),("(2*d)%4=2","n%8=3"),
+                ("shell (2*d)","shell n"),("representatives (2*d)","representatives n"),("R (2*d)","R n"),
+                ("{d : ℕ}","{n : ℕ}"),("{d a b : ℕ}","{n a b : ℕ}"),("{d a : ℕ}","{n a : ℕ}"),("Odd d","Odd n"),("d.divisors","n.divisors"),
+                ("Squarefree (2*d)","Squarefree n"),("∣2*d","∣n"),("n%4=2","n%8=3")]:
+        t=t.replace(a,b)
+    return t
