@@ -6713,16 +6713,16 @@ open TunnellGlueNorms TunnellIntegralPacket TunnellGeometricPacket TunnellTwoPro
 open TunnellBrandt TunnellHurwitzFour TunnellRamifiedTwoOrder TunnellToric
 noncomputable section
 def HShell (d m : ℕ) (s t : Triple) := {q : Q // q∈O ∧ admits d s t q ∧ Quaternion.normSq q=(m:ℚ)}
-lemma geom_card {d m : ℕ} (hm : Odd m) (s t : Triple) : Nat.card (HShell d m s t)=geom d m t s := by
+lemma geom_card {d m : ℕ} (s t : Triple) : Nat.card (HShell d m s t)=geom d m t s := by
   classical
   let F := (normShell m).filter fun q => admits d s t (hamZ q)
   let f (x : ↥F) : HShell d m s t := ⟨hamZ x.val,⟨x.val,rfl⟩,(Finset.mem_filter.mp x.property).2,
-    by rw [norm_ham,(mem_normShell hm _).mp (Finset.mem_filter.mp x.property).1]; simp⟩
+    by rw [norm_ham,(mem_normShell _).mp (Finset.mem_filter.mp x.property).1]; simp⟩
   have hI : Function.Injective f := by intro x y e; apply Subtype.ext; exact ham_injective (congrArg Subtype.val e)
   have hS : Function.Surjective f := by
     rintro ⟨q,⟨x,rfl⟩,ha,hN⟩
     rw [norm_ham] at hN
-    exact ⟨⟨x,Finset.mem_filter.mpr ⟨(mem_normShell hm x).mpr (by exact_mod_cast hN),ha⟩⟩,rfl⟩
+    exact ⟨⟨x,Finset.mem_filter.mpr ⟨(mem_normShell x).mpr (by exact_mod_cast hN),ha⟩⟩,rfl⟩
   exact (Nat.card_congr (Equiv.ofBijective f ⟨hI,hS⟩)).symm.trans (Nat.card_eq_finsetCard F)
 variable {M : Type*} [AddCommGroup M]
 def SubShell (d m : ℕ) (X : AddSubgroup M) (V : M→ℤ) := {x:M // x∈X ∧ V x=(d:ℤ)^2*m}
@@ -6761,16 +6761,104 @@ lemma shell_bij (d m : ℕ) (hd : d≠0) (N : ℚ) (hN : N≠0)
 theorem coeff {d m : ℕ} (hm : Odd m) (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) {v : Triple} (hv : v∈shell d)
     {A B C₀ : Ideal (R d)} (hA : A≠⊥) (hB : B≠⊥) (hC : C₀≠⊥) {u : Q} (hu : u∈J (-v) v) (hu0 : u≠0)
     (ec : image hv C₀=line u*J v (-v)) (r : ↥d.divisors) :
-    let hA' := mul_ne_bot (by omega : 0<2*d) hA (ram_ne_bot d r.val)
-    let hB' := mul_ne_bot (by omega : 0<2*d) hB (ram_ne_bot d r.val)
+    let hA' := mul_ne_bot (by omega : 0<d) hA (ram_ne_bot d r.val)
+    let hB' := mul_ne_bot (by omega : 0<d) hB (ram_ne_bot d r.val)
     Nat.card (SubShell d m (gluing hv u A B C₀ r) value)=geom d m (TunnellGlueIsometry.rep hv hn h2 hB').val (TunnellGlueIsometry.rep hv hn h2 hA').val := by
   classical
   obtain ⟨hr,h₀⟩ := Nat.mem_divisors.mp r.property
-  obtain ⟨b,c,hb,hc,hNr,hD,hL⟩ := frames hv hn h2 hA hB (Nat.pos_of_dvd_of_pos hr (by omega)) (hr.trans (dvd_mul_left ..))
+  obtain ⟨b,c,hb,hc,hNr,hD,hL⟩ := frames hv hn h2 hA hB (Nat.pos_of_dvd_of_pos hr (by omega)) hr
   have hi := injective hv hn (by omega) (by simpa [pure_neg] using hu.2) hu0 (plusI B A) (minusI B A C₀)
   have N : (normI B:ℚ)*normI A≠0 := mul_ne_zero (by exact_mod_cast (normI_positive (by omega) B hB).ne') (by exact_mod_cast (normI_positive (by omega) A hA).ne')
   obtain ⟨E⟩ := shell_bij d m (by omega) _ N _ hi _ (eval_norm hv hn h2 hA hB hC hu hu0 ec) (range_eq hv hn h2 (by simpa [pure_neg] using hu.2) hu0 ec B A) hb hc hNr hD hL
-  exact (Nat.card_congr E).trans (geom_card hm _ _)
+  exact (Nat.card_congr E).trans (geom_card _ _)
+lemma twist_mem {d m : ℕ} (hd : d%4=1) {s t s' t' : Triple} (hs : s∈shell d) (ht : t∈shell d) (hs' : s'∈shell d) (ht' : t'∈shell d)
+    {g h : Q} (hg : g∈O) (hh : h∈O) (eg : TunnellHurwitz.pure s*g=g*TunnellHurwitz.pure s')
+    (eh : TunnellHurwitz.pure t*h=h*TunnellHurwitz.pure t') (ng : Quaternion.normSq g=2) (nh : Quaternion.normSq h=2)
+    {q : Q} (hq : q∈O) (ha : admits d s t q) (hn : Quaternion.normSq q=(m:ℚ)) :
+    (2:ℚ)⁻¹ • (star h*q*g)∈O ∧ admits d s' t' ((2:ℚ)⁻¹ • (star h*q*g)) ∧ Quaternion.normSq ((2:ℚ)⁻¹ • (star h*q*g))=(m:ℚ) := by
+  have hsh : star h∈O := star_order hh
+  have nsh : Quaternion.normSq (star h)=((2:ℕ):ℚ) := by rw [Quaternion.normSq_star,nh]; norm_num
+  have half {x : Q} (hx : x∈O) : ∃ r∈O, star h*(x*g)=(2:ℚ) • r := by
+    obtain ⟨N,hN⟩ := norm_int hx
+    exact half_integral hsh (order.mul_mem hx hg) nsh (B:=N*2) (by rw [map_mul,hN,ng]; push_cast; ring) ⟨1,rfl⟩ ⟨N,by ring⟩
+  have cancel (r : Q) : (2:ℚ)⁻¹ • ((2:ℚ) • r)=r := by rw [smul_smul]; norm_num
+  have eh' : TunnellHurwitz.pure t'*star h=star h*TunnellHurwitz.pure t := by
+    have e := congrArg star eh
+    rw [star_mul,star_mul,pure_star,pure_star] at e
+    rw [mul_neg,neg_mul] at e
+    exact (neg_injective e).symm
+  obtain ⟨r,hr,er⟩ := half hq
+  have e0 : (2:ℚ)⁻¹ • (star h*q*g)=r := by rw [mul_assoc,er,cancel]
+  have hrO : (2:ℚ)⁻¹ • (star h*q*g)∈O := e0 ▸ hr
+  refine ⟨hrO,?_,?_⟩
+  · obtain ⟨b,hb,eb⟩ := (admits_iff hs ht hd hq).mp ha
+    obtain ⟨r',hr',er'⟩ := half hb
+    refine (admits_iff hs' ht' hd hrO).mpr ⟨r',hr',?_⟩
+    have hd' (x : Q) : (d:Q)*x=x*d := Nat.cast_comm d x
+    have e1 : TunnellTwoProjection.filt d s' t' ((2:ℚ)⁻¹ • (star h*q*g))=(2:ℚ)⁻¹ • (star h*TunnellTwoProjection.filt d s t q*g) := by
+      unfold TunnellTwoProjection.filt
+      rw [mul_smul_comm,mul_smul_comm,smul_mul_assoc,←smul_add]
+      congr 1
+      have a1 : (d:Q)*(star h*q*g)=star h*((d:Q)*q)*g := by rw [←mul_assoc,←mul_assoc,hd' (star h)]; simp only [mul_assoc]
+      have a2 : TunnellHurwitz.pure t'*(star h*q*g)*TunnellHurwitz.pure s'=star h*(TunnellHurwitz.pure t*q*TunnellHurwitz.pure s)*g := by
+        rw [←mul_assoc,←mul_assoc,eh',mul_assoc (star h*TunnellHurwitz.pure t*q),←eg]; simp only [mul_assoc]
+      rw [a1,a2,mul_add,add_mul]
+    rw [e1,mul_smul_comm]
+    have e2 : (1+TunnellHurwitz.pure t')*(star h*TunnellTwoProjection.filt d s t q*g)=star h*((1+TunnellHurwitz.pure t)*TunnellTwoProjection.filt d s t q)*g := by
+      calc _=(star h+TunnellHurwitz.pure t'*star h)*TunnellTwoProjection.filt d s t q*g := by noncomm_ring
+        _=_ := by rw [eh']; noncomm_ring
+    rw [e2,eb]
+    have e3 : star h*(8*b)*g=8*(star h*(b*g)) := by noncomm_ring
+    rw [e3,er',←mul_smul_comm,cancel]
+  · rw [e0]
+    have h1 := congrArg Quaternion.normSq er
+    rw [map_mul,map_mul,nsh,hn,ng,←Quaternion.coe_mul_eq_smul,map_mul,Quaternion.normSq_coe] at h1
+    push_cast at h1; linarith
+lemma twist_card {d m : ℕ} (hd : d%4=1) {s t s' t' : Triple} (hs : s∈shell d) (ht : t∈shell d) (hs' : s'∈shell d) (ht' : t'∈shell d)
+    {g h : Q} (hg : g∈O) (hh : h∈O) (eg : TunnellHurwitz.pure s*g=g*TunnellHurwitz.pure s')
+    (eh : TunnellHurwitz.pure t*h=h*TunnellHurwitz.pure t') (ng : Quaternion.normSq g=2) (nh : Quaternion.normSq h=2) :
+    Nat.card (HShell d m s t)=Nat.card (HShell d m s' t') := by
+  have sw {a b : Triple} {x : Q} (e : TunnellHurwitz.pure a*x=x*TunnellHurwitz.pure b) :
+      TunnellHurwitz.pure b*star x=star x*TunnellHurwitz.pure a := by
+    have e' := congrArg star e
+    rw [star_mul,star_mul,pure_star,pure_star,mul_neg,neg_mul] at e'
+    exact (neg_injective e').symm
+  have c1 : g*star g=Quaternion.coe (2:ℚ) := by rw [Quaternion.self_mul_star,ng]
+  have c2 : h*star h=Quaternion.coe (2:ℚ) := by rw [Quaternion.self_mul_star,nh]
+  have c3 : star g*g=Quaternion.coe (2:ℚ) := by rw [Quaternion.star_mul_self,ng]
+  have c4 : star h*h=Quaternion.coe (2:ℚ) := by rw [Quaternion.star_mul_self,nh]
+  have inv (a b c e x : Q) (h1 : a*b=Quaternion.coe (2:ℚ)) (h2 : c*e=Quaternion.coe (2:ℚ)) :
+      (2:ℚ)⁻¹ • (a*((2:ℚ)⁻¹ • (b*x*c))*e)=x := by
+    have : a*(b*x*c)*e=(a*b)*x*(c*e) := by simp only [mul_assoc]
+    rw [mul_smul_comm,smul_mul_assoc,smul_smul,this,h1,h2,Quaternion.coe_mul_eq_smul,Quaternion.mul_coe_eq_smul,smul_smul,smul_smul]
+    norm_num
+  apply Nat.card_congr
+  exact {
+    toFun := fun q => ⟨(2:ℚ)⁻¹ • (star h*q.val*g),twist_mem hd hs ht hs' ht' hg hh eg eh ng nh q.property.1 q.property.2.1 q.property.2.2⟩
+    invFun := fun q => ⟨(2:ℚ)⁻¹ • (star (star h)*q.val*star g),twist_mem hd hs' ht' hs ht (star_order hg) (star_order hh) (sw eg) (sw eh)
+      (by rw [Quaternion.normSq_star,ng]) (by rw [Quaternion.normSq_star,nh]) q.property.1 q.property.2.1 q.property.2.2⟩
+    left_inv := fun q => Subtype.ext (by
+      change (2:ℚ)⁻¹ • (star (star h)*((2:ℚ)⁻¹ • (star h*q.val*g))*star g)=q.val
+      rw [star_star]; exact inv _ _ _ _ _ c2 c1)
+    right_inv := fun q => Subtype.ext (by
+      change (2:ℚ)⁻¹ • (star h*((2:ℚ)⁻¹ • (star (star h)*q.val*star g))*g)=q.val
+      rw [star_star]; exact inv _ _ _ _ _ c4 c3) }
+theorem twist_geom {d m : ℕ} (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) {v : Triple} (hv : v∈shell d)
+    {A B : Ideal (R d)} (hA : A≠⊥) (hB : B≠⊥) :
+    geom d m (TunnellGlueIsometry.rep hv hn h2 (mul_ne_bot (Nat.pos_of_ne_zero hn.ne_zero) hB (P2_ne_bot d))).val
+        (TunnellGlueIsometry.rep hv hn h2 (mul_ne_bot (Nat.pos_of_ne_zero hn.ne_zero) hA (P2_ne_bot d))).val=
+      geom d m (TunnellGlueIsometry.rep hv hn h2 hB).val (TunnellGlueIsometry.rep hv hn h2 hA).val := by
+  classical
+  have ho : Odd d := Nat.odd_iff.mpr (by omega)
+  obtain ⟨g,hg,eg,ng⟩ := TunnellNormBalance.frame_step hn h2 hv hA (P2_ne_bot d)
+  obtain ⟨h,hh,eh,nh⟩ := TunnellNormBalance.frame_step hn h2 hv hB (P2_ne_bot d)
+  rw [TunnellTwoPrime.P2_norm ho] at ng nh
+  rw [←geom_card,←geom_card]
+  exact (twist_card h2.1 (Finset.mem_filter.mp (TunnellGlueIsometry.rep hv hn h2 hA).property).1
+    (Finset.mem_filter.mp (TunnellGlueIsometry.rep hv hn h2 hB).property).1
+    (Finset.mem_filter.mp (TunnellGlueIsometry.rep hv hn h2 (mul_ne_bot (Nat.pos_of_ne_zero hn.ne_zero) hA (P2_ne_bot d))).property).1
+    (Finset.mem_filter.mp (TunnellGlueIsometry.rep hv hn h2 (mul_ne_bot (Nat.pos_of_ne_zero hn.ne_zero) hB (P2_ne_bot d))).property).1
+    hg hh eg eh (by exact_mod_cast ng) (by exact_mod_cast nh)).symm
 end
 end TunnellGeometricCoefficient
 end
