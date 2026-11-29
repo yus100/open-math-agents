@@ -136,8 +136,25 @@ N = new mathematics; X = dropped.
 
 ## Status
 
-| step | state |
-|---|---|
-| setup, reductions built | done |
-| numerics for findings 1–3 | 2 done (`numerics/chk1.py`, `chk2.py`); S3, S4 tables next |
-| sections ported | none yet |
+Updated Nov 29, 11:15 AM PT. Branch `cursor/tunnell-odd-geometry-class1-78b8`, commit a670f7fc92. In this folder:
+`master.lean` (445 KB, the port in progress, one `/- Section -/` marker per section), `order.txt` (section order),
+`dyadic-interface.md` (interface of the structural count), `numerics/`. On the branch: `work/geometry-class1/`
+(master, `split.py`, `b.sh`, `sec.py`, `rep.py`).
+
+| block | sections | state |
+|---|---|---|
+| ideal layer | IdealHNF … IdealDivisorCount, Rankin*, IdealGenerators … IntertwinerTheta, CMGluing, ProperClassGroup | compile |
+| genus theory | AmbiguousClass, GenusCharacter, Selling, ThreeSquares, GenusPrimes, RamifiedClasses (with 𝔓 and `ramK`), GenusMap, PrincipalGenus | compile |
+| local at odd p | Quaternion*, ToricOddLocal, PairComponents, AntiGenus, RamifiedPlane, OddDiscriminant, RamifiedLines, AllRamifiedLines, RamifiedSwitch, SwitchComponents | compile |
+| prime above 2 | TwoPrime (new: `P2`, `K2`, `mem_K2`), TwoProjection (new criterion `admits_iff`) | compile |
+| gluing | FilteredGlue, IdealGluings, OddGlueCoordinates, GlueMaximal, IdealFormBasis, BinaryPairModel, FramedGlue, GluePacket, IntegralPacket, GlueIsometry, GlueNorms, GeometricPacket | compile (factor 8) |
+| dyadic | ToricLocalSign (trimmed), QuaternionToricSum, RamifiedTwoTable, DyadicOne (bc-a3163677), RamifiedTwoOrder (`unit_criterion`), TwoProjectionTransport (`pair_criterion`) | compile |
+| sphere and balance | SphereFacts (lead), NormBalance (`frame_step`, `tau_balance`) | compile |
+| structural count | JoinedGeometric (`normShell`, `raw`, `geom`, `geom_height`) | definitions compile, `geom_height` is `sorry`: handed to bc-a3163677, see `dyadic-interface.md` |
+| trace tail | GeometricCoefficient, RamifiedFrameFiber, LineCoefficient, UniformBasis, TraceChoices, Rectangular*, LineIntegral, AnalyticLine, *Density*, OddTraceHeight, Trace*, Public* | not yet ported (mine, in progress); ReferenceGenus to be re-added with characters (−2/p) |
+
+Not in the master any more (dropped): CMLComplete, TestVector, QuaternionUnits/Residue/Classes, Jacobi*, the eta part
+of JoinedGeometric, the even `orderUnits`/orbit tables of HurwitzFour, the weights of Shell.
+
+Sections a class-3 port can take verbatim from `master.lean`: those marked U in the table above; they are
+unchanged from the even file except for `(2*d)` → `d` where the even file had it.
