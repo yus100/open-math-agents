@@ -9,7 +9,8 @@ t=sub1(t,"ideal_dvd hs (by omega) hJ (x:=x.2-y.2)","ideal_dvd hn (by omega) hJ.1
 old=body(t,"theorem odd_coefficient","end\nend TunnellLineCoefficient")
 t=t.replace(old,"@@ODD@@")
 t=inv2(dn(t))
-t=t.replace("@@ODD@@",'''/-- The lines of the traced theta against the quaternion counts: every element of the fibre of the pair map
+t=t.replace("@@ODD@@",'''set_option maxHeartbeats 4000000 in
+/-- The lines of the traced theta against the quaternion counts: every element of the fibre of the pair map
 is met by two of the 2^t root lines. -/
 theorem odd_coefficient {m : ℕ} (hn : Squarefree n) (h2 : n%8=3)
     {A B C₀ : Ideal (R n)} (hA : IsInv A) (hB : IsInv B) (hC : IsInv C₀) '''+HU_NEW+'''
