@@ -6758,7 +6758,7 @@ lemma shell_bij (d m : ℕ) (hd : d≠0) (N : ℚ) (hN : N≠0)
     let X : SubShell d m (numerator d e D) V := ⟨x,(mem_num d e D x).mpr ⟨_,hqD,ex.symm⟩,(same ex.symm).mpr q.property.2.2⟩
     refine ⟨X,Subtype.ext (action_inj hb hc (mul_left_cancel₀ (nat_nonzero hd) ((hf X).trans ex)))⟩
   exact ⟨Equiv.ofBijective f ⟨fi,fs⟩⟩
-theorem coeff {d m : ℕ} (hm : Odd m) (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) {v : Triple} (hv : v∈shell d)
+theorem coeff {d m : ℕ} (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) {v : Triple} (hv : v∈shell d)
     {A B C₀ : Ideal (R d)} (hA : A≠⊥) (hB : B≠⊥) (hC : C₀≠⊥) {u : Q} (hu : u∈J (-v) v) (hu0 : u≠0)
     (ec : image hv C₀=line u*J v (-v)) (r : ↥d.divisors) :
     let hA' := mul_ne_bot (by omega : 0<d) hA (ram_ne_bot d r.val)
@@ -6900,49 +6900,56 @@ def pairFiber (C : G) (a : G×G) :
       calc (a.1*a.2)*k^2=(a.1*k)*(a.2*k) := by rw [pow_two]; ac_rfl
            _=_ := by rw [h₁,h₂,hb,mul_one]
     exact ⟨⟨k,hk⟩,Subtype.ext (Prod.ext h₁ h₂)⟩
+lemma pc_ne_bot {d : ℕ} (hn : Squarefree d) {C : Ideal (R d)} (hC : C≠⊥) : P2 d*C≠⊥ :=
+  mul_ne_bot (Nat.pos_of_ne_zero hn.ne_zero) (P2_ne_bot d) hC
 variable {d : ℕ} (hs : Squarefree d) (hn : Squarefree d) (hd : d%4=1) (h2 : d%4=1 ∧ 1<d) {v : Triple} (hv : v∈shell d)
-def ramK (a : ↥d.divisors) : letI := group hn h2 hv
+def ramKer (a : ↥d.divisors) : letI := group hn h2 hv
     (powMonoidHom (α:=ProperIdealClass v) 2).ker := by
   letI := group hn h2 hv
-  refine ⟨cls hn h2 hv (ram_ne_bot _ a.val),?_⟩
+  refine ⟨ramK hn h2 hv a.val,?_⟩
   have ⟨ha,h0⟩ := Nat.mem_divisors.mp a.property
-  have h := ram_square hn h2 (Nat.pos_of_dvd_of_pos ha (Nat.pos_of_ne_zero h0)) (ha.trans (dvd_mul_left ..))
-  change (cls hn h2 hv (ram_ne_bot _ a.val))^2=1
-  rw [pow_two]
-  change mul hn h2 hv _ _=one hn h2 hv
-  have hne : (a.val:R d)≠0 := Nat.cast_ne_zero.mpr (Nat.pos_of_dvd_of_pos ha (Nat.pos_of_ne_zero h0)).ne'
-  rw [cls_mul]; exact (cls_congr hn h2 hv h).trans (cls_principal hn h2 hv hne (by rw [←h]; exact mul_ne_bot (by omega) (ram_ne_bot _ _) (ram_ne_bot _ _)))
+  have hpos := Nat.pos_of_dvd_of_pos ha (Nat.pos_of_ne_zero h0)
+  have ho : Odd d := Nat.odd_iff.mpr (by omega)
+  have key {I : Ideal (R d)} (hI : I≠⊥) (hc : conjugate I=I) : (cls hn h2 hv hI)^2=1 := by
+    have h := inv_cls hn h2 hv hI
+    rw [cls_congr hn h2 hv (hI:=conj_ne_bot hI) (hB:=hI) hc] at h
+    rw [pow_two]; nth_rewrite 1 [←h]; exact inv_mul_cancel _
+  change (ramK hn h2 hv a.val)^2=1
+  unfold TunnellRamifiedClasses.ramK
+  split
+  · exact key _ (by rw [conjugate_mul,TunnellTwoPrime.P2_conj ho,ram_conj hpos ha])
+  · exact key _ (ram_conj hpos ha)
 def ambigEquiv (hs : Squarefree d) (hd : d%4=1) : letI := group hn h2 hv
     ↥d.divisors ≃ (powMonoidHom (α:=ProperIdealClass v) 2).ker := by
   letI := group hn h2 hv
   classical
   letI := Fintype.ofEquiv ↥(representatives d) (idealEquiv hn h2 hv).symm
-  have ho : Function.Surjective (ramK hn hd h2 hv) := by
+  have ho : Function.Surjective (ramKer hn hd h2 hv) := by
     rintro ⟨c,hc⟩; change c^2=1 at hc; rw [pow_two] at hc
-    obtain ⟨a,ha,e⟩ := ram_classes_cover hn h2 hv c (eq_inv_of_mul_eq_one_left hc).symm
+    obtain ⟨a,ha,e⟩ := ramK_cover hn h2 hv c (eq_inv_of_mul_eq_one_left hc).symm
     exact ⟨⟨a,ha⟩,Subtype.ext e.symm⟩
   have hcard : Fintype.card ↥d.divisors=Fintype.card (powMonoidHom (α:=ProperIdealClass v) 2).ker := by
     rw [Fintype.card_coe,divisor_card hs,←Nat.card_eq_fintype_card,(principal_genus hs hn hd h2 hv).2]
-  exact Equiv.ofBijective (ramK hn hd h2 hv) ((Fintype.bijective_iff_surjective_and_card _).mpr ⟨ho,hcard⟩)
+  exact Equiv.ofBijective (ramKer hn hd h2 hv) ((Fintype.bijective_iff_surjective_and_card _).mpr ⟨ho,hcard⟩)
 def frameEquiv (hs : Squarefree d) (hd : d%4=1) (C : ProperIdealClass v) (a : ProperIdealClass v×ProperIdealClass v) : letI := group hn h2 hv
     ↥d.divisors ≃ {b : ProperIdealClass v×ProperIdealClass v // pairMap C b=pairMap C a} := by
   letI := group hn h2 hv
   exact (ambigEquiv hn h2 hv hs hd).trans (pairFiber C a)
 theorem frame_apply (C : ProperIdealClass v) (a : ProperIdealClass v×ProperIdealClass v) (r : ↥d.divisors) : letI := group hn h2 hv
-    (frameEquiv hn h2 hv hs hd C a r).val=(a.1*cls hn h2 hv (ram_ne_bot _ r.val),a.2*cls hn h2 hv (ram_ne_bot _ r.val)) := by
+    (frameEquiv hn h2 hv hs hd C a r).val=(a.1*ramK hn h2 hv r.val,a.2*ramK hn h2 hv r.val) := by
   letI := group hn h2 hv; rfl
 theorem classes {A B C : Ideal (R d)} (hA : A≠⊥) (hB : B≠⊥) (hC : C≠⊥) : letI := group hn h2 hv
-    pairMap (cls hn h2 hv hC) (cls hn h2 hv hA,cls hn h2 hv hB)=
+    pairMap (cls hn h2 hv (pc_ne_bot hn hC)) (cls hn h2 hv hA,cls hn h2 hv hB)=
       (cls hn h2 hv (mul_ne_bot (by omega) hB (conj_ne_bot hA)),cls hn h2 hv (minusI_ne_bot (by omega) hA hB hC)) := by
   letI := group hn h2 hv
   have hm {I J : Ideal (R d)} (hI : I≠⊥) (hJ : J≠⊥) : cls hn h2 hv hI*cls hn h2 hv hJ=cls hn h2 hv (mul_ne_bot (by omega) hI hJ) := cls_mul hn h2 hv hI hJ
   apply Prod.ext
   · change cls hn h2 hv hB/cls hn h2 hv hA=_
     rw [div_eq_mul_inv,inv_cls,hm]
-  · change cls hn h2 hv hC/(cls hn h2 hv hA*cls hn h2 hv hB)=_
+  · change cls hn h2 hv (pc_ne_bot hn hC)/(cls hn h2 hv hA*cls hn h2 hv hB)=_
     rw [div_eq_mul_inv,mul_inv_rev,inv_cls,inv_cls]
-    calc _=(cls hn h2 hv (conj_ne_bot hB)*cls hn h2 hv hC)*cls hn h2 hv (conj_ne_bot hA) := by ac_rfl
-         _=_ := by rw [hm,hm]
+    calc _=(cls hn h2 hv (conj_ne_bot hB)*cls hn h2 hv (pc_ne_bot hn hC))*cls hn h2 hv (conj_ne_bot hA) := by ac_rfl
+         _=_ := by rw [hm,hm]; rfl
 end
 end TunnellRamifiedFrameFiber
 end
@@ -6971,7 +6978,7 @@ lemma recovered (hs : Squarefree d) (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) (hI
   · intro hx; exact ⟨hgood x hx,he ▸ (show packet U V x∈X.map (packet U V) from ⟨x,hx,rfl⟩)⟩
   · rintro ⟨hg,hx⟩; rw [←he] at hx
     obtain ⟨y,hy,ey⟩ := hx
-    have hδ (i : P d) := (Nat.dvd_of_mem_primeFactors i.property).trans (dvd_mul_left d 2)
+    have hδ (i : P d) := Nat.dvd_of_mem_primeFactors i.property
     have H (i : P d) := congrFun ey i
     obtain ⟨u,eu⟩ := ideal_dvd hs (by omega) hI (x:=x.1-y.1) (fun i => (no_coordinate (hδ i) (U i) (admissible_sub _ (hg i).1 (hgood y hy i).1)).mp (by rw [map_sub]; exact sub_eq_zero.mpr (congrArg Prod.fst (H i)).symm))
     obtain ⟨v,ev⟩ := ideal_dvd hs (by omega) hJ (x:=x.2-y.2) (fun i => (no_coordinate (hδ i) (V i) (admissible_sub _ (hg i).2 (hgood y hy i).2)).mp (by rw [map_sub]; exact sub_eq_zero.mpr (congrArg Prod.snd (H i)).symm))
@@ -6981,14 +6988,14 @@ lemma recovered (hs : Squarefree d) (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) (hI
 variable {v : Triple} (hv : v∈shell d)
 lemma rep_cls (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) {I : Ideal (R d)} (hI : I≠⊥) :
     TunnellGlueIsometry.rep hv hn h2 hI=idealEquiv hn h2 hv (cls hn h2 hv hI) := rfl
-theorem odd_coefficient {m : ℕ} (hm : Odd m) (hs : Squarefree d) (hn : Squarefree d) (hd : d%4=1) (h2 : d%4=1 ∧ 1<d)
+theorem odd_coefficient {m : ℕ} (hs : Squarefree d) (hn : Squarefree d) (hd : d%4=1) (h2 : d%4=1 ∧ 1<d)
     {A B C₀ : Ideal (R d)} (hA : A≠⊥) (hB : B≠⊥) (hC : C₀≠⊥) {u : Q} (hu : u∈TunnellToricClass.J (-v) v) (hu0 : u≠0)
     (ec : image hv C₀=line u*TunnellToricClass.J v (-v))
     (U : (i : P d) → LocalBasis i.val (plusI B A)) (V : (i : P d) → LocalBasis i.val (minusI B A C₀)) :
     letI := group hn h2 hv
     letI := TunnellFullClassTheta.classFintype hn h2 hv
     let a := (cls hn h2 hv hA,cls hn h2 hv hB)
-    let C := cls hn h2 hv hC
+    let C := cls hn h2 hv (pc_ne_bot hn hC)
     ∃ z : (i : P d) → ZMod i.val, (∀ i, z i^2=parameter U V i) ∧
       ∑ e : P d→Bool, Nat.card (lineShell U V m (TunnellAllRamifiedLines.signed z e)) =
       ∑ q : {b : ProperIdealClass v×ProperIdealClass v // pairMap C b=pairMap C a},
@@ -6997,7 +7004,7 @@ theorem odd_coefficient {m : ℕ} (hm : Odd m) (hs : Squarefree d) (hn : Squaref
   letI := group hn h2 hv
   letI := TunnellFullClassTheta.classFintype hn h2 hv
   let a := (cls hn h2 hv hA,cls hn h2 hv hB)
-  let C := cls hn h2 hv hC
+  let C := cls hn h2 hv (pc_ne_bot hn hC)
   let X := gluing hv u A B C₀
   have hodd : Odd d := Nat.odd_iff.mpr (by omega)
   obtain ⟨_,hD,hN,_⟩ := properties hv hs hn h2 hodd hA hB hC hu hu0 ec
@@ -7016,12 +7023,24 @@ theorem odd_coefficient {m : ℕ} (hm : Odd m) (hs : Squarefree d) (hn : Squaref
     apply Equiv.subtypeEquivRight
     intro x; change (good U V x ∧ _ ∧ _) ↔ _ ∧ _
     rw [hm' r x]; exact and_assoc.symm
-  rw [eq,show Nat.card (SubShell d m (X r) value)=_ from coeff hm hn h2 hv hA hB hC hu hu0 ec r]
+  rw [eq,show Nat.card (SubShell d m (X r) value)=_ from coeff hn h2 hv hA hB hC hu hu0 ec r]
   change _=geom d m (idealEquiv hn h2 hv (F r).val.2).val (idealEquiv hn h2 hv (F r).val.1).val
   have ef := frame_apply hs hn hd h2 hv C a r
-  change (F r).val=(cls hn h2 hv hA*cls hn h2 hv (ram_ne_bot _ r.val),cls hn h2 hv hB*cls hn h2 hv (ram_ne_bot _ r.val)) at ef
-  have hm {I : Ideal (R d)} (hI : I≠⊥) : cls hn h2 hv hI*cls hn h2 hv (ram_ne_bot _ r.val)=cls hn h2 hv (mul_ne_bot (by omega) hI (ram_ne_bot _ r.val)) := cls_mul hn h2 hv hI (ram_ne_bot _ r.val)
-  rw [ef,rep_cls,rep_cls]; dsimp only; rw [hm,hm]
+  change (F r).val=(cls hn h2 hv hA*ramK hn h2 hv r.val,cls hn h2 hv hB*ramK hn h2 hv r.val) at ef
+  have h0 : 0<d := by omega
+  have hm {I : Ideal (R d)} (hI : I≠⊥) : cls hn h2 hv hI*cls hn h2 hv (ram_ne_bot _ r.val)=cls hn h2 hv (mul_ne_bot h0 hI (ram_ne_bot _ r.val)) := cls_mul hn h2 hv hI (ram_ne_bot _ r.val)
+  rw [ef,rep_cls,rep_cls]; dsimp only
+  by_cases hp : d.minFac∣r.val
+  · have hk : ramK hn h2 hv r.val=cls hn h2 hv (pram_ne_bot (Nat.pos_of_ne_zero hn.ne_zero) r.val) := if_pos hp
+    have hm2 {I : Ideal (R d)} (hI : I≠⊥) : cls hn h2 hv hI*ramK hn h2 hv r.val=
+        cls hn h2 hv (mul_ne_bot (Nat.pos_of_ne_zero hn.ne_zero) (mul_ne_bot h0 hI (ram_ne_bot _ r.val)) (P2_ne_bot d)) := by
+      rw [hk]
+      exact (cls_mul hn h2 hv hI (pram_ne_bot (Nat.pos_of_ne_zero hn.ne_zero) r.val)).trans
+        (cls_congr hn h2 hv (by rw [mul_comm (P2 d),mul_assoc]))
+    rw [hm2 hA,hm2 hB]
+    exact (twist_geom hn h2 hv (mul_ne_bot h0 hA (ram_ne_bot _ r.val)) (mul_ne_bot h0 hB (ram_ne_bot _ r.val))).symm
+  · have hk : ramK hn h2 hv r.val=cls hn h2 hv (ram_ne_bot d r.val) := if_neg hp
+    rw [hk,hm,hm]
 end
 end TunnellLineCoefficient
 end
