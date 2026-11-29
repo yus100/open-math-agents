@@ -2425,7 +2425,7 @@ lemma rho_good_lift {d p k : ℕ} (hp : p.Prime) (hn : ¬ p ∣ 2*d) (hk : 0 < k
     rw [←ZMod.natCast_zmod_val x,←Nat.cast_pow,ZMod.natCast_eq_zero_iff]
     exact dvd_trans (pow_dvd_pow p (show k+1 ≤ k*2 by omega))
       (by simpa [pow_mul] using pow_dvd_pow_of_dvd hx 2)
-  have hu := (ZMod.isUnit_natCast_iff_not_dvd_pow (a:=2*d) hp (by omega : 0<k+1)).mpr hn
+  have hu := (ZMod.isUnit_natCast_iff_not_dvd_pow (a:=d) hp (by omega : 0<k+1)).mpr (fun h => hn (dvd_mul_of_dvd_right h 2))
   have h₂ := (ZMod.isUnit_natCast_iff_not_dvd_pow (a:=2) hp (by omega : 0<k+1)).mpr
     (fun h => hn (dvd_mul_of_dvd_left h d))
   have h := roots_lift f (ZMod.ringHom_surjective f) ker _ hu.neg (by simpa using h₂)
@@ -2436,9 +2436,13 @@ lemma rho_good_pow {d p : ℕ} (hp : p.Prime) (hn : ¬p ∣ 2*d) (k : ℕ) :
   induction k with
   | zero => simp
   | succ k ih => exact (rho_good_lift hp hn (Nat.succ_pos _)).trans ih
+private lemma two_roots : ∀ c : ZMod 2, Fintype.card {x : ZMod 2 // x^2 = c} = 1 := by decide
 lemma rho_ramified_prime {d p : ℕ} (hp : p.Prime) (h : p ∣ 2*d) : rho d p = 1 := by
   let : Fact p.Prime := ⟨hp⟩
   rw [rho_eq_card]
+  rcases (Nat.Prime.dvd_mul hp).mp h with h|h
+  · obtain rfl := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h
+    exact two_roots _
   have hn := (ZMod.natCast_eq_zero_iff _ _).mpr h
   have : Unique (rootSet d p) := {
     default := ⟨0,by simp [hn]⟩
@@ -2447,14 +2451,20 @@ lemma rho_ramified_prime {d p : ℕ} (hp : p.Prime) (h : p ∣ 2*d) : rho d p = 
       exact (pow_eq_zero_iff (by decide : 2≠0)).mp hzero) }
   exact Fintype.card_unique
 lemma rho_ramified_pow {d p : ℕ} (hp : p.Prime) (hn : p ∣ 2*d)
-    (hs : Squarefree d) (k : ℕ) : rho d (p^(k+2)) = 0 := by
+    (hs : Squarefree d) (h4 : d%4=1) (k : ℕ) : rho d (p^(k+2)) = 0 := by
   let : Fact p.Prime := ⟨hp⟩
   rw [rho_eq_card,Fintype.card_eq_zero_iff]
   refine ⟨fun x => ?_⟩
-  have hx : p^(k+2) ∣ x.val.val^2+2*d := (ZMod.natCast_eq_zero_iff _ _).mp (by
+  have hx : p^(k+2) ∣ x.val.val^2+d := (ZMod.natCast_eq_zero_iff _ _).mp (by
     push_cast
-    simpa only [ZMod.natCast_zmod_val,Nat.cast_mul,Nat.cast_ofNat] using (add_eq_zero_iff_eq_neg.mpr x.property))
-  have h2 : p^2 ∣ x.val.val^2+2*d := dvd_trans (pow_dvd_pow p (by omega : 2≤k+2)) hx
+    simpa only [ZMod.natCast_zmod_val] using (add_eq_zero_iff_eq_neg.mpr x.property))
+  have h2 : p^2 ∣ x.val.val^2+d := dvd_trans (pow_dvd_pow p (by omega : 2≤k+2)) hx
+  rcases (Nat.Prime.dvd_mul hp).mp hn with hn|hn
+  · obtain rfl := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hn
+    have h8 := Nat.pow_mod x.val.val 2 4
+    have := Nat.mod_lt x.val.val (show 0<4 by decide)
+    have hm : x.val.val%4=0 ∨ x.val.val%4=1 ∨ x.val.val%4=2 ∨ x.val.val%4=3 := by omega
+    rcases hm with e|e|e|e <;> rw [e] at h8 <;> omega
   have h1 : p ∣ x.val.val^2 := (Nat.dvd_add_iff_left hn).mpr
     ((dvd_pow_self p (by decide : 2≠0)).trans h2)
   have hx2 := pow_dvd_pow_of_dvd (hp.dvd_of_dvd_pow h1) 2
@@ -2536,7 +2546,9 @@ private lemma negWeight_zero_iff (d p : ℕ) (hp : p.Prime) :
   let : Fact p.Prime := ⟨hp⟩
   rw [negWeight,if_pos (hp.odd_of_ne_two h₂),←jacobiSym.legendreSym.to_jacobiSym,legendreSym.eq_zero_iff]
   simp only [Int.cast_neg,Int.cast_natCast,neg_eq_zero,ZMod.natCast_eq_zero_iff]
-private lemma localRoots_eq (d p k : ℕ) (hp : p.Prime) (hs : Squarefree d) :
+  exact ⟨fun h => dvd_mul_of_dvd_right h 2,fun h => ((Nat.Prime.dvd_mul hp).mp h).resolve_left
+    (fun h' => h₂ ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h'))⟩
+private lemma localRoots_eq (d p k : ℕ) (hp : p.Prime) (hs : Squarefree d) (h4 : d%4=1) :
     localRoots d p k = ∑ j ∈ range (k+1),(negWeight d p)^j := by
   induction k using Nat.twoStepInduction with
   | zero =>
@@ -2550,7 +2562,7 @@ private lemma localRoots_eq (d p k : ℕ) (hp : p.Prime) (hs : Squarefree d) :
       rw [h,pow_succ (negWeight d p) (k+1)]
       ring
     by_cases hz : p∣2*d
-    · simp [rho_ramified_pow hp hz hs,(negWeight_zero_iff d p hp).mpr hz]
+    · simp [rho_ramified_pow hp hz hs h4,(negWeight_zero_iff d p hp).mpr hz]
     have hne := mt (negWeight_zero_iff d p hp).mp hz
     have ht : negWeight d p=0 ∨ negWeight d p=1 ∨ negWeight d p= -1 := by
       unfold negWeight
@@ -2559,14 +2571,14 @@ private lemma localRoots_eq (d p k : ℕ) (hp : p.Prime) (hs : Squarefree d) :
       · simp
     rw [rho_good_pow hp hz (k+1),rho_prime d p hp]
     rcases ht with h|h|h <;> simp_all
-theorem idealCoeff_eq_roots (d m : ℕ) (hs : Squarefree d) :
+theorem idealCoeff_eq_roots (d m : ℕ) (hs : Squarefree d) (h4 : d%4=1) :
     idealCoeff d m = ∑ a ∈ m.divisors, if IsSquare (m/a) then (rho d a:ℤ) else 0 := by
   let F : ArithmeticFunction ℤ := ⟨idealCoeff d,by simp [idealCoeff]⟩
   have hF : F.IsMultiplicative := ⟨idealCoeff_one d,idealCoeff_mul d⟩
   have he : F=rootFun d*squareIndicator := (ArithmeticFunction.IsMultiplicative.eq_iff_eq_on_prime_powers
     F hF _ ((rootFun_mult d).mul squareIndicator_mult)).mpr (fun p k hp => by
       change idealCoeff d (p^k)=_
-      rw [idealCoeff_prime_pow d p k hp,convolution_pow d p k hp,localRoots_eq d p k hp hs])
+      rw [idealCoeff_prime_pow d p k hp,convolution_pow d p k hp,localRoots_eq d p k hp hs h4])
   change F m=_
   rw [he,ArithmeticFunction.mul_apply,Nat.sum_divisorsAntidiagonal (fun x y => rootFun d x*squareIndicator y)]
   apply sum_congr rfl
@@ -2583,10 +2595,10 @@ end
 section
 namespace TunnellIdealHNF
 open Finset TunnellRankin
-theorem rankin_ideal_count (d m : ℕ) (hs : Squarefree d) (hm : 0 < m) :
+theorem rankin_ideal_count (d m : ℕ) (hs : Squarefree d) (h4 : d%4=1) (hm : 0 < m) :
     idealCoeff d m=(Nat.card (NormIdeals d m):ℤ) := by
-  have hn : 0<2*d := Nat.pos_of_ne_zero hs.ne_zero
-  rw [idealCoeff_eq_roots _ _ hs,ideal_count hn hm,divisors,sum_filter]
+  have hn : 0<d := Nat.pos_of_ne_zero hs.ne_zero
+  rw [idealCoeff_eq_roots _ _ hs h4,ideal_count hn hm,divisors,sum_filter]
   push_cast
   apply sum_congr rfl
   intro a ha
@@ -3081,7 +3093,7 @@ theorem full_expansion (z : ℍ) : letI := classFintype hn h2 hv
     rw [←sum_mul]; congr 1
     by_cases hm : m=0
     · subst m; simp [h,thetaCoeff]
-    · rw [if_neg hm,rankin_ideal_count d m hn (Nat.pos_of_ne_zero hm)]
+    · rw [if_neg hm,rankin_ideal_count d m hn h2.1 (Nat.pos_of_ne_zero hm)]
       simp only [thetaCoeff,hm,if_false,←Nat.cast_sum,Int.cast_natCast]
       exact_mod_cast (total_count hn h2 hv (Nat.pos_of_ne_zero hm)).symm
   have h0 : HasSum (fun m : ℕ => if m=0 then h else 0) h := by simpa using (hasSum_ite_eq (0:ℕ) h)
