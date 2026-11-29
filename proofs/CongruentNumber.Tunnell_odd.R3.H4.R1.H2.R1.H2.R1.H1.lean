@@ -237,6 +237,7 @@ theorem main (N m : ℕ) (v w : T3 ℤ) (hN : N%8=3) (hm : Odd m)
 end TunnellDyadicThree
 
 theorem OMA.solution : OMA.R_CongruentNumber_Tunnell_odd_R3_H4_R1_H2_R1_H2_R1.H1 := by
+  unfold OMA.R_CongruentNumber_Tunnell_odd_R3_H4_R1_H2_R1_H2_R1.H1
   intro e s cnt
   refine ⟨fun m => ((TunnellDyadicThree.A true m:ℤ)+TunnellDyadicThree.A false m)/2,
     fun m => ((TunnellDyadicThree.A true m:ℤ)-TunnellDyadicThree.A false m)/2,?_⟩
