@@ -6,7 +6,7 @@ import Mathlib
 
 The first hypothesis pairs the level-32 eta product with the product of two copies of the
 weight-one Eisenstein series of the field of the square root of −N, with one common nonzero
-period. The second gives the Fourier expansion of the traced binary theta products: on odd
+period, and records that this pairing is regular at level 32N. The second gives the Fourier expansion of the traced binary theta products: on odd
 indices it is a combination of two universal sequences with coefficients the squares of the
 class number and of the signed sphere count. The third identifies the trace with the level-32
 Petersson moment. The fourth is the half-translation orthogonality on level 32.
@@ -43,7 +43,9 @@ def H1 : Prop :=
   let Q (N:ℕ) (z:ℍ) := θ N z*θ N (8*(z:ℂ))
   let A (F:ℍ→ℂ) (z:ℍ) := (z.im:ℂ)^2*(ModularForm.eta (4*(z:ℂ))^2*ModularForm.eta (8*(z:ℂ))^2)*conj (F z)
   let L (n:ℕ) (F:ℍ→ℂ) := ∑' q:SL(2,ℤ) ⧸ Gamma0 n, ∫ z in fdo, A F (q.out⁻¹ • z)
-  ∃ C : ℂ, C≠0 ∧ ∀ N : ℕ, Squarefree N → N%8=1 → 1<N → L (32*N) (Q N)=(W N:ℂ)*C
+  let regθ (N:ℕ) := Measurable (A (Q N)) ∧ (∀ (g:Gamma0 (32*N)) z,A (Q N) (g.val • z)=A (Q N) z) ∧
+    ∀ q:SL(2,ℤ) ⧸ Gamma0 (32*N), IntegrableOn (fun z => A (Q N) (q.out⁻¹ • z)) fdo
+  ∃ C : ℂ, C≠0 ∧ ∀ N : ℕ, Squarefree N → N%8=1 → 1<N → regθ N ∧ L (32*N) (Q N)=(W N:ℂ)*C
 
 def H2 : Prop :=
   let h (N : ℕ) : ℕ :=
@@ -86,7 +88,9 @@ def H3 : Prop :=
   let L (n:ℕ) (F:ℍ→ℂ) := ∑' q:SL(2,ℤ) ⧸ Gamma0 n, ∫ z in fdo, A F (q.out⁻¹ • z)
   let reg (F:ℍ→ℂ) := Measurable (A F) ∧ (∀ (g:Gamma0 32) z,A F (g.val • z)=A F z) ∧
     ∀ q:SL(2,ℤ) ⧸ Gamma0 32, IntegrableOn (fun z => A F (q.out⁻¹ • z)) fdo
-  ∀ N:ℕ, Squarefree N → N%8=1 → 1<N → ∀ n (D:Fin n→ℕ×ℤ×ℕ×ℤ),
+  let regθ (N:ℕ) := Measurable (A (Q N)) ∧ (∀ (g:Gamma0 (32*N)) z,A (Q N) (g.val • z)=A (Q N) z) ∧
+    ∀ q:SL(2,ℤ) ⧸ Gamma0 (32*N), IntegrableOn (fun z => A (Q N) (q.out⁻¹ • z)) fdo
+  ∀ N:ℕ, Squarefree N → N%8=1 → 1<N → regθ N → ∀ n (D:Fin n→ℕ×ℤ×ℕ×ℤ),
     (∀ i,G N (D i)) → (∀ z:ℍ,Q N z=∑ i,K N (D i) 0 0 z) →
     let F (z:ℍ) := ∑ i,T N (D i) z
     reg F ∧ L 32 F=L (32*N) (Q N)
@@ -195,11 +199,12 @@ lemma period_41 : (((((Icc (-6:ℤ) 6) ×ˢ ((Icc (-6:ℤ) 6) ×ˢ (Icc (-6:ℤ)
 
 lemma trace_identity (ρ : ℕ) (h : ℕ→ℕ) (P : ℕ→ℤ) (Q : ℕ→ℍ→ℂ)
     (K : ℕ→ℕ×ℤ×ℕ×ℤ→ℤ→ℤ→ℂ→ℂ) (T : ℕ→ℕ×ℤ×ℕ×ℤ→ℂ→ℂ) (G : ℕ→ℕ×ℤ×ℕ×ℤ→Prop)
-    (E : (ℍ→ℂ)→(ℕ→ℂ)→Prop) (reg : (ℍ→ℂ)→Prop) (L : ℕ→(ℍ→ℂ)→ℂ)
+    (E : (ℍ→ℂ)→(ℕ→ℂ)→Prop) (reg : (ℍ→ℂ)→Prop) (L : ℕ→(ℍ→ℂ)→ℂ) (regθ : ℕ→Prop)
+    (hreg : ∀ N:ℕ, Squarefree N → N%8=ρ → 1<N → regθ N)
     (geometry : ∃ U V:ℕ→ℂ, ∀ N:ℕ, Squarefree N → N%8=ρ → 1<N → ∃ (n:ℕ) (D:Fin n→ℕ×ℤ×ℕ×ℤ) (a:ℕ→ℂ),
       (∀ i,G N (D i)) ∧ (∀ z:ℍ, Q N z=∑ i,K N (D i) 0 0 z) ∧ E (fun z:ℍ => ∑ i,T N (D i) z) a ∧
       ∀ m,Odd m → a m=(h N:ℂ)^2*U m+(P N:ℂ)^2*V m)
-    (modularity : ∀ N:ℕ, Squarefree N → N%8=ρ → 1<N → ∀ n (D:Fin n→ℕ×ℤ×ℕ×ℤ),
+    (modularity : ∀ N:ℕ, Squarefree N → N%8=ρ → 1<N → regθ N → ∀ n (D:Fin n→ℕ×ℤ×ℕ×ℤ),
       (∀ i,G N (D i)) → (∀ z:ℍ,Q N z=∑ i,K N (D i) 0 0 z) →
       reg (fun z:ℍ => ∑ i,T N (D i) z) ∧ L 32 (fun z:ℍ => ∑ i,T N (D i) z)=L (32*N) (Q N))
     (orthogonal : ∀ (F Y Z:ℍ→ℂ) (a b c u v:ℕ→ℂ) (x y w:ℕ) (t s r:ℤ),
@@ -218,16 +223,16 @@ lemma trace_identity (ρ : ℕ) (h : ℕ→ℕ) (P : ℕ→ℤ) (Q : ℕ→ℍ�
   obtain ⟨n, D, a, hg, hq, ha, hodd⟩ := hD N hN.1 hN.2.1 hN.2.2
   obtain ⟨n₀, D₀, b, hg₀, hq₀, hb, hodd₀⟩ := hD M₀ h0.1 h0.2.1 h0.2.2
   obtain ⟨n₁, D₁, c, hg₁, hq₁, hc, hodd₁⟩ := hD M₁ h1.1 h1.2.1 h1.2.2
-  obtain ⟨r, p⟩ := modularity N hN.1 hN.2.1 hN.2.2 n D hg hq
-  obtain ⟨r₀, p₀⟩ := modularity M₀ h0.1 h0.2.1 h0.2.2 n₀ D₀ hg₀ hq₀
-  obtain ⟨r₁, p₁⟩ := modularity M₁ h1.1 h1.2.1 h1.2.2 n₁ D₁ hg₁ hq₁
+  obtain ⟨r, p⟩ := modularity N hN.1 hN.2.1 hN.2.2 (hreg N hN.1 hN.2.1 hN.2.2) n D hg hq
+  obtain ⟨r₀, p₀⟩ := modularity M₀ h0.1 h0.2.1 h0.2.2 (hreg M₀ h0.1 h0.2.1 h0.2.2) n₀ D₀ hg₀ hq₀
+  obtain ⟨r₁, p₁⟩ := modularity M₁ h1.1 h1.2.1 h1.2.2 (hreg M₁ h1.1 h1.2.1 h1.2.2) n₁ D₁ hg₁ hq₁
   have e := orthogonal _ _ _ a b c U V (h N) (h M₀) (h M₁) (P N) (P M₀) (P M₁) r r₀ r₁ ha hb hc
     hodd hodd₀ hodd₁
   rw [p, p₀, p₁] at e
   exact e
 
-lemma combine (W P : ℕ→ℤ) (h : ℕ→ℕ) (J : ℕ→ℂ)
-    (hR : ∃ C : ℂ, C≠0 ∧ ∀ N : ℕ, Squarefree N → N%8=1 → 1<N → J N=(W N:ℂ)*C)
+lemma combine (W P : ℕ→ℤ) (h : ℕ→ℕ) (J : ℕ→ℂ) (regθ : ℕ→Prop)
+    (hR : ∃ C : ℂ, C≠0 ∧ ∀ N : ℕ, Squarefree N → N%8=1 → 1<N → regθ N ∧ J N=(W N:ℂ)*C)
     (hT : ∀ N : ℕ, Squarefree N → N%8=1 → 1<N →
       ((h 17:ℂ)^2*(P 41:ℂ)^2-(P 17:ℂ)^2*(h 41:ℂ)^2)*J N+
         ((h 41:ℂ)^2*(P N:ℂ)^2-(h N:ℂ)^2*(P 41:ℂ)^2)*J 17+
@@ -240,7 +245,7 @@ lemma combine (W P : ℕ→ℤ) (h : ℕ→ℕ) (J : ℕ→ℂ)
     have s17 : Squarefree 17 := (by norm_num : Nat.Prime 17).squarefree
     have s41 : Squarefree 41 := (by norm_num : Nat.Prime 41).squarefree
     have e := hT N hs h8 hN
-    rw [H N hs h8 hN, H 17 s17 (by norm_num) (by norm_num), H 41 s41 (by norm_num) (by norm_num),
+    rw [(H N hs h8 hN).2, (H 17 s17 (by norm_num) (by norm_num)).2, (H 41 s41 (by norm_num) (by norm_num)).2,
       c17.1, c41.1, c41.2.1] at e
     push_cast at e
     have hp : (P 17:ℂ)^2 = 64 := by exact_mod_cast c17.2
@@ -292,6 +297,8 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_
   let L (n:ℕ) (F:ℍ→ℂ) := ∑' q:SL(2,ℤ) ⧸ Gamma0 n, ∫ z in fdo, A F (q.out⁻¹ • z)
   let reg (F:ℍ→ℂ) := Measurable (A F) ∧ (∀ (g:Gamma0 32) z,A F (g.val • z)=A F z) ∧
     ∀ q:SL(2,ℤ) ⧸ Gamma0 32, IntegrableOn (fun z => A F (q.out⁻¹ • z)) fdo
+  let regθ (N:ℕ) := Measurable (A (Q N)) ∧ (∀ (g:Gamma0 (32*N)) z,A (Q N) (g.val • z)=A (Q N) z) ∧
+    ∀ q:SL(2,ℤ) ⧸ Gamma0 (32*N), IntegrableOn (fun z => A (Q N) (q.out⁻¹ • z)) fdo
   have s17 : Squarefree 17 := (by norm_num : Nat.Prime 17).squarefree
   have s41 : Squarefree 41 := (by norm_num : Nat.Prime 41).squarefree
   have z1 : (∑ j∈range 1, (jacobiSym (j:ℤ) 1:GaussianInt)*S 1 (4*j) 1) = ⟨1,0⟩ := by
@@ -330,8 +337,11 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_
       simp only [mem_filter, mem_product, mem_Icc]
       refine ⟨⟨⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩, by norm_num, by norm_num⟩,
         by norm_num, by decide, by norm_num⟩
-  have key := combine W P h (fun N => L (32*N) (Q N)) rankin
-    (fun N hs h8 hN => trace_identity 1 h P Q K T G E reg L geometry modularity orthogonal N 17 41
+  have hreg : ∀ N:ℕ, Squarefree N → N%8=1 → 1<N → regθ N := by
+    obtain ⟨C, hC, H⟩ := rankin
+    exact fun N a b c => (H N a b c).1
+  have key := combine W P h (fun N => L (32*N) (Q N)) regθ rankin
+    (fun N hs h8 hN => trace_identity 1 h P Q K T G E reg L regθ hreg geometry modularity orthogonal N 17 41
       ⟨hs, h8, hN⟩ ⟨s17, by norm_num, by norm_num⟩ ⟨s41, by norm_num, by norm_num⟩)
     c1 c17 c41
   intro _ _ _ _ _ N hs h8
