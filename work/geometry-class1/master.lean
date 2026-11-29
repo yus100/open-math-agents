@@ -4044,6 +4044,63 @@ lemma complement {n a b : ℕ} (e : n=a*b) :
   have he : (Zsqrtd.sqrtd:R n)*Zsqrtd.sqrtd= -((a:R n)*(b:R n)) := by
     rw [←Nat.cast_mul,←e]; apply Zsqrtd.ext <;> simp [Zsqrtd.re_mul,Zsqrtd.im_mul]
   rw [he,mul_comm (Zsqrtd.sqrtd:R n)]; simp only [principal,Ideal.span_singleton_neg,sup_comm]
+def P2 (n : ℕ) : Ideal (R n) := principal (⟨2,0⟩:R n) ⊔ principal ⟨1,1⟩
+lemma P2_ne_bot (n : ℕ) : P2 n≠⊥ := by
+  intro h; have he : principal (⟨2,0⟩:R n) ≤ P2 n := le_sup_left
+  rw [h] at he
+  exact nonzero_principal (fun h => two_ne_zero (congrArg Zsqrtd.re h : (2:ℤ)=0)) (le_bot_iff.mp he)
+lemma pram_ne_bot {n : ℕ} (hn : 0<n) (a : ℕ) : P2 n*ram n a≠⊥ := mul_ne_bot hn (P2_ne_bot n) (ram_ne_bot n a)
+lemma sup_pair_mem {n : ℕ} {x y z : R n} (h : z∈principal x ⊔ principal y) : ∃ a b : R n, z=a*x+b*y := by
+  obtain ⟨u,hu,w,hw,rfl⟩ := Submodule.mem_sup.mp h
+  obtain ⟨a,rfl⟩ := Ideal.mem_span_singleton'.mp hu
+  obtain ⟨b,rfl⟩ := Ideal.mem_span_singleton'.mp hw
+  exact ⟨a,b,rfl⟩
+lemma hnf_eq2 {n : ℕ} (ho : Odd n) (s : Data n) (ha : s.a=2*s.b) (hb : s.b∣n) :
+    ideal s = principal (s.c:R n)*(P2 n*ram n s.b) := by
+  obtain ⟨m,hm⟩ := hb
+  rw [hm] at ho
+  obtain ⟨t,ht⟩ := (Nat.odd_mul.mp ho).2
+  obtain ⟨r,hr⟩ := (Nat.odd_mul.mp ho).1
+  have c0 : (s.c:R n)=⟨s.c,0⟩ := rfl
+  have b0 : (s.b:R n)=⟨s.b,0⟩ := rfl
+  have q0 : (Zsqrtd.sqrtd:R n)=⟨0,1⟩ := rfl
+  have hna : (n:ℤ)=(s.b:ℤ)*(2*t+1) := by have h := hm; rw [ht] at h; exact_mod_cast h
+  have hab : (s.a:ℤ)=2*s.b := by exact_mod_cast ha
+  apply le_antisymm
+  · intro z hz
+    obtain ⟨u,v,e⟩ := basis_expansion s hz
+    have q : z=(s.c:R n)*(((⟨u+v*(t+1),0⟩:R n)*((⟨2,0⟩:R n)*(s.b:R n)))+(⟨v,0⟩:R n)*((⟨1,1⟩:R n)*Zsqrtd.sqrtd)) := by
+      rw [e,c0,b0,q0]
+      apply Zsqrtd.ext <;> simp only [Zsqrtd.re_add,Zsqrtd.im_add,Zsqrtd.re_mul,Zsqrtd.im_mul,hab,hna] <;> ring
+    rw [q]
+    apply Ideal.mul_mem_mul (Ideal.mem_span_singleton_self _)
+    apply add_mem
+    · exact Ideal.mul_mem_left _ _ (Ideal.mul_mem_mul ((show principal (⟨2,0⟩:R n)≤P2 n from le_sup_left) (Ideal.mem_span_singleton_self _))
+        ((show principal (s.b:R n)≤ram n s.b from le_sup_left) (Ideal.mem_span_singleton_self _)))
+    · exact Ideal.mul_mem_left _ _ (Ideal.mul_mem_mul ((show principal (⟨1,1⟩:R n)≤P2 n from le_sup_right) (Ideal.mem_span_singleton_self _))
+        ((show principal (Zsqrtd.sqrtd:R n)≤ram n s.b from le_sup_right) (Ideal.mem_span_singleton_self _)))
+  · rw [principal,Ideal.span_singleton_mul_le_iff]
+    intro z hz
+    refine Submodule.mul_induction_on hz (fun p hp w hw => ?_) (fun x y hx hy => by rw [mul_add]; exact add_mem hx hy)
+    obtain ⟨α,β,rfl⟩ := sup_pair_mem hp
+    obtain ⟨γ,δ,rfl⟩ := sup_pair_mem hw
+    have h₁ : (⟨2*s.c*s.b,0⟩:R n)∈ideal s := (mem_ideal s _).mpr ⟨dvd_zero _,⟨1,by simp only [hab]; ring⟩⟩
+    have h₂ : (⟨0,2*s.c⟩:R n)∈ideal s := (mem_ideal s _).mpr ⟨⟨2,by ring⟩,⟨-1,by simp only [hab]; ring⟩⟩
+    have h₃ : (⟨s.c*s.b,s.c*s.b⟩:R n)∈ideal s := (mem_ideal s _).mpr ⟨⟨s.b,rfl⟩,⟨-r,by simp only [hab]; rw [hr]; push_cast; ring⟩⟩
+    have h₄ : (⟨-(s.c*n),s.c⟩:R n)∈ideal s := (mem_ideal s _).mpr ⟨⟨1,by ring⟩,⟨-(t+1),by simp only [hab,hna]; ring⟩⟩
+    have e : (s.c:R n)*((α*⟨2,0⟩+β*⟨1,1⟩)*(γ*(s.b:R n)+δ*Zsqrtd.sqrtd))=
+        (α*γ)*⟨2*s.c*s.b,0⟩+(α*δ)*⟨0,2*s.c⟩+(β*γ)*⟨s.c*s.b,s.c*s.b⟩+(β*δ)*⟨-(s.c*n),s.c⟩ := by
+      have e₁ : (⟨2*s.c*s.b,0⟩:R n)=(s.c:R n)*(⟨2,0⟩*(s.b:R n)) := by
+        rw [c0,b0]; apply Zsqrtd.ext <;> simp only [Zsqrtd.re_mul,Zsqrtd.im_mul] <;> ring
+      have e₂ : (⟨0,2*s.c⟩:R n)=(s.c:R n)*(⟨2,0⟩*Zsqrtd.sqrtd) := by
+        rw [c0,q0]; apply Zsqrtd.ext <;> simp only [Zsqrtd.re_mul,Zsqrtd.im_mul] <;> ring
+      have e₃ : (⟨s.c*s.b,s.c*s.b⟩:R n)=(s.c:R n)*(⟨1,1⟩*(s.b:R n)) := by
+        rw [c0,b0]; apply Zsqrtd.ext <;> simp only [Zsqrtd.re_mul,Zsqrtd.im_mul] <;> ring
+      have e₄ : (⟨-(s.c*n),s.c⟩:R n)=(s.c:R n)*(⟨1,1⟩*Zsqrtd.sqrtd) := by
+        rw [c0,q0]; apply Zsqrtd.ext <;> simp only [Zsqrtd.re_mul,Zsqrtd.im_mul] <;> ring
+      rw [e₁,e₂,e₃,e₄]; ring
+    rw [e]
+    exact add_mem (add_mem (add_mem (Ideal.mul_mem_left _ _ h₁) (Ideal.mul_mem_left _ _ h₂)) (Ideal.mul_mem_left _ _ h₃)) (Ideal.mul_mem_left _ _ h₄)
 variable {n : ℕ} (hn : Squarefree n) (h2 : n%4=1 ∧ 1<n) {v : Triple} (hv : v∈shell n)
 theorem inv_cls {I : Ideal (R n)} (hI : I≠⊥) : letI := group hn h2 hv
     (cls hn h2 hv hI)⁻¹=cls hn h2 hv (conj_ne_bot hI) := by
@@ -4057,26 +4114,48 @@ theorem inv_cls {I : Ideal (R n)} (hI : I≠⊥) : letI := group hn h2 hv
   exact (eq_inv_of_mul_eq_one_left hc).symm
 theorem ram_classes_cover {d : ℕ} (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) {v : Triple} (hv : v∈shell d)
     (c : ProperIdealClass v) : letI := group hn h2 hv
-    c⁻¹=c → ∃ a∈d.divisors, c=cls hn h2 hv (ram_ne_bot d a) := by
+    c⁻¹=c → ∃ a∈d.divisors, c=cls hn h2 hv (ram_ne_bot d a) ∨ c=cls hn h2 hv (pram_ne_bot (Nat.pos_of_ne_zero hn.ne_zero) a) := by
   letI := group hn h2 hv
   obtain ⟨I,hI,rfl⟩ := TunnellProperClassGroup.exists_rep hn h2 hv c
   rw [inv_cls hn h2 hv hI]; intro e
   obtain ⟨B,hB,hstable,e⟩ := stable_rep hn h2 hv hI e.symm
   obtain ⟨s,rfl⟩ := normal_form (by omega) hB
-  obtain ⟨hb,ha⟩ := stable_hnf h2 s hstable
   have hc : (s.c:R d)≠0 := Nat.cast_ne_zero.mpr s.pos_c.ne'
-  have e' : cls hn h2 hv hI=cls hn h2 hv (ram_ne_bot d s.a) :=
-    e.symm.trans ((cls_congr hn h2 hv (hnf_eq s hb)).trans (scalar_class hn h2 hv (ram_ne_bot _ _) hc))
-  by_cases hodd : Odd s.a
-  · have hc := Nat.coprime_two_right.mpr hodd
-    exact ⟨s.a,Nat.mem_divisors.mpr ⟨hc.dvd_of_dvd_mul_left ha,by omega⟩,e'⟩
-  · obtain ⟨k,hk⟩ := (even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hodd))
-    obtain ⟨b,he⟩ := ha
-    have he' : d=k*b := by rw [hk,mul_assoc] at he; omega
-    have hA : (s.a:R d)≠0 := Nat.cast_ne_zero.mpr s.pos_a.ne'
-    refine ⟨b,Nat.mem_divisors.mpr ⟨⟨k,he'.trans (mul_comm _ _)⟩,by omega⟩,e'.trans ?_⟩
-    exact (scalar_class hn h2 hv (ram_ne_bot _ _) (root_ne_zero _)).symm.trans
-      ((cls_congr hn h2 hv (complement he)).trans (scalar_class hn h2 hv (ram_ne_bot _ _) hA))
+  rcases stable_hnf s hstable with ⟨hb,ha⟩|⟨hb,ha⟩
+  · exact ⟨s.a,Nat.mem_divisors.mpr ⟨ha,by omega⟩,Or.inl
+      (e.symm.trans ((cls_congr hn h2 hv (hnf_eq s hb)).trans (scalar_class hn h2 hv (ram_ne_bot _ _) hc)))⟩
+  · exact ⟨s.b,Nat.mem_divisors.mpr ⟨ha,by omega⟩,Or.inr
+      (e.symm.trans ((cls_congr hn h2 hv (hnf_eq2 (Nat.odd_iff.mpr (by omega)) s hb ha)).trans (scalar_class hn h2 hv (pram_ne_bot (by omega) _) hc)))⟩
+variable {d : ℕ} (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) {v : Triple} (hv : v∈shell d)
+lemma ram_compl {a b : ℕ} (e : d=a*b) : cls hn h2 hv (ram_ne_bot d a)=cls hn h2 hv (ram_ne_bot d b) := by
+  have hA : (a:R d)≠0 := Nat.cast_ne_zero.mpr (by rintro rfl; omega)
+  exact (scalar_class hn h2 hv (ram_ne_bot _ _) (root_ne_zero _)).symm.trans
+    ((cls_congr hn h2 hv (complement e)).trans (scalar_class hn h2 hv (ram_ne_bot _ _) hA))
+lemma pram_cls (a : ℕ) : letI := group hn h2 hv
+    cls hn h2 hv (pram_ne_bot (Nat.pos_of_ne_zero hn.ne_zero) a)=cls hn h2 hv (P2_ne_bot d)*cls hn h2 hv (ram_ne_bot d a) :=
+  (cls_mul hn h2 hv (P2_ne_bot d) (ram_ne_bot d a)).symm
+def ramK (b : ℕ) : ProperIdealClass v :=
+  if d.minFac∣b then cls hn h2 hv (pram_ne_bot (Nat.pos_of_ne_zero hn.ne_zero) b) else cls hn h2 hv (ram_ne_bot d b)
+theorem ramK_cover (c : ProperIdealClass v) : letI := group hn h2 hv
+    c⁻¹=c → ∃ b∈d.divisors, c=ramK hn h2 hv b := by
+  letI := group hn h2 hv
+  intro hc
+  obtain ⟨a,ha,e⟩ := ram_classes_cover hn h2 hv c hc
+  obtain ⟨b,hb⟩ := (Nat.mem_divisors.mp ha).1
+  have hp : d.minFac.Prime := Nat.minFac_prime (by omega)
+  have hb' : b∈d.divisors := Nat.mem_divisors.mpr ⟨⟨a,hb.trans (mul_comm _ _)⟩,by omega⟩
+  have hsq : ¬(d.minFac∣a ∧ d.minFac∣b) := fun h =>
+    Nat.squarefree_iff_prime_squarefree.mp hn _ hp ((mul_dvd_mul h.1 h.2).trans (dvd_of_eq hb.symm))
+  have hor : d.minFac∣a ∨ d.minFac∣b := (Nat.Prime.dvd_mul hp).mp ((Nat.minFac_dvd d).trans (dvd_of_eq hb))
+  by_cases h : d.minFac∣a
+  · have h' : ¬d.minFac∣b := fun hh => hsq ⟨h,hh⟩
+    rcases e with e|e
+    · exact ⟨b,hb',by rw [ramK,if_neg h',e]; exact ram_compl hn h2 hv hb⟩
+    · exact ⟨a,ha,by rw [ramK,if_pos h,e]⟩
+  · have h' : d.minFac∣b := hor.resolve_left h
+    rcases e with e|e
+    · exact ⟨a,ha,by rw [ramK,if_neg h,e]⟩
+    · exact ⟨b,hb',by rw [ramK,if_pos h',e,pram_cls,pram_cls,ram_compl hn h2 hv hb]⟩
 end
 end TunnellRamifiedClasses
 end
@@ -4112,12 +4191,12 @@ def genus : letI := group hn h2 hv
   letI := group hn h2 hv
   letI (p : ↥d.primeFactors) : Fact p.val.Prime := ⟨Nat.prime_of_mem_primeFactors p.property⟩
   exact MonoidHom.pi (fun p : ↥d.primeFactors =>
-    (charHom (p:=p.val) hn h2 hv ((Nat.dvd_of_mem_primeFactors p.property).trans (dvd_mul_left d 2))).toHomUnits)
+    (charHom (p:=p.val) hn h2 hv (Nat.dvd_of_mem_primeFactors p.property)).toHomUnits)
 lemma genus_eval {I : Ideal (R d)} (hI : I≠⊥) (p : ↥d.primeFactors) :
     letI : Fact p.val.Prime := ⟨Nat.prime_of_mem_primeFactors p.property⟩
     ((genus hn h2 hv (cls hn h2 hv hI) p:ℤˣ):ℤ)=charI (p:=p.val) hn h2 hI := by
   letI : Fact p.val.Prime := ⟨Nat.prime_of_mem_primeFactors p.property⟩
-  exact charClass_cls hn h2 hv ((Nat.dvd_of_mem_primeFactors p.property).trans (dvd_mul_left d 2)) hI
+  exact charClass_cls hn h2 hv (Nat.dvd_of_mem_primeFactors p.property) hI
 theorem genus_surj (hd : d%4=1) : Function.Surjective (genus hn h2 hv) := by
   intro f
   let s (p : ↥d.primeFactors) : Bool := decide ((f p:ℤ) = -1)
@@ -4138,7 +4217,7 @@ theorem genus_surj (hd : d%4=1) : Function.Surjective (genus hn h2 hv) := by
   funext p; apply Units.ext
   letI : Fact p.val.Prime := ⟨Nat.prime_of_mem_primeFactors p.property⟩
   have hp : p.val∣d := Nat.dvd_of_mem_primeFactors p.property
-  have hnp : p.val∣2*d := hp.trans (dvd_mul_left _ _)
+  have hnp : p.val∣d := hp
   have he : (valence z:ZMod p.val)≠0 := by
     intro hh
     have h := (ZMod.natCast_eq_zero_iff q p.val).mp (by simpa only [hZ] using hh)
@@ -4171,9 +4250,9 @@ lemma bound_two_torsion : letI := group hn h2 hv
   letI := group hn h2 hv
   let P := powMonoidHom (α:=ProperIdealClass v) 2
   letI := Fintype.ofEquiv ↥(representatives d) (idealEquiv hn h2 hv).symm
-  have cover (x : P.ker) : ∃ a : ↥d.divisors, x.val=cls hn h2 hv (ram_ne_bot d a.val) := by
+  have cover (x : P.ker) : ∃ a : ↥d.divisors, x.val=ramK hn h2 hv a.val := by
     have H : x.val*x.val=1 := by simpa only [P,powMonoidHom_apply,pow_two] using MonoidHom.mem_ker.mp x.property
-    obtain ⟨a,ha,e⟩ := ram_classes_cover hn h2 hv x.val (eq_inv_of_mul_eq_one_left H).symm
+    obtain ⟨a,ha,e⟩ := ramK_cover hn h2 hv x.val (eq_inv_of_mul_eq_one_left H).symm
     exact ⟨⟨a,ha⟩,e⟩
   choose f hf using cover
   have hi : Function.Injective f := by intro x y h; exact Subtype.ext ((hf x).trans (h ▸ (hf y).symm))
