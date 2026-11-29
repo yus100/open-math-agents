@@ -5948,8 +5948,10 @@ set_option maxRecDepth 100000 in
 lemma order_inverse : ∀ a∈orderUnits, ∃ b∈orderUnits, prod a b=e ∧ prod b a=e := by decide +kernel
 set_option maxRecDepth 100000 in
 lemma order_bar : ∀ a∈orderUnits, bar a∈orderUnits := by decide +kernel
+lemma units_iff (s : H4) : s∈units ↔ (nr s).val%2=1 := by simp [units]
 set_option maxRecDepth 100000 in
-lemma order_iff : ∀ t∈units, (t.2.2.1=0 ∧ t.2.2.2=0 ↔ t∈orderUnits) := by decide +kernel
+lemma order_iff_aux : ∀ t : H4, (nr t).val%2=1 → (t.2.2.1=0 ∧ t.2.2.2=0 ↔ t∈orderUnits) := by decide +kernel
+lemma order_iff : ∀ t∈units, (t.2.2.1=0 ∧ t.2.2.2=0 ↔ t∈orderUnits) := fun t ht => order_iff_aux t ((units_iff t).1 ht)
 lemma coset_action (u : H4) (hu : u∈orderUnits) (x : H4) :
     (prod (bar u) x∈orderUnits ↔ x∈orderUnits) ∧ (prod x u∈orderUnits ↔ x∈orderUnits) := by
   obtain ⟨v,hv,e,_⟩ := order_inverse u hu
@@ -5986,12 +5988,18 @@ def cl (x : H4) : Fin 4 := ⟨code/4^(x.1.val+4*x.2.1.val+16*x.2.2.1.val+64*x.2.
 def rep (i : Fin 4) : H4 := ![(1,0,0,0),(1,0,2,0),(1,0,0,1),(0,0,1,1)] i
 lemma rep_cl : ∀ i, rep i∈units ∧ cl (rep i)=i := by decide +kernel
 set_option maxRecDepth 100000 in
-lemma orbit_rep : ∀ s∈units, ∃ a∈globalUnits, ∃ u∈orderUnits, prod (prod a (rep (cl s))) u=s := by decide +kernel
+lemma orbit_rep_aux : ∀ s : H4, (nr s).val%2=1 → ∃ a∈globalUnits, ∃ u∈orderUnits, prod (prod a (rep (cl s))) u=s := by decide +kernel
+lemma orbit_rep : ∀ s∈units, ∃ a∈globalUnits, ∃ u∈orderUnits, prod (prod a (rep (cl s))) u=s := fun s hs => orbit_rep_aux s ((units_iff s).1 hs)
 set_option maxRecDepth 100000 in
+lemma orbit_cl_aux : ∀ a∈globalUnits, ∀ u∈orderUnits, ∀ i,
+    (nr (prod (prod a (rep i)) u)).val%2=1 ∧ cl (prod (prod a (rep i)) u)=i := by decide +kernel
 lemma orbit_cl : ∀ a∈globalUnits, ∀ u∈orderUnits, ∀ i,
-    prod (prod a (rep i)) u∈units ∧ cl (prod (prod a (rep i)) u)=i := by decide +kernel
+    prod (prod a (rep i)) u∈units ∧ cl (prod (prod a (rep i)) u)=i := fun a ha u hu i => by
+  rw [units_iff]
+  exact orbit_cl_aux a ha u hu i
 set_option maxRecDepth 100000 in
-lemma cl_norm : ∀ s∈units, (cl s=0 ∨ cl s=1 ↔ nr s=1) := by decide +kernel
+lemma cl_norm_aux : ∀ s : H4, (nr s).val%2=1 → (cl s=0 ∨ cl s=1 ↔ nr s=1) := by decide +kernel
+lemma cl_norm : ∀ s∈units, (cl s=0 ∨ cl s=1 ↔ nr s=1) := fun s hs => cl_norm_aux s ((units_iff s).1 hs)
 set_option maxRecDepth 100000 in
 lemma class_card : ∀ i, (units.filter fun s => cl s=i).card=48 := by decide +kernel
 set_option maxRecDepth 100000 in
@@ -6012,10 +6020,14 @@ def Phi (w : Vec Z8) : ℤ :=
 def Phi' (w : Vec Z8) : ℤ :=
   if w.2.1.val%4=2 ∧ w.2.2.val%4=2 then (if (w.2.1=w.2.2 ↔ w.1.val%4=3) then 1 else -1) else 0
 set_option maxRecDepth 100000 in
-lemma class_table : ∀ q∈units, ∀ x : Z8, x.val%2=1 → ∀ k l : ZMod 2,
+lemma class_table_aux : ∀ q : H4, (nr q).val%2=1 → ∀ x : Z8, x.val%2=1 → ∀ k l : ZMod 2,
     let v : Vec Z8 := (x,4*(k.val:Z8),4*(l.val:Z8))
     let w := rotate (lift4 q) v
     w.1.val%2=1 → Phi w=phi (cl q)*Phi v ∧ Phi' w=phi' (cl q)*(Phi v*chi x) := by decide +kernel
+lemma class_table : ∀ q∈units, ∀ x : Z8, x.val%2=1 → ∀ k l : ZMod 2,
+    let v : Vec Z8 := (x,4*(k.val:Z8),4*(l.val:Z8))
+    let w := rotate (lift4 q) v
+    w.1.val%2=1 → Phi w=phi (cl q)*Phi v ∧ Phi' w=phi' (cl q)*(Phi v*chi x) := fun q hq => class_table_aux q ((units_iff q).1 hq)
 set_option maxRecDepth 100000 in
 lemma shift_table : ∀ (w : Vec Z8) (t : Z8), let w' : Vec Z8 := (w.1+4*t,w.2.1+4*t,w.2.2+4*t)
     w'.1.val%2=w.1.val%2 ∧ Phi w'=Phi w ∧ Phi' w'=Phi' w := by decide +kernel
@@ -6109,8 +6121,10 @@ lemma r4_rot (q : H ℤ) (v : Triple) : r4 (rotate q v)=rotate (modFour q) (r4 v
   obtain ⟨x,y,z⟩ := v
   simp [r4,modFour,rotate]
 set_option maxRecDepth 100000 in
-lemma norm_table : ∀ q∈units, ∀ v : Vec Z4, v.1.val%2=1 → (v.2.1=0 ∧ v.2.2=0 ∨ v.2.1=2 ∧ v.2.2=2) →
+lemma norm_table_aux : ∀ q : H4, (nr q).val%2=1 → ∀ v : Vec Z4, v.1.val%2=1 → (v.2.1=0 ∧ v.2.2=0 ∨ v.2.1=2 ∧ v.2.2=2) →
     (rotate q v).1.val%2=1 → (((rotate q v).2.1=0 ↔ v.2.1=0) ↔ nr q=1) := by decide +kernel
+lemma norm_table : ∀ q∈units, ∀ v : Vec Z4, v.1.val%2=1 → (v.2.1=0 ∧ v.2.2=0 ∨ v.2.1=2 ∧ v.2.2=2) →
+    (rotate q v).1.val%2=1 → (((rotate q v).2.1=0 ↔ v.2.1=0) ↔ nr q=1) := fun q hq => norm_table_aux q ((units_iff q).1 hq)
 theorem norm_class {v w : Triple} (hv : Odd v.1) (hv' : v.2.1%4=0 ∧ v.2.2%4=0 ∨ v.2.1%4=2 ∧ v.2.2%4=2)
     (hw : Odd w.1) {q : H ℤ} (hq : Odd (nr q)) (h : rotate q v=nr q • w) :
     ((4:ℤ)∣w.2.1 ↔ (4:ℤ)∣v.2.1) ↔ nr q%4=1 := by
