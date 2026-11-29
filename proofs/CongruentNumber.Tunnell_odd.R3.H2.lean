@@ -1,4 +1,4 @@
-import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H2_R1
+import OMAReductions.R_CongruentNumber_Tunnell_odd_R3
 import Mathlib
 
 /-!
@@ -5602,6 +5602,6 @@ end TunnellPeriodEnd
 
 end
 
-theorem OMA.solution : OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1.H1 := by
+theorem OMA.solution : OMA.R_CongruentNumber_Tunnell_odd_R3.H2 := by
   intro n hs hn _ L hL
   exact TunnellPeriodEnd.twist_period n hs (Nat.odd_iff.mpr (by omega)) L hL.1 hL.2
