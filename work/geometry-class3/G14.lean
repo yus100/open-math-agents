@@ -38,15 +38,15 @@ lemma quotient_nonzero (hn : Squarefree n) (hp : p∣n) : ((n/p:ℕ):(ZMod p))�
   exact (Fact.out:p.Prime).ne_one (Nat.isUnit_iff.mp (hn p hh))
 theorem plane_parameter (hn : Squarefree n) (hp : p∣n) (hp2 : p≠2) {A D : (ZMod p)} (ha : A≠0) (hd : D≠0) :
     let a := ((n/p:ℕ):(ZMod p))*A
-    let t := -(4:(ZMod p))*D/A
-    a≠0 ∧ t≠0 ∧ (quadraticChar (ZMod p)) t=(quadraticChar (ZMod p)) (-1)*(quadraticChar (ZMod p)) D*(quadraticChar (ZMod p)) A ∧
-    ∀ v:(ZMod p)×(ZMod p), TunnellRamifiedPlane.form a t v=((n/p:ℕ):(ZMod p))*(A*v.1^2+4*D*v.2^2) := by
+    let t := -(8:(ZMod p))*D/A
+    a≠0 ∧ t≠0 ∧ (quadraticChar (ZMod p)) t=(quadraticChar (ZMod p)) (-2)*(quadraticChar (ZMod p)) D*(quadraticChar (ZMod p)) A ∧
+    ∀ v:(ZMod p)×(ZMod p), TunnellRamifiedPlane.form a t v=((n/p:ℕ):(ZMod p))*(A*v.1^2+8*D*v.2^2) := by
   have h₂ : (2:(ZMod p))≠0 := by
     intro e; exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out:p.Prime) Nat.prime_two).mp ((ZMod.natCast_eq_zero_iff 2 p).mp e))
-  have h₄ : (4:(ZMod p))≠0 := by simpa only [show (4:(ZMod p))=2^2 by norm_num] using pow_ne_zero 2 h₂
+  have h₄ : (8:(ZMod p))≠0 := by simpa only [show (8:(ZMod p))=2^3 by norm_num] using pow_ne_zero 3 h₂
   refine ⟨mul_ne_zero (quotient_nonzero hn hp) ha,div_ne_zero (mul_ne_zero (neg_ne_zero.mpr h₄) hd) ha,?_,?_⟩
-  · change (quadraticChar (ZMod p)) (-4*D/A)=_
-    rw [div_eq_mul_inv,show -(4:(ZMod p))=(-1)*2^2 by ring,map_mul,map_mul,map_mul,quadraticChar_sq_one' h₂,mul_one]
+  · change (quadraticChar (ZMod p)) (-8*D/A)=_
+    rw [div_eq_mul_inv,show -(8:(ZMod p))=(-2)*2^2 by ring,map_mul,map_mul,map_mul,quadraticChar_sq_one' h₂,mul_one]
     have hinv : (quadraticChar (ZMod p)) A⁻¹=(quadraticChar (ZMod p)) A := by
       have h := quadraticChar_sq_one ha
       have e : (quadraticChar (ZMod p)) A*(quadraticChar (ZMod p)) A⁻¹=1 := by rw [←map_mul,mul_inv_cancel₀ ha,map_one]
