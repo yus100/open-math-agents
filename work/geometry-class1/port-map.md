@@ -136,25 +136,30 @@ N = new mathematics; X = dropped.
 
 ## Status
 
-Updated Nov 29, 11:15 AM PT. Branch `cursor/tunnell-odd-geometry-class1-78b8`, commit a670f7fc92. In this folder:
-`master.lean` (445 KB, the port in progress, one `/- Section -/` marker per section), `order.txt` (section order),
-`dyadic-interface.md` (interface of the structural count), `numerics/`. On the branch: `work/geometry-class1/`
-(master, `split.py`, `b.sh`, `sec.py`, `rep.py`).
+Updated Nov 29, 11:50 AM PT. Branch `cursor/tunnell-odd-geometry-class1-78b8`, commit f4ef5c1478. In this folder:
+`master.lean` (456,145 bytes; the whole proof, one `/- Section -/` marker per section, ends with
+`theorem OMA.solution`), `order.txt` (section order), `dyadic-interface.md` (interface of the structural count),
+`numerics/`. On the branch: `work/geometry-class1/` (master, `split.py`, `b.sh`, `sec.py`, `rep.py`).
+
+**The whole chain compiles, 105 sections, through `TunnellPublicGeometric` and `OMA.solution`. One `sorry` is
+left: `TunnellDyadicGluing.geom_height` (the structural count), handed to bc-a3163677.** `tools/lint.py` on the
+assembled file reports only that `sorry`.
 
 | block | sections | state |
 |---|---|---|
 | ideal layer | IdealHNF … IdealDivisorCount, Rankin*, IdealGenerators … IntertwinerTheta, CMGluing, ProperClassGroup | compile |
 | genus theory | AmbiguousClass, GenusCharacter, Selling, ThreeSquares, GenusPrimes, RamifiedClasses (with 𝔓 and `ramK`), GenusMap, PrincipalGenus | compile |
 | local at odd p | Quaternion*, ToricOddLocal, PairComponents, AntiGenus, RamifiedPlane, OddDiscriminant, RamifiedLines, AllRamifiedLines, RamifiedSwitch, SwitchComponents | compile |
-| prime above 2 | TwoPrime (new: `P2`, `K2`, `mem_K2`), TwoProjection (new criterion `admits_iff`) | compile |
+| prime above 2 | TwoPrime (`P2`, `K2`, `mem_K2`), TwoProjection (criterion `admits_iff`) | compile |
 | gluing | FilteredGlue, IdealGluings, OddGlueCoordinates, GlueMaximal, IdealFormBasis, BinaryPairModel, FramedGlue, GluePacket, IntegralPacket, GlueIsometry, GlueNorms, GeometricPacket | compile (factor 8) |
 | dyadic | ToricLocalSign (trimmed), QuaternionToricSum, RamifiedTwoTable, DyadicOne (bc-a3163677), RamifiedTwoOrder (`unit_criterion`), TwoProjectionTransport (`pair_criterion`) | compile |
 | sphere and balance | SphereFacts (lead), NormBalance (`frame_step`, `tau_balance`) | compile |
-| structural count | JoinedGeometric (`normShell`, `raw`, `geom`, `geom_height`) | definitions compile, `geom_height` is `sorry`: handed to bc-a3163677, see `dyadic-interface.md` |
-| trace tail | GeometricCoefficient, RamifiedFrameFiber, LineCoefficient, UniformBasis, TraceChoices, Rectangular*, LineIntegral, AnalyticLine, *Density*, OddTraceHeight, Trace*, Public* | not yet ported (mine, in progress); ReferenceGenus to be re-added with characters (−2/p) |
+| structural count | JoinedGeometric (`normShell`, `raw`, `geom`, `U0`, `V0`, `geom_height`) | definitions compile; `geom_height` is `sorry` (bc-a3163677, `dyadic-interface.md`) |
+| trace tail | GeometricCoefficient (with `twist_geom`: twist by 𝔓 preserves the count), RamifiedFrameFiber (`ambigEquiv` over the full 2-torsion), LineCoefficient, ReferenceGenus (characters (−2/p)), UniformBasis, TraceChoices, Rectangular*, LineIntegral, AnalyticLine, *Density*, OddTraceHeight, TraceDegree, TraceSeries, TraceHeight | compile |
+| public | SignedFinite (`shellPeriod` = 4ΣΦ), WindingTraceSource, PublicMoment (h = 2·#representatives, θ), PublicRectangle, PublicGeometric (`result` with U = U0/4, V = V0/16) | compile |
 
-Not in the master any more (dropped): CMLComplete, TestVector, QuaternionUnits/Residue/Classes, Jacobi*, the eta part
-of JoinedGeometric, the even `orderUnits`/orbit tables of HurwitzFour, the weights of Shell.
+Dropped from the even file: CMLComplete, TestVector, QuaternionUnits/Residue/Classes, Jacobi*, WaldspurgerLocal, the
+eta part of JoinedGeometric, the even `orderUnits`/orbit tables of HurwitzFour, the weights of Shell.
 
 Sections a class-3 port can take verbatim from `master.lean`: those marked U in the table above; they are
 unchanged from the even file except for `(2*d)` → `d` where the even file had it.
