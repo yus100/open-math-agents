@@ -333,135 +333,8 @@ def globalUnits : Finset H4 :=
   let S : Finset Z4 := {0,-1}
   let T : Finset Z4 := {0,1}
   lipschitz ∪ (S ×ˢ (S ×ˢ (S ×ˢ {1}))) ∪ (T ×ˢ (T ×ˢ (T ×ˢ {-1})))
-def orderUnits : Finset H4 := (({1,-1}:Finset Z4) ×ˢ (univ : Finset Z4)).image (fun ab => (ab.1,ab.2,ab.2,0))
-def orbit (x : H4) : Finset H4 := (globalUnits ×ˢ orderUnits).image fun ab => prod (prod ab.1 x) ab.2
 def e : H4 := (1,0,0,0)
-def tau : H4 := (1,0,2,0)
 lemma global_units_card : globalUnits.card=24 := by decide
-private def decodeOrbit (n:ℕ) : H4 := (n,((n/4:ℕ):Z4),((n/16:ℕ):Z4),((n/64:ℕ):Z4))
-private def leftOrbit (i:Fin 24) : H4 := decodeOrbit ((#[1,3,4,12,16,48,191,149,64,112,76,124,67,115,79,127,192,208,196,212,193,209,197,213] : Array ℕ)[i.val]!)
-private def rightOrbit (i:Fin 8) : H4 := decodeOrbit ((#[1,21,41,61,3,23,43,63] : Array ℕ)[i.val]!)
-private def witnessOrbit (x:H4) : ℕ :=
-  (#[0,12,0,8,28,0,222,0,0,206,0,202,24,0,218,0,44,0,236,0,0,15,0,11,42,0,234,0,0,207,0,203,0,204,0,200,26,0,216,0,0,14,0,10,30,0,220,0,40,0,232,0,0,205,0,201,46,0,238,0,0,13,0,9,132,341,365,164,165,368,150,345,171,166,320,343,148,159,167,180,377,174,330,135,346,137,179,376,328,321,379,362,373,378,158,139,367,354,134,145,336,347,353,370,322,147,169,352,355,182,338,157,140,133,189,172,177,190,344,333,191,360,142,323,156,335,375,188,0,251,0,253,43,0,233,0,0,57,0,63,45,0,239,0,217,0,25,0,0,56,0,62,221,0,29,0,0,248,0,254,0,59,0,61,47,0,237,0,0,249,0,255,41,0,235,0,223,0,31,0,0,250,0,252,219,0,27,0,0,58,0,60,128,160,363,339,144,176,161,153,173,337,324,162,163,351,146,372,136,168,187,131,152,184,369,329,185,325,138,364,183,331,348,186,361,151,130,358,357,155,342,178,326,356,175,149,340,374,359,349,383,129,334,170,371,141,154,382,332,366,381,327,350,380,181,143] : Array ℕ)[x.1.val+4*x.2.1.val+16*x.2.2.1.val+64*x.2.2.2.val]!
-def sideOrbit (x:H4) : Bool := decide (192≤witnessOrbit x)
-def repOrbit (s:Bool) : H4 := if s then tau else e
-private def leftIndex (x:H4) : Fin 24 := ⟨witnessOrbit x/8%24,Nat.mod_lt _ (by decide)⟩
-private def rightIndex (x:H4) : Fin 8 := ⟨witnessOrbit x%8,Nat.mod_lt _ (by decide)⟩
-
-private lemma leftOrbit_image : Finset.univ.image leftOrbit=globalUnits := by decide
-private lemma rightOrbit_image : Finset.univ.image rightOrbit=orderUnits := by decide
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
-private lemma orbit_certificate : ∀ x:H4,(nr x).val%2=1 →
-    prod (prod (leftOrbit (leftIndex x)) (repOrbit (sideOrbit x))) (rightOrbit (rightIndex x))=x := by decide
-
-private def orbitCheck (i:Fin 24) := ∀ (j:Fin 8) (s:Bool),
-    let x := prod (prod (leftOrbit i) (repOrbit s)) (rightOrbit j)
-    (nr x).val%2=1 ∧ sideOrbit x=s
-set_option maxRecDepth 10000 in
-private lemma checkOrbit0 : orbitCheck 0 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit1 : orbitCheck 1 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit2 : orbitCheck 2 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit3 : orbitCheck 3 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit4 : orbitCheck 4 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit5 : orbitCheck 5 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit6 : orbitCheck 6 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit7 : orbitCheck 7 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit8 : orbitCheck 8 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit9 : orbitCheck 9 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit10 : orbitCheck 10 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit11 : orbitCheck 11 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit12 : orbitCheck 12 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit13 : orbitCheck 13 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit14 : orbitCheck 14 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit15 : orbitCheck 15 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit16 : orbitCheck 16 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit17 : orbitCheck 17 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit18 : orbitCheck 18 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit19 : orbitCheck 19 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit20 : orbitCheck 20 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit21 : orbitCheck 21 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit22 : orbitCheck 22 := by unfold orbitCheck; decide
-set_option maxRecDepth 10000 in
-private lemma checkOrbit23 : orbitCheck 23 := by unfold orbitCheck; decide
-private lemma orbit_disjoint_certificate (i:Fin 24) : orbitCheck i := by
-  fin_cases i
-  · exact checkOrbit0
-  · exact checkOrbit1
-  · exact checkOrbit2
-  · exact checkOrbit3
-  · exact checkOrbit4
-  · exact checkOrbit5
-  · exact checkOrbit6
-  · exact checkOrbit7
-  · exact checkOrbit8
-  · exact checkOrbit9
-  · exact checkOrbit10
-  · exact checkOrbit11
-  · exact checkOrbit12
-  · exact checkOrbit13
-  · exact checkOrbit14
-  · exact checkOrbit15
-  · exact checkOrbit16
-  · exact checkOrbit17
-  · exact checkOrbit18
-  · exact checkOrbit19
-  · exact checkOrbit20
-  · exact checkOrbit21
-  · exact checkOrbit22
-  · exact checkOrbit23
-
-lemma orbit_iff (s:Bool) (x:H4) : x∈orbit (repOrbit s) ↔ x∈units ∧ sideOrbit x=s := by
-  constructor
-  · intro h
-    obtain ⟨⟨u,v⟩,huv,rfl⟩ := Finset.mem_image.mp h
-    obtain ⟨hu,hv⟩ := Finset.mem_product.mp huv
-    rw [←leftOrbit_image] at hu
-    rw [←rightOrbit_image] at hv
-    obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hu
-    obtain ⟨j,_,rfl⟩ := Finset.mem_image.mp hv
-    have he := orbit_disjoint_certificate i j s
-    exact ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _,he.1⟩,he.2⟩
-  · rintro ⟨hu,hs⟩
-    have he := orbit_certificate x (Finset.mem_filter.mp hu).2
-    rw [hs] at he
-    apply Finset.mem_image.mpr
-    refine ⟨(leftOrbit (leftIndex x),rightOrbit (rightIndex x)),Finset.mem_product.mpr ⟨?_,?_⟩,he⟩
-    · rw [←leftOrbit_image]; exact Finset.mem_image_of_mem _ (Finset.mem_univ _)
-    · rw [←rightOrbit_image]; exact Finset.mem_image_of_mem _ (Finset.mem_univ _)
-
-lemma two_orbits : orbit e ∪ orbit tau=units ∧ Disjoint (orbit e) (orbit tau) := by
-  have h (x:H4) := orbit_iff false x
-  have k (x:H4) := orbit_iff true x
-  change (∀ x:H4,x∈orbit e ↔ x∈units ∧ sideOrbit x=false) at h
-  change (∀ x:H4,x∈orbit tau ↔ x∈units ∧ sideOrbit x=true) at k
-  constructor
-  · ext x; rw [Finset.mem_union,h,k]; cases sideOrbit x <;> simp
-  · apply Finset.disjoint_left.mpr; intro x hx hy
-    exact Bool.false_ne_true (((h x).mp hx).2.symm.trans ((k x).mp hy).2)
 def modFour (x : H ℤ) : H4 := (x.1,x.2.1,x.2.2.1,x.2.2.2)
 lemma modFour_mul (x y : H ℤ) : modFour (prod x y)=prod (modFour x) (modFour y) := by
   obtain ⟨a,b,c,d⟩ := x
@@ -5963,150 +5836,8 @@ lemma rotate_eq (q : H ℤ) (v : Triple) : TunnellHurwitz.pure (rotate q v)=act 
   all_goals simp only [act,Quaternion.re_mul,Quaternion.imI_mul,Quaternion.imJ_mul,Quaternion.imK_mul,
     Quaternion.re_star,Quaternion.imI_star,Quaternion.imJ_star,Quaternion.imK_star]
   all_goals dsimp [rotate,TunnellHurwitz.pure,hamZ,ham]; push_cast; ring
-def color (v : Vec Z8) : ℤ :=
-  let a := if v.1.val%2=0 then v.1 else if v.2.1.val%2=0 then v.2.1 else v.2.2
-  if a=0 then 1 else if a=4 then -1 else 0
 def lift4 (q : H4) : H Z8 := (q.1.val,q.2.1.val,q.2.2.1.val,q.2.2.2.val)
-def fast (q : H4) : ℤ := color (rotate (lift4 q) (1,1,0))
-def character (q : H4) : ℤ := if q∈orbit e then 1 else -1
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 10000000 in
-def orbitScalar (q:H4) : ℤ := if (nr q).val%2=1 ∧ sideOrbit q=false then 1 else -1
-
-lemma characterOrbit (q:H4) : character q=orbitScalar q := by
-  have h := orbit_iff false q
-  change q∈orbit e ↔ q∈units ∧ sideOrbit q=false at h
-  simp only [units,Finset.mem_filter,Finset.mem_univ,true_and] at h
-  simp only [character,h,orbitScalar]
-
-private abbrev caseFast (a b:Z4) := ∀ c d:Z4,
-    let q:H4 := (a,b,c,d)
-    (nr q).val%2=1 → fast q=orbitScalar q
-set_option maxRecDepth 10000 in
-private lemma caseFast00 : caseFast 0 0 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseFast01 : caseFast 0 1 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseFast02 : caseFast 0 2 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseFast03 : caseFast 0 3 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseFast10 : caseFast 1 0 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseFast11 : caseFast 1 1 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseFast12 : caseFast 1 2 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseFast13 : caseFast 1 3 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseFast20 : caseFast 2 0 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseFast21 : caseFast 2 1 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseFast22 : caseFast 2 2 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseFast23 : caseFast 2 3 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseFast30 : caseFast 3 0 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseFast31 : caseFast 3 1 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseFast32 : caseFast 3 2 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseFast33 : caseFast 3 3 := by decide
-lemma character_table : ∀ q ∈ units, fast q=character q := by
-  simp only [characterOrbit,units,Finset.mem_filter,Finset.mem_univ,true_and]
-  rintro ⟨a,b,c,d⟩
-  fin_cases a <;> fin_cases b
-  · exact caseFast00 c d
-  · exact caseFast01 c d
-  · exact caseFast02 c d
-  · exact caseFast03 c d
-  · exact caseFast10 c d
-  · exact caseFast11 c d
-  · exact caseFast12 c d
-  · exact caseFast13 c d
-  · exact caseFast20 c d
-  · exact caseFast21 c d
-  · exact caseFast22 c d
-  · exact caseFast23 c d
-  · exact caseFast30 c d
-  · exact caseFast31 c d
-  · exact caseFast32 c d
-  · exact caseFast33 c d
-
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 30000000 in
-private abbrev caseRotation (a b:Z4) := ∀ c d:Z4,
-    let q:H4 := (a,b,c,d)
-    (nr q).val%2=1 → ∀ x:Z8, x.val%2=1 → ∀ k l:ZMod 2, color (rotate (lift4 q) (x,x+4*(k.val:Z8),4*(l.val:Z8)))=fast q*(if l=0 then 1 else -1)
-set_option maxRecDepth 10000 in
-private lemma caseRotation00 : caseRotation 0 0 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseRotation01 : caseRotation 0 1 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseRotation02 : caseRotation 0 2 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseRotation03 : caseRotation 0 3 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseRotation10 : caseRotation 1 0 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseRotation11 : caseRotation 1 1 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseRotation12 : caseRotation 1 2 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseRotation13 : caseRotation 1 3 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseRotation20 : caseRotation 2 0 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseRotation21 : caseRotation 2 1 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseRotation22 : caseRotation 2 2 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseRotation23 : caseRotation 2 3 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseRotation30 : caseRotation 3 0 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseRotation31 : caseRotation 3 1 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseRotation32 : caseRotation 3 2 := by decide
-set_option maxRecDepth 10000 in
-private lemma caseRotation33 : caseRotation 3 3 := by decide
-lemma table : ∀ q ∈ units, ∀ x : Z8, x.val%2=1 → ∀ k l : ZMod 2,
-    color (rotate (lift4 q) (x,x+4*(k.val:Z8),4*(l.val:Z8)))=fast q * (if l=0 then 1 else -1) := by
-  simp only [units,Finset.mem_filter,Finset.mem_univ,true_and]
-  rintro ⟨a,b,c,d⟩
-  fin_cases a <;> fin_cases b
-  · exact caseRotation00 c d
-  · exact caseRotation01 c d
-  · exact caseRotation02 c d
-  · exact caseRotation03 c d
-  · exact caseRotation10 c d
-  · exact caseRotation11 c d
-  · exact caseRotation12 c d
-  · exact caseRotation13 c d
-  · exact caseRotation20 c d
-  · exact caseRotation21 c d
-  · exact caseRotation22 c d
-  · exact caseRotation23 c d
-  · exact caseRotation30 c d
-  · exact caseRotation31 c d
-  · exact caseRotation32 c d
-  · exact caseRotation33 c d
-
 def shift4 (q u : H Z8) : H Z8 := (q.1+4*u.1,q.2.1+4*u.2.1,q.2.2.1+4*u.2.2.1,q.2.2.2+4*u.2.2.2)
-lemma periodic (q u : H Z8) (x k l : Z8) :
-    rotate (shift4 q u) (x,x+4*k,4*l)=rotate q (x,x+4*k,4*l) := by
-  obtain ⟨a,b,c,d⟩ := q
-  obtain ⟨A,B,C,D⟩ := u
-  change rotate (a+4*A,b+4*B,c+4*C,d+4*D) (x,x+4*k,4*l)=_
-  simp only [rotate,Prod.mk.injEq]
-  have e8 : (8:Z8)=0 := by decide
-  have e16 : (16:Z8)=0 := by decide
-  have e32 : (32:Z8)=0 := by decide
-  have e64 : (64:Z8)=0 := by decide
-  have e128 : (128:Z8)=0 := by decide
-  refine ⟨?_,?_,?_⟩ <;> rw [←sub_eq_zero] <;> ring_nf <;> simp [e8,e16,e32,e64,e128]
 def redVec (v : Triple) : Vec Z8 := (v.1,v.2.1,v.2.2)
 def redH (q : H ℤ) : H Z8 := (q.1,q.2.1,q.2.2.1,q.2.2.2)
 lemma red_rot (q : H ℤ) (v : Triple) : redVec (rotate q v)=rotate (redH q) (redVec v) := by
@@ -6134,27 +5865,6 @@ lemma odd_units (q : H ℤ) (hn : Odd (nr q)) : modFour q ∈ units := by
   have hh := ZMod.val_intCast (n:=4) (nr q)
   have he := Int.odd_iff.mp hn
   omega
-lemma color_rotate {v : Triple} (hx : Odd v.1) (hy : v.2.1%4=v.1%4) (hz : 4∣v.2.2)
-    {q : H ℤ} (hq : Odd (nr q)) :
-    color (redVec (rotate q v))=character (modFour q)*color (redVec v) := by
-  obtain ⟨x,y,z⟩ := v
-  change y%4=x%4 at hy
-  change (4:ℤ)∣z at hz
-  obtain ⟨l,rfl⟩ := hz
-  have hk : ∃ k : ℤ, y=x+4*k := ⟨(y-x)/4,by omega⟩
-  obtain ⟨k,rfl⟩ := hk
-  have hq4 := odd_units q hq
-  have hv8 : (x:Z8).val%2=1 := by
-    have h := ZMod.val_intCast (n:=8) x
-    have e := Int.odd_iff.mp hx; dsimp only at e; omega
-  have hh : redVec (x,x+4*k,4*l)=((x:Z8),x+4*(k:Z8),4*(l:Z8)) := by simp [redVec]
-  have term := table (modFour q) hq4 (x:Z8) hv8 (k:ZMod 2) (l:ZMod 2)
-  rw [red_rot,hh]
-  obtain ⟨u,hu⟩ := redH_shift q
-  rw [hu,periodic, red4 k,red4 l,←character_table _ hq4,term]
-  congr 1
-  have e : ∀ x : Z8, x.val%2=1 → ∀ k l : ZMod 2, (if l=0 then (1:ℤ) else -1)=color (x,x+4*(k.val:Z8),4*(l.val:Z8)) := by decide
-  exact e _ hv8 _ _
 lemma smul_rotate {v w : Triple} {q : H ℤ}
     (h : TunnellHurwitz.pure w * hamZ q = hamZ q * TunnellHurwitz.pure v) : rotate q v=(nr q) • w := by
   apply TunnellHurwitz.pure_injective
@@ -6162,18 +5872,6 @@ lemma smul_rotate {v w : Triple} {q : H ℤ}
   apply QuaternionAlgebra.ext <;>
     simp only [Quaternion.re_smul,Quaternion.imI_smul,Quaternion.imJ_smul,Quaternion.imK_smul] <;>
     simp [TunnellHurwitz.pure]
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 2000000 in
-lemma scale_table : ∀ t : Z8, t.val%2=1 → ∀ v : Vec Z8, color (t*v.1,t*v.2.1,t*v.2.2)=color v := by decide
-theorem character_of_intertwiner {v w : Triple} (hx : Odd v.1) (hy : v.2.1%4=v.1%4)
-    (hz : 4∣v.2.2) {q : H ℤ} (hq : Odd (nr q))
-    (h : TunnellHurwitz.pure w*hamZ q=hamZ q*TunnellHurwitz.pure v) :
-    color (redVec w)=character (modFour q)*color (redVec v) := by
-  have he := color_rotate hx hy hz hq
-  rw [smul_rotate h] at he
-  have hh : redVec (nr q • w)=(((nr q:ℤ):Z8)*(w.1:Z8),((nr q:ℤ):Z8)*(w.2.1:Z8),((nr q:ℤ):Z8)*(w.2.2:Z8)) := by simp [redVec]
-  rw [hh] at he
-  exact (scale_table ((nr q:ℤ):Z8) (by have t := ZMod.val_intCast (n:=8) (nr q); have e := Int.odd_iff.mp hq; omega) (redVec w)).symm.trans he
 end TunnellToricSign
 end
 
@@ -6182,8 +5880,6 @@ end
 section
 namespace TunnellToricSign
 open TunnellHurwitzFour TunnellHurwitz TunnellToric TunnellShell TunnellToricClass TunnellToricLocal
-open scoped Classical
- 
 def LocalGenerator (v w : Triple) (q : H ℤ) : Prop :=
   Odd (nr q) ∧ TunnellHurwitz.pure w*hamZ q=hamZ q*TunnellHurwitz.pure v
 lemma local_generator_exists {n : ℕ} (hn : n%4=1 ∧ 1<n) {v w : Triple} (hv : v∈shell n) (hw : w∈shell n) :
@@ -6195,49 +5891,6 @@ lemma local_generator_exists {n : ℕ} (hn : n%4=1 ∧ 1<n) {v w : Triple} (hv :
   rw [←hq] at h
   have hN' : nr q=(N:ℤ) := by exact_mod_cast hN
   exact ⟨q,by rw [LocalGenerator,hN']; exact ⟨by exact_mod_cast hodd,h⟩⟩
-lemma sign_rep {n : ℕ} {w : Triple} (hw : w∈representatives n) :
-    color (redVec w)=test w := by
-  obtain ⟨ha,hb,_,_,_⟩ := (Finset.mem_filter.mp hw).2
-  have hA := ZMod.val_intCast (n:=8) w.1
-  have hB := ZMod.val_intCast (n:=8) w.2.1
-  have hC := ZMod.val_intCast (n:=8) w.2.2
-  have hx := Int.odd_iff.mp ha
-  have hy := Int.odd_iff.mp hb
-  have hx' : (w.1:Z8).val%2≠0 := by omega
-  have hy' : (w.2.1:Z8).val%2≠0 := by omega
-  have h0 : (w.2.2:Z8)=0 ↔ w.2.2%8=0 := by rw [←(ZMod.val_injective 8).eq_iff]; change _=0 ↔ _; omega
-  have h4 : (w.2.2:Z8)=4 ↔ w.2.2%8=4 := by rw [←(ZMod.val_injective 8).eq_iff]; change _=4 ↔ _; omega
-  simp only [color,redVec,hx',hy',if_false,h0,h4,test]
-lemma aligned_base {n : ℕ} (hn : n%8=2) {t : Triple} (ht : t∈shell n) :
-    ∃ v∈shell n, Odd v.1 ∧ v.2.1%4=v.1%4 ∧ 4∣v.2.2 := by
-  obtain ⟨w,hw,_⟩ := rep_exists (show n%4=1 ∧ 1<n by omega) ht
-  obtain ⟨hh,hR⟩ := Finset.mem_filter.mp hw
-  obtain ⟨ha,hb,hc,_,_⟩ := hR
-  have chk : ∀ x y z : Z8, x.val%2=1 → y.val%2=1 → x^2+y^2+z^2=2 → z.val%4=0 := by decide
-  have he := congrArg (fun z:ℤ => (z:Z8)) (mem_shell.mp hh)
-  simp only [TunnellShell.normSq,Int.cast_add,Int.cast_pow,Int.cast_natCast] at he
-  have hnt : (n:Z8)=2 := by apply ZMod.val_injective; rw [ZMod.val_natCast,hn]; decide
-  rw [hnt] at he
-  have hx := Int.odd_iff.mp ha
-  have hy := Int.odd_iff.mp hb
-  have hA := ZMod.val_intCast (n:=8) w.1
-  have hB := ZMod.val_intCast (n:=8) w.2.1
-  have hC := ZMod.val_intCast (n:=8) w.2.2
-  have hz := chk _ _ _ (by omega) (by omega) he
-  have hfour : 4∣w.2.2 := by omega
-  by_cases h : w.2.1%4=w.1%4
-  · exact ⟨w,hh,ha,h,hfour⟩
-  · refine ⟨move 0 1 w,move_shell 0 1 hh,?_⟩
-    change Odd w.1 ∧ (-w.2.1)%4=w.1%4 ∧ 4∣-w.2.2
-    exact ⟨ha,by omega,dvd_neg.mpr hfour⟩
-lemma aligned_sign {v : Triple} (hx : Odd v.1) (hy : v.2.1%4=v.1%4) (hz : 4∣v.2.2) :
-    color (redVec v)^2=1 := by
-  have chk : ∀ x y z:Z8, x.val%2=1 → x.val%4=y.val%4 → z.val%4=0 → color (x,y,z)^2=1 := by decide
-  have ha := ZMod.val_intCast (n:=8) v.1
-  have hb := ZMod.val_intCast (n:=8) v.2.1
-  have hc := ZMod.val_intCast (n:=8) v.2.2
-  have e := Int.odd_iff.mp hx
-  exact chk _ _ _ (by omega) (by omega) (by omega)
 end TunnellToricSign
 end
 
@@ -6245,40 +5898,243 @@ end
 /- TunnellRamifiedTwoTable -/
 section
 namespace TunnellRamifiedTwoTable
-open TunnellHurwitzFour TunnellToricSign
-open scoped Classical
+open TunnellHurwitzFour
 abbrev Z8 := ZMod 8
 def V {R : Type*} [CommRing R] (x y z : R) : H R := (-z,x-z,y-z,2*z)
-def proj {R : Type*} [CommRing R] (v : H R) (q : H R) : H R := 2 • q+prod (prod v q) v
 def four (x : Z8) : Z4 := (x.val:Z4)
-def coeff (x : Z8) (k l : ZMod 2) : Z8 := if k=l then 6 else 2
-lemma linear_proj {R : Type*} [CommRing R] (s : H R) (a b c d : R) :
-    proj s (a,b,c,d)=a • proj s (1,0,0,0)+b • proj s (0,1,0,0)+c • proj s (0,0,1,0)+d • proj s (0,0,0,1) := by
+end TunnellRamifiedTwoTable
+namespace TunnellRamifiedTwoOrder
+open TunnellHurwitzFour TunnellRamifiedTwoTable
+lemma four_int (a : ℤ) : four (a:TunnellToricSign.Z8)=(a:Z4) := by
+  apply ZMod.val_injective 4
+  simp [four,ZMod.val_natCast,ZMod.val_intCast]
+end TunnellRamifiedTwoOrder
+namespace TunnellTwoProjectionTransport
+open TunnellHurwitzFour
+def bar {R : Type*} [CommRing R] (q : H R) : H R := (q.1+q.2.2.2,-q.2.1,-q.2.2.1,-q.2.2.2)
+end TunnellTwoProjectionTransport
+namespace TunnellBrandtDoubleCoset
+open TunnellHurwitzFour TunnellTwoProjectionTransport
+lemma hmul_assoc {R : Type*} [CommRing R] (s t u : H R) : prod (prod s t) u=prod s (prod t u) := by
+  rcases s with ⟨a,b,c,d⟩; rcases t with ⟨e,f,g,h⟩; rcases u with ⟨i,j,k,l⟩
+  refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)); all_goals dsimp [prod]; ring
+lemma bar_mul {R : Type*} [CommRing R] (s t : H R) : bar (prod s t)=prod (bar t) (bar s) := by
+  rcases s with ⟨a,b,c,d⟩; rcases t with ⟨e,f,g,h⟩
+  refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)); all_goals dsimp [bar,prod]; ring
+lemma one_mul4 (q : H4) : prod e q=q := by rcases q with ⟨a,b,c,d⟩; simp [e,prod]
+lemma mul_one4 (q : H4) : prod q e=q := by rcases q with ⟨a,b,c,d⟩; simp [e,prod]
+lemma nr_prod {R : Type*} [CommRing R] (x y : H R) : nr (prod x y)=nr x*nr y := by
+  rcases x with ⟨a,b,c,d⟩; rcases y with ⟨e,f,g,h⟩; dsimp [nr,prod]; ring
+lemma nr_bar {R : Type*} [CommRing R] (x : H R) : nr (bar x)=nr x := by rcases x with ⟨a,b,c,d⟩; dsimp [nr,bar]; ring
+end TunnellBrandtDoubleCoset
+end
+
+
+/- TunnellDyadicOne -/
+section
+namespace TunnellDyadicOne
+open TunnellHurwitzFour TunnellShell TunnellToricSign TunnellTwoProjectionTransport TunnellBrandtDoubleCoset Finset
+/- S1 -/
+def orderUnits : Finset H4 := univ.filter fun x => x.2.2.1=0 ∧ x.2.2.2=0 ∧ (x.1.val+x.2.1.val)%2=1
+set_option maxRecDepth 100000 in
+lemma order_card : orderUnits.card=8 := by decide +kernel
+set_option maxRecDepth 100000 in
+lemma order_units : ∀ a∈orderUnits, a∈units := by decide +kernel
+set_option maxRecDepth 100000 in
+lemma order_nr : ∀ a∈orderUnits, nr a=1 := by decide +kernel
+set_option maxRecDepth 100000 in
+lemma order_closed : ∀ a∈orderUnits, ∀ b∈orderUnits, prod a b∈orderUnits := by decide +kernel
+set_option maxRecDepth 100000 in
+lemma order_inverse : ∀ a∈orderUnits, ∃ b∈orderUnits, prod a b=e ∧ prod b a=e := by decide +kernel
+set_option maxRecDepth 100000 in
+lemma order_bar : ∀ a∈orderUnits, bar a∈orderUnits := by decide +kernel
+set_option maxRecDepth 100000 in
+lemma order_iff : ∀ t∈units, (t.2.2.1=0 ∧ t.2.2.2=0 ↔ t∈orderUnits) := by decide +kernel
+lemma coset_action (u : H4) (hu : u∈orderUnits) (x : H4) :
+    (prod (bar u) x∈orderUnits ↔ x∈orderUnits) ∧ (prod x u∈orderUnits ↔ x∈orderUnits) := by
+  obtain ⟨v,hv,e,_⟩ := order_inverse u hu
+  obtain ⟨w,hw,_,e'⟩ := order_inverse (bar u) (order_bar u hu)
+  constructor
+  · refine ⟨fun h => ?_,order_closed _ (order_bar u hu) _⟩
+    have H := order_closed _ hw _ h
+    rwa [←hmul_assoc,e',one_mul4] at H
+  · refine ⟨fun h => ?_,fun h => order_closed _ h _ hu⟩
+    have H := order_closed _ h _ hv
+    rwa [hmul_assoc,e,mul_one4] at H
+/- S2 -/
+def crit {R : Type*} [CommRing R] (v q : H R) : H R := prod ((1,0,0,0)+v) (q+prod (prod v q) v)
+lemma linear_crit {R : Type*} [CommRing R] (s : H R) (a b c d : R) :
+    crit s (a,b,c,d)=a • crit s (1,0,0,0)+b • crit s (0,1,0,0)+c • crit s (0,0,1,0)+d • crit s (0,0,0,1) := by
   rcases s with ⟨s,t,u,v⟩
   refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_))
-  all_goals dsimp [proj,prod]; simp only [two_nsmul,smul_eq_mul]; ring
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 3000000 in
-lemma basis_table : ∀ x : Z8, x.val%2=1 → ∀ k l : ZMod 2,
-    let A := proj (V x (x+4*(k.val:Z8)) (4*(l.val:Z8)))
-    A (1,0,0,0)=0 ∧ A (0,1,0,0)=(0,2,6,0) ∧ A (0,0,1,0)=(0,6,2,0) ∧
-    A (0,0,0,1)=(6,coeff x k l,coeff x k l,4) := by decide
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
-lemma scalar_table : ∀ (b c d : Z8) (k : ZMod 2),
-    ((6*d,2*b+6*c+(if k=0 then 6 else 2)*d,6*b+2*c+(if k=0 then 6 else 2)*d,4*d):H Z8)=0 ↔
-    four b=four c ∧ four d=0 := by decide
+  all_goals dsimp [crit,prod]; ring
+set_option maxRecDepth 100000 in
+lemma crit_table : ∀ x : Z8, x.val%2=1 → ∀ k l : ZMod 2,
+    let A := crit (TunnellRamifiedTwoTable.V x (4*(k.val:Z8)) (4*(l.val:Z8)))
+    A (1,0,0,0)=0 ∧ A (0,1,0,0)=0 ∧ ∀ c d : Z8, (c • A (0,0,1,0)+d • A (0,0,0,1)=0 ↔
+      TunnellRamifiedTwoTable.four c=0 ∧ TunnellRamifiedTwoTable.four d=0) := by decide +kernel
 theorem kernel (q : H Z8) (x : Z8) (hx : x.val%2=1) (k l : ZMod 2) :
-    proj (V x (x+4*(k.val:Z8)) (4*(l.val:Z8))) q=0 ↔ four q.2.1=four q.2.2.1 ∧ four q.2.2.2=0 := by
+    crit (TunnellRamifiedTwoTable.V x (4*(k.val:Z8)) (4*(l.val:Z8))) q=0 ↔
+      TunnellRamifiedTwoTable.four q.2.2.1=0 ∧ TunnellRamifiedTwoTable.four q.2.2.2=0 := by
   rcases q with ⟨a,b,c,d⟩
-  obtain ⟨h₀,h₁,h₂,h₃⟩ := basis_table x hx k l
-  rw [linear_proj,h₀,h₁,h₂,h₃]
-  let e : ZMod 2 := if k=l then 0 else 1
-  have h : coeff x k l=(if e=0 then 6 else 2) := by by_cases r : k=l <;> simp [e,coeff,r]
-  rw [h]
-  have he := scalar_table b c d e
-  convert he using 2 <;> simp [smul_eq_mul] <;> ring <;> decide
-end TunnellRamifiedTwoTable
+  obtain ⟨h₀,h₁,h₂⟩ := crit_table x hx k l
+  rw [linear_crit,h₀,h₁,smul_zero,smul_zero,zero_add,zero_add]
+  exact h₂ c d
+/- S3 -/
+def code : ℕ := 9473421217493707348619427415584657658776136174201174810887438067562336654426219916319581914958601457524558325077439572829294524618756336361169734797885440
+def cl (x : H4) : Fin 4 := ⟨code/4^(x.1.val+4*x.2.1.val+16*x.2.2.1.val+64*x.2.2.2.val)%4,Nat.mod_lt _ (by decide)⟩
+def rep (i : Fin 4) : H4 := ![(1,0,0,0),(1,0,2,0),(1,0,0,1),(0,0,1,1)] i
+lemma rep_cl : ∀ i, rep i∈units ∧ cl (rep i)=i := by decide +kernel
+set_option maxRecDepth 100000 in
+lemma orbit_rep : ∀ s∈units, ∃ a∈globalUnits, ∃ u∈orderUnits, prod (prod a (rep (cl s))) u=s := by decide +kernel
+set_option maxRecDepth 100000 in
+lemma orbit_cl : ∀ a∈globalUnits, ∀ u∈orderUnits, ∀ i,
+    prod (prod a (rep i)) u∈units ∧ cl (prod (prod a (rep i)) u)=i := by decide +kernel
+set_option maxRecDepth 100000 in
+lemma cl_norm : ∀ s∈units, (cl s=0 ∨ cl s=1 ↔ nr s=1) := by decide +kernel
+set_option maxRecDepth 100000 in
+lemma class_card : ∀ i, (units.filter fun s => cl s=i).card=48 := by decide +kernel
+set_option maxRecDepth 100000 in
+lemma stabilizer : ∀ i j, (globalUnits.filter fun a => prod (prod (bar (rep i)) a) (rep j)∈orderUnits).card=
+    if i=j then 4 else 0 := by decide +kernel
+end TunnellDyadicOne
+end
+
+/- TunnellDyadicOne, S4: class of a sphere point from its residues modulo 8 -/
+section
+namespace TunnellDyadicOne
+open TunnellHurwitzFour TunnellShell TunnellToricSign TunnellTwoProjectionTransport Finset
+def phi (i : Fin 4) : ℤ := ![1,-1,0,0] i
+def phi' (i : Fin 4) : ℤ := ![0,0,1,-1] i
+def chi (x : Z8) : ℤ := if x.val%4=1 then 1 else -1
+def Phi (w : Vec Z8) : ℤ :=
+  if w.2.1.val%4=0 ∧ w.2.2.val%4=0 then (if w.2.1+w.2.2=0 then 1 else -1) else 0
+def Phi' (w : Vec Z8) : ℤ :=
+  if w.2.1.val%4=2 ∧ w.2.2.val%4=2 then (if (w.2.1=w.2.2 ↔ w.1.val%4=3) then 1 else -1) else 0
+set_option maxRecDepth 100000 in
+lemma class_table : ∀ q∈units, ∀ x : Z8, x.val%2=1 → ∀ k l : ZMod 2,
+    let v : Vec Z8 := (x,4*(k.val:Z8),4*(l.val:Z8))
+    let w := rotate (lift4 q) v
+    w.1.val%2=1 → Phi w=phi (cl q)*Phi v ∧ Phi' w=phi' (cl q)*(Phi v*chi x) := by decide +kernel
+set_option maxRecDepth 100000 in
+lemma shift_table : ∀ (w : Vec Z8) (t : Z8), let w' : Vec Z8 := (w.1+4*t,w.2.1+4*t,w.2.2+4*t)
+    w'.1.val%2=w.1.val%2 ∧ Phi w'=Phi w ∧ Phi' w'=Phi' w := by decide +kernel
+set_option maxRecDepth 100000 in
+lemma scale_table : ∀ t : Z8, t.val%2=1 → ∀ w : Vec Z8, w.1.val%2=1 → let w' : Vec Z8 := (t*w.1,t*w.2.1,t*w.2.2)
+    w'.1.val%2=1 ∧ Phi w'=Phi w ∧ Phi' w'=chi t*Phi' w := by decide +kernel
+set_option maxRecDepth 100000 in
+lemma symm_table : ∀ w : Vec Z8, w.1.val%2=1 → Phi (w.1,-w.2.1,-w.2.2)=Phi w ∧ Phi (-w.1,w.2.1,-w.2.2)=Phi w ∧
+    Phi' (w.1,-w.2.1,-w.2.2)=Phi' w ∧ Phi' (-w.1,w.2.1,-w.2.2)=Phi' w ∧ Phi' (w.1,w.2.1,-w.2.2)= -Phi' w := by
+  decide +kernel
+lemma base_table : ∀ x : Z8, x.val%2=1 → ∀ k l : ZMod 2, Phi (x,4*(k.val:Z8),4*(l.val:Z8))^2=1 := by decide
+lemma periodic (q u : H Z8) (y k l : Z8) : ∃ t : Z8,
+    rotate (shift4 q u) (2*y+1,4*k,4*l)=
+      ((rotate q (2*y+1,4*k,4*l)).1+4*t,(rotate q (2*y+1,4*k,4*l)).2.1+4*t,(rotate q (2*y+1,4*k,4*l)).2.2+4*t) := by
+  obtain ⟨a,b,c,d⟩ := q
+  obtain ⟨A,B,C,D⟩ := u
+  refine ⟨(prod (prod (A,B,C,D) (0,1,0,0)) (bar (a,b,c,d))).2.2.2,?_⟩
+  change rotate (a+4*A,b+4*B,c+4*C,d+4*D) (2*y+1,4*k,4*l)=_
+  simp only [rotate,prod,bar,Prod.mk.injEq]
+  have e8 : (8:Z8)=0 := by decide
+  have e16 : (16:Z8)=0 := by decide
+  have e32 : (32:Z8)=0 := by decide
+  have e64 : (64:Z8)=0 := by decide
+  have e128 : (128:Z8)=0 := by decide
+  refine ⟨?_,?_,?_⟩ <;> rw [←sub_eq_zero] <;> ring_nf <;> simp [e8,e16,e32,e64,e128]
+lemma odd8 {x : ℤ} (hx : Odd x) : (x:Z8).val%2=1 := by
+  have h := ZMod.val_intCast (n:=8) x
+  have e := Int.odd_iff.mp hx
+  omega
+theorem class_of_rotation {v : Triple} (hx : Odd v.1) (hy : 4∣v.2.1) (hz : 4∣v.2.2) {q : H ℤ} (hq : Odd (nr q))
+    (hw : Odd (rotate q v).1) :
+    Phi (redVec (rotate q v))=phi (cl (modFour q))*Phi (redVec v) ∧
+    Phi' (redVec (rotate q v))=phi' (cl (modFour q))*(Phi (redVec v)*chi (v.1:Z8)) := by
+  obtain ⟨x,y,z⟩ := v
+  change Odd x at hx; change (4:ℤ)∣y at hy; change (4:ℤ)∣z at hz
+  obtain ⟨j,rfl⟩ := hx; obtain ⟨k,rfl⟩ := hy; obtain ⟨l,rfl⟩ := hz
+  dsimp only
+  have hc : ((2*j+1:ℤ):Z8)=2*(j:Z8)+1 := by push_cast; rfl
+  have hv : redVec (2*j+1,4*k,4*l)=(2*(j:Z8)+1,4*(k:Z8),4*(l:Z8)) := by simp [redVec]
+  obtain ⟨u,hu⟩ := redH_shift q
+  obtain ⟨t,ht⟩ := periodic (lift4 (modFour q)) u (j:Z8) (k:Z8) (l:Z8)
+  have hT := class_table (modFour q) (odd_units q hq) (2*(j:Z8)+1) (hc ▸ odd8 ⟨j,rfl⟩) (k:ZMod 2) (l:ZMod 2)
+  dsimp only at hT
+  rw [←red4 k,←red4 l] at hT
+  obtain ⟨W,hW⟩ : ∃ W, W=rotate (lift4 (modFour q)) (2*(j:Z8)+1,4*(k:Z8),4*(l:Z8)) := ⟨_,rfl⟩
+  rw [←hW] at ht hT
+  have hS := shift_table W t
+  dsimp only at hS
+  have E : redVec (rotate q (2*j+1,4*k,4*l))=(W.1+4*t,W.2.1+4*t,W.2.2+4*t) := by rw [red_rot,hu,hv,ht]
+  have h8 : (redVec (rotate q (2*j+1,4*k,4*l))).1.val%2=1 := odd8 hw
+  rw [E] at h8 ⊢
+  obtain ⟨h₁,h₂⟩ := hT (hS.1 ▸ h8)
+  rw [hS.2.1,hS.2.2,hv]
+  exact ⟨h₁,hc ▸ h₂⟩
+lemma Phi_eq (w : Triple) : Phi (redVec w)=
+    if w.2.1%4=0 ∧ w.2.2%4=0 then (if (w.2.1+w.2.2)%8=0 then 1 else -1) else 0 := by
+  obtain ⟨x,y,z⟩ := w
+  have hy := ZMod.val_intCast (n:=8) y
+  have hz := ZMod.val_intCast (n:=8) z
+  have h₁ : (y:Z8).val%4=0 ↔ y%4=0 := by omega
+  have h₂ : (z:Z8).val%4=0 ↔ z%4=0 := by omega
+  have h₃ : (y:Z8)+(z:Z8)=0 ↔ (y+z)%8=0 := by
+    rw [←Int.cast_add,ZMod.intCast_zmod_eq_zero_iff_dvd,Nat.cast_ofNat]; omega
+  simp only [Phi,redVec,h₁,h₂,h₃]
+lemma Phi'_eq (w : Triple) : Phi' (redVec w)=
+    if w.2.1%4=2 ∧ w.2.2%4=2 then (if ((w.2.1-w.2.2)%8=0 ↔ w.1%4=3) then 1 else -1) else 0 := by
+  obtain ⟨x,y,z⟩ := w
+  have hx := ZMod.val_intCast (n:=8) x
+  have hy := ZMod.val_intCast (n:=8) y
+  have hz := ZMod.val_intCast (n:=8) z
+  have h₀ : (x:Z8).val%4=3 ↔ x%4=3 := by omega
+  have h₁ : (y:Z8).val%4=2 ↔ y%4=2 := by omega
+  have h₂ : (z:Z8).val%4=2 ↔ z%4=2 := by omega
+  have h₃ : (y:Z8)=(z:Z8) ↔ (y-z)%8=0 := by
+    rw [ZMod.intCast_eq_intCast_iff_dvd_sub,Nat.cast_ofNat]; omega
+  simp only [Phi',redVec,h₀,h₁,h₂,h₃]
+theorem class_of_point {v w : Triple} (hx : Odd v.1) (hy : 4∣v.2.1) (hz : 4∣v.2.2) {q : H ℤ} (hq : Odd (nr q))
+    (hw : Odd w.1) (h : rotate q v=nr q • w) :
+    Phi (redVec w)=phi (cl (modFour q))*Phi (redVec v) ∧
+    chi ((nr q:ℤ):Z8)*Phi' (redVec w)=phi' (cl (modFour q))*(Phi (redVec v)*chi (v.1:Z8)) := by
+  have ho : Odd (rotate q v).1 := by rw [h]; exact hq.mul hw
+  have hh : redVec (nr q • w)=(((nr q:ℤ):Z8)*(w.1:Z8),((nr q:ℤ):Z8)*(w.2.1:Z8),((nr q:ℤ):Z8)*(w.2.2:Z8)) := by
+    simp [redVec]
+  have hs := scale_table ((nr q:ℤ):Z8) (odd8 hq) (redVec w) (odd8 hw)
+  have hc := class_of_rotation hx hy hz hq ho
+  rw [h,hh] at hc
+  exact ⟨hs.2.1 ▸ hc.1,hs.2.2 ▸ hc.2⟩
+def r4 (v : Triple) : Vec Z4 := (v.1,v.2.1,v.2.2)
+lemma r4_rot (q : H ℤ) (v : Triple) : r4 (rotate q v)=rotate (modFour q) (r4 v) := by
+  obtain ⟨a,b,c,d⟩ := q
+  obtain ⟨x,y,z⟩ := v
+  simp [r4,modFour,rotate]
+set_option maxRecDepth 100000 in
+lemma norm_table : ∀ q∈units, ∀ v : Vec Z4, v.1.val%2=1 → (v.2.1=0 ∧ v.2.2=0 ∨ v.2.1=2 ∧ v.2.2=2) →
+    (rotate q v).1.val%2=1 → (((rotate q v).2.1=0 ↔ v.2.1=0) ↔ nr q=1) := by decide +kernel
+theorem norm_class {v w : Triple} (hv : Odd v.1) (hv' : v.2.1%4=0 ∧ v.2.2%4=0 ∨ v.2.1%4=2 ∧ v.2.2%4=2)
+    (hw : Odd w.1) {q : H ℤ} (hq : Odd (nr q)) (h : rotate q v=nr q • w) :
+    ((4:ℤ)∣w.2.1 ↔ (4:ℤ)∣v.2.1) ↔ nr q%4=1 := by
+  have val (a : ℤ) := ZMod.val_intCast (n:=4) a
+  have z0 (a : ℤ) : (a:Z4)=0 ↔ a%4=0 := by rw [←(ZMod.val_injective 4).eq_iff]; change _=0 ↔ _; have := val a; omega
+  have z1 (a : ℤ) : (a:Z4)=1 ↔ a%4=1 := by rw [←(ZMod.val_injective 4).eq_iff]; change _=1 ↔ _; have := val a; omega
+  have z2 (a : ℤ) : (a:Z4)=2 ↔ a%4=2 := by rw [←(ZMod.val_injective 4).eq_iff]; change _=2 ↔ _; have := val a; omega
+  have od {a : ℤ} (ha : Odd a) : (a:Z4).val%2=1 := by have := val a; have := Int.odd_iff.mp ha; omega
+  have tab : ∀ t y : Z4, t.val%2=1 → ((t*y=0 ↔ y=0) ∧ (y.val%2=1 → (t*y).val%2=1)) := by decide
+  have hn : nr (modFour q)=((nr q:ℤ):Z4) := by obtain ⟨a,b,c,d⟩ := q; simp [nr,modFour]
+  have hh : r4 (nr q • w)=(((nr q:ℤ):Z4)*(w.1:Z4),((nr q:ℤ):Z4)*(w.2.1:Z4),((nr q:ℤ):Z4)*(w.2.2:Z4)) := by
+    simp [r4]
+  have hr := r4_rot q v
+  rw [h,hh] at hr
+  have T := norm_table (modFour q) (odd_units q hq) (r4 v) (od hv)
+    (by simpa only [r4,z0,z2] using hv')
+  rw [←hr,hn,z1] at T
+  have T' := T ((tab _ _ (od hq)).2 (od hw))
+  rw [(tab _ (w.2.1:Z4) (od hq)).1,z0] at T'
+  have e : (r4 v).2.1=0 ↔ v.2.1%4=0 := z0 _
+  rw [e] at T'
+  rw [←T']
+  constructor <;> intro H <;> constructor <;> intro G <;> have := H.1 <;> have := H.2 <;> omega
+end TunnellDyadicOne
 end
 
 
