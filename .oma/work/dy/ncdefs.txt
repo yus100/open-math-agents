@@ -1,0 +1,6 @@
+def quatShell (N : ℕ) : Finset QInt :=
+def shell (N : ℕ) : Finset Triple :=
+def oddParams (p : ℕ) : Finset Parameter :=
+def normShell (m : ℕ) : Finset (H ℤ) := (univ ×ˢ quatShell m).image encode
+def count (m : ℕ) (i j : Bool) : ℕ := ((normShell m).filter (fun q => label (modFour q) i=sign j)).card
+def entry (m : ℕ) (i j : Bool) : ℚ := (count m i j)/24
