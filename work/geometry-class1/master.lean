@@ -7332,7 +7332,7 @@ lemma selected_iff (hs : Squarefree d) {I : Ideal (R d)} (L : TunnellUniformBasi
     selected L.a L.b s (L.basis.symm x) ↔ ∀ i : P d, admissible (L.atPrime i) x ∧ coordinate (L.atPrime i) x=reduce i s := by
   let y := L.basis.symm x
   have det (i : P d) : (L.a:ZMod i.val)*(L.c:ZMod i.val)-(L.b:ZMod i.val)^2=0 := by
-    have e := congrArg (fun z:ℤ => (z:ZMod i.val)) L.det; push_cast at e; rw [e,(ZMod.natCast_eq_zero_iff _ _).mpr (Nat.dvd_of_mem_primeFactors i.property),mul_zero]
+    have e := congrArg (fun z:ℤ => (z:ZMod i.val)) L.det; push_cast at e; rw [e,(ZMod.natCast_eq_zero_iff _ _).mpr (Nat.dvd_of_mem_primeFactors i.property)]
   have unit (i : P d) : (L.a:ZMod i.val)≠0 := by simpa [Basis.atPrime] using (L.atPrime i).unit
   have adm (i : P d) : admissible (L.atPrime i) x ↔ pairing (L.a:ZMod i.val) L.b L.c (redPair y)=0 := by simp [admissible,Basis.atPrime,y]
   have cor (i : P d) : coordinate (L.atPrime i) x=(y.2:ZMod i.val)/(L.a:ZMod i.val) := by simp [coordinate,coord,Basis.atPrime,y]
@@ -7424,9 +7424,9 @@ lemma offset_sum {D : ℕ} [NeZero D] (r : ℤ) {z : ℂ} (hz : 0<z.im) :
 def rect (d a κ : ℕ) [NeZero d] [NeZero a] [NeZero κ] (b s : ℤ) (z : ℂ) :=
   ∑ i : ZMod a,
     TunnellRankOnePacket.packet (2*κ*a) ((2*(κ:ℤ)*b*i.val:ℤ):ZMod (2*κ*a)) z *
-    TunnellRankOnePacket.packet (2*κ*a*d) (((2*(κ:ℤ)*(2*(d:ℤ))*i.val+4*κ*a*s):ℤ):ZMod (2*κ*a*d)) z
+    TunnellRankOnePacket.packet (2*κ*a*d) (((2*(κ:ℤ)*(d:ℤ)*i.val+2*κ*a*s):ℤ):ZMod (2*κ*a*d)) z
 def term (d a κ : ℕ) (b s : ℤ) (z : ℂ) (x : ℤ×ℤ) :=
-  Complex.exp (2*Real.pi*Complex.I*z*κ*((a*x.1+b*x.2:ℤ)^2+(2*(d:ℂ))*((x.2:ℂ)+(a:ℂ)*s/d)^2)/a)
+  Complex.exp (2*Real.pi*Complex.I*z*κ*((a*x.1+b*x.2:ℤ)^2+(d:ℂ)*((x.2:ℂ)+(a:ℂ)*s/d)^2)/a)
 private lemma product_sum {X Y : Type*} {f : X→ℂ} {g : Y→ℂ} {x y : ℂ} (hf : HasSum f x) (hg : HasSum g y) :
     HasSum (fun z:X×Y => f z.1*g z.2) (x*y) := hf.mul hg (summable_mul_of_summable_norm hf.summable.norm hg.summable.norm)
 set_option maxHeartbeats 600000 in
@@ -7437,7 +7437,7 @@ theorem translated (d a κ : ℕ) [NeZero d] [NeZero a] [NeZero κ] (b s : ℤ) 
   unfold rect
   have hterm (i : ZMod a) : HasSum (weight i)
       (TunnellRankOnePacket.packet (2*κ*a) ((2*(κ:ℤ)*b*i.val:ℤ):ZMod (2*κ*a)) z *
-      TunnellRankOnePacket.packet (2*κ*a*d) (((2*(κ:ℤ)*(2*(d:ℤ))*i.val+4*κ*a*s):ℤ):ZMod (2*κ*a*d)) z) := by
+      TunnellRankOnePacket.packet (2*κ*a*d) (((2*(κ:ℤ)*(d:ℤ)*i.val+2*κ*a*s):ℤ):ZMod (2*κ*a*d)) z) := by
     let f (l : ℤ×ℤ) := (l.1-b*l.2,(a:ℤ)*l.2+i.val)
     have hi : Function.Injective f := by
       intro l k e
@@ -7447,7 +7447,7 @@ theorem translated (d a κ : ℕ) [NeZero d] [NeZero a] [NeZero κ] (b s : ℤ) 
       exact Prod.ext (by rw [hk] at hr; exact sub_left_inj.mp hr) hk
     apply (hi.hasSum_iff ?_).mp
     · have h₁ := offset_sum (D:=2*κ*a) (2*(κ:ℤ)*b*i.val) hz
-      have h₂ := offset_sum (D:=2*κ*a*d) (2*(κ:ℤ)*(2*(d:ℤ))*i.val+4*κ*a*s) hz
+      have h₂ := offset_sum (D:=2*κ*a*d) (2*(κ:ℤ)*(d:ℤ)*i.val+2*κ*a*s) hz
       have H := product_sum h₁ h₂
       apply H.congr_fun
       rintro ⟨l,k⟩
@@ -7578,7 +7578,7 @@ lemma selected_can (hs : Squarefree d) (L : TunnellUniformBasis.Basis d I) (x : 
 lemma shift_value (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) (hI : I≠⊥) (L : TunnellUniformBasis.Basis d I)
     (s : ℤ) (w : ℤ×ℤ) :
     (valence (L.basis (shifted (d:=d) L.a L.b s w)):ℤ)=
-      (2*(d:ℤ))*L.a*s^2+(d:ℤ)^2*(quad (L.a:ℤ) L.b L.c w+4*s*w.2) := by
+      (d:ℤ)*L.a*s^2+(d:ℤ)^2*(quad (L.a:ℤ) L.b L.c w+2*s*w.2) := by
   let x := shifted (d:=d) L.a L.b s w
   have h := L.norm x; rw [TunnellGenusCharacter.norm_valZ hn h2 hI,mul_comm] at h
   have e := mul_left_cancel₀ (by exact_mod_cast (normI_positive (by omega) I hI).ne' : (normI I:ℤ)≠0) h
@@ -7600,7 +7600,7 @@ lemma integral (hs : Squarefree d) (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) (hI 
   have e₁ := shift_value hn h2 hI U s.val w; have e₂ := shift_value hn h2 hJ V t.val z
   rw [ew,U.basis.apply_symm_apply] at e₁
   rw [ez,V.basis.apply_symm_apply] at e₂
-  have hT : (d:ℤ)∣(U.a:ℤ)*(s.val:ℤ)^2+4*V.a*(t.val:ℤ)^2 := by
+  have hT : (d:ℤ)∣(U.a:ℤ)*(s.val:ℤ)^2+8*V.a*(t.val:ℤ)^2 := by
     apply int_dvd hs; intro i
     apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
     have hsl := hl i
@@ -7612,11 +7612,11 @@ lemma integral (hs : Squarefree d) (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) (hI 
       have e : reduce i ((t.val:ℕ):ZMod d)=coordinate (V.atPrime i) x.2 := by rw [ZMod.natCast_zmod_val]; exact can_apply ..
       rwa [map_natCast] at e
     have hU : (U.a:ZMod i.val)≠0 := by simpa [Basis.atPrime] using (U.atPrime i).unit
-    have hf : r.val i^2= -(4:ZMod i.val)*V.a/U.a := by simpa [parameter,Basis.atPrime] using r.property i
+    have hf : r.val i^2= -(8:ZMod i.val)*V.a/U.a := by simpa [parameter,Basis.atPrime] using r.property i
     push_cast; rw [es,et,hsl,mul_pow,hf]; field_simp; ring
   obtain ⟨k,hk⟩ := hT
-  refine ⟨2*k+quad (U.a:ℤ) U.b U.c w+4*s.val*w.2+4*(quad (V.a:ℤ) V.b V.c z+4*t.val*z.2),?_⟩
-  unfold value; rw [e₁,e₂]; linear_combination (2*(d:ℤ))*hk
+  refine ⟨k+quad (U.a:ℤ) U.b U.c w+2*s.val*w.2+8*(quad (V.a:ℤ) V.b V.c z+2*t.val*z.2),?_⟩
+  unfold value; rw [e₁,e₂]; linear_combination (d:ℤ)*hk
 end
 end TunnellLineIntegral
 end
@@ -7634,11 +7634,11 @@ variable {d : ℕ} {I J : Ideal (R d)}
 def theta [NeZero d] (U : TunnellUniformBasis.Basis d I) (V : TunnellUniformBasis.Basis d J) (r : (i : P d) → ZMod i.val) (z : ℂ) :=
   letI : NeZero U.a := ⟨U.pos.ne'⟩
   letI : NeZero V.a := ⟨V.pos.ne'⟩
-  ∑ w : ZMod d×ZMod d, if aligned r w then rect d U.a 1 U.b w.1.val z*rect d V.a 4 V.b w.2.val z else 0
+  ∑ w : ZMod d×ZMod d, if aligned r w then rect d U.a 1 U.b w.1.val z*rect d V.a 8 V.b w.2.val z else 0
 def trace [NeZero d] (U : TunnellUniformBasis.Basis d I) (V : TunnellUniformBasis.Basis d J) (z : ℂ) :=
   ∑ r : Roots (parameter U.atPrime V.atPrime), theta U V r.val z
 def elem (z : ℂ) (x : I×J) := Complex.exp (2*Real.pi*Complex.I*z*(value x:ℂ)/(d:ℂ)^2)
-lemma product_value (x : I×J) (z : ℂ) : elementTerm 1 z x.1*elementTerm 4 z x.2=elem z x := by
+lemma product_value (x : I×J) (z : ℂ) : elementTerm 1 z x.1*elementTerm 8 z x.2=elem z x := by
   unfold elementTerm elem value
   rw [←Complex.exp_add]
   congr 1; push_cast; ring
@@ -7653,11 +7653,11 @@ theorem line_sum [NeZero d] (hs : Squarefree d) (hn : Squarefree d) (h2 : d%4=1 
   letI : NeZero U.a := ⟨U.pos.ne'⟩
   letI : NeZero V.a := ⟨V.pos.ne'⟩
   let f (w : ZMod d×ZMod d) (x : I×J) := if aligned r w ∧ selected U.a U.b w.1 (U.basis.symm x.1) ∧ selected V.a V.b w.2 (V.basis.symm x.2) then elem z x else 0
-  have HH (w : ZMod d×ZMod d) : HasSum (f w) (if aligned r w then rect d U.a 1 U.b w.1.val z*rect d V.a 4 V.b w.2.val z else 0) := by
+  have HH (w : ZMod d×ZMod d) : HasSum (f w) (if aligned r w then rect d U.a 1 U.b w.1.val z*rect d V.a 8 V.b w.2.val z else 0) := by
     by_cases h : aligned r w
     · rw [if_pos h]
       have hU := coset hn h2 hI U 1 w.1 hz
-      have hV := coset hn h2 hJ V 4 w.2 hz
+      have hV := coset hn h2 hJ V 8 w.2 hz
       apply (product_sum hU hV).congr_fun
       intro x
       by_cases H : selected U.a U.b w.1 (U.basis.symm x.1) <;> by_cases H' : selected V.a V.b w.2 (V.basis.symm x.2) <;> simp [f,h,H,H',product_value]
