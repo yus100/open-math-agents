@@ -197,7 +197,11 @@ lemma Phi'_flip (w : Triple) : Phi' (redVec (w.1,w.2.1,-w.2.2))= -Phi' (redVec w
     Phi' (redVec (w.1,-w.2.1,-w.2.2))=Phi' (redVec w) := by
   have := flip_table (redVec w)
   simpa [redVec] using this
-/-- The class of the local generator of a sphere point with odd first coordinate, for an aligned base point. -/
+lemma base_sign {v : Triple} (hx : Odd v.1) (hy : (4:ℤ)∣v.2.1) (hz : (4:ℤ)∣v.2.2) : Phi (redVec v)^2=1 := by
+  obtain ⟨x,y,z⟩ := v
+  obtain ⟨k,rfl⟩ := hy; obtain ⟨l,rfl⟩ := hz
+  have hv : redVec (x,4*k,4*l)=((x:Z8),4*(k:Z8),4*(l:Z8)) := by simp [redVec]
+  rw [hv,red4 k,red4 l]; exact base_table _ (odd8 hx) _ _
 lemma class_signs {v w : Triple} (hx : Odd v.1) (hy : (4:ℤ)∣v.2.1) (hz : (4:ℤ)∣v.2.2) (hw : Odd w.1)
     {q : H ℤ} (hq : LocalGenerator v w q) :
     psi (cl (modFour q))=TunnellNormBalance.tau w ∧ phi (cl (modFour q))=Phi (redVec v)*TunnellSphere.Phi w ∧
@@ -206,11 +210,7 @@ lemma class_signs {v w : Triple} (hx : Odd v.1) (hy : (4:ℤ)∣v.2.1) (hz : (4:
   obtain ⟨h₁,h₂⟩ := class_of_point hx hy hz hq.1 hw hr
   have hn := norm_class hx (Or.inl ⟨by omega,by omega⟩) hw hq.1 hr
   have hc := cl_norm (modFour q) (odd_units q hq.1)
-  have s₁ : Phi (redVec v)^2=1 := by
-    obtain ⟨x,y,z⟩ := v
-    obtain ⟨k,rfl⟩ := hy; obtain ⟨l,rfl⟩ := hz
-    have hv : redVec (x,4*k,4*l)=((x:Z8),4*(k:Z8),4*(l:Z8)) := by simp [redVec]
-    rw [hv,red4 k,red4 l]; exact base_table _ (odd8 hx) _ _
+  have s₁ := base_sign hx hy hz
   have s₂ : chi (v.1:Z8)^2=1 := by unfold chi; split <;> rfl
   have e : nr (modFour q)=((nr q:ℤ):Z4) := by obtain ⟨a,b,c,d⟩ := q; simp [nr,modFour]
   have v4 := ZMod.val_intCast (n:=4) (nr q)
@@ -243,8 +243,7 @@ theorem geom_height (d : ℕ) (hsq : Squarefree d) (h8 : d%8=1) (h1 : 1<d) {m : 
     (Fintype.card ↥(representatives d):ℚ)^2*U0 m+((∑ w∈representatives d, TunnellSphere.Phi w:ℤ):ℚ)^2*V0 m := by
   have h2 : d%4=1 ∧ 1<d := ⟨by omega,h1⟩
   obtain ⟨v,hvR,hy⟩ : ∃ v∈representatives d, (4:ℤ)∣v.2.1 := by
-    by_contra hne
-    push_neg at hne
+    by_contra! hne
     have hb := TunnellNormBalance.tau_balance hsq h8 h1
     have ht : ∀ w∈representatives d, TunnellNormBalance.tau w= -1 := fun w hw => if_neg (hne w hw)
     rw [Finset.sum_congr rfl ht,Finset.sum_const,nsmul_eq_mul] at hb
@@ -288,14 +287,9 @@ theorem geom_height (d : ℕ) (hsq : Squarefree d) (h8 : d%8=1) (h1 : 1<d) {m : 
           (fun w => (Phi'_flip w).2),mul_zero]
     exact_mod_cast this
   have h₃ : (∑ a, (phi (c a):ℚ))^2=((∑ w∈representatives d, TunnellSphere.Phi w:ℤ):ℚ)^2 := by
-    have s₁ : Phi (redVec v)^2=1 := by
-      obtain ⟨x,y,z⟩ := v
-      obtain ⟨k,rfl⟩ := hy; obtain ⟨l,rfl⟩ := hz
-      have hv' : redVec (x,4*k,4*l)=((x:Z8),4*(k:Z8),4*(l:Z8)) := by simp [redVec]
-      rw [hv',red4 k,red4 l]; exact base_table _ (odd8 hx) _ _
     have : (∑ a : ↥(representatives d), phi (c a))^2=(∑ w∈representatives d, TunnellSphere.Phi w)^2 := by
       rw [Finset.sum_congr rfl (fun a _ => (hs a).2.1),←Finset.mul_sum,
-        Finset.sum_coe_sort (representatives d) TunnellSphere.Phi,mul_pow,s₁,one_mul]
+        Finset.sum_coe_sort (representatives d) TunnellSphere.Phi,mul_pow,base_sign hx hy hz,one_mul]
     exact_mod_cast this
   simp_rw [he]
   rw [cm_height B _ χ (by simp only [χ]; split <;> simp) (fun i j => congrArg (Nat.cast : ℕ→ℚ) (raw_symm m _ _)) hcol hzero c h₁ h₂,
