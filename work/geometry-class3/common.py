@@ -53,7 +53,8 @@ def d2n(t):
     return t
 def dn(t):
     """global renaming for sections written with d (n = 2*d): the variable becomes n itself"""
-    t=t.replace("(2*d)%4=2","n%8=3").replace("(2*d)","n").replace("2*d","n")
+    t=t.replace("(2*d)%4=2","n%8=3").replace("(2*d)","n")
+    t=re.sub(r'2\*d\b','n',t)
     t=re.sub(r'\bd\b','n',t)
     t=t.replace("(hs : Squarefree n) (hn : Squarefree n)","(hn : Squarefree n)").replace("n%4=2","n%8=3")
     return t

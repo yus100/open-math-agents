@@ -1,0 +1,20 @@
+# G22: uniform bases of invertible ideals; root families, weights and the compatibility with the reference class
+from common import *
+out=["import OMADev.Geo3.G21\n"]
+t=rd('089_TunnellUniformBasis.lean')
+t=sub1(t,"  have hpr := primitive_coeffs hn h2 s hC\n","  have hpr := bezout3 _ _ _ ((isInv_iff_prim (by omega) s hC).mp hI)\n")
+t=sub1(t,"    have hmod : (2:ZMod i.val)*d=0 := by rw [(ZMod.natCast_eq_zero_iff _ _).mpr hi,mul_zero]\n","    have hmod : ((@@N:ℕ):ZMod i.val)=0 := (ZMod.natCast_eq_zero_iff _ _).mpr hi\n")
+t=sub1(t,"  det := by simpa only [Nat.cast_mul,Nat.cast_ofNat] using L.det\n","  det := L.det\n")
+t=sub1(t,"(charI_eq hn h2 ((Nat.dvd_of_mem_primeFactors i.property).trans (dvd_mul_left ..)) hI x (hx ▸ hu))","(charI_eq hn h2 (Nat.dvd_of_mem_primeFactors i.property) hI x (hx ▸ hu))")
+t=inv2(dn(t)).replace("@@N","n")
+out.append(t)
+t=rd('090_TunnellTraceChoices.lean')
+t=sub1(t,"open TunnellRamifiedFrameFiber TunnellDyadicGluing TunnellToric TunnellProperClassGroup TunnellGenusMap TunnellPrincipalGenus\n","open TunnellRamifiedFrameFiber TunnellToric TunnellProperClassGroup TunnellGenusMap TunnellPrincipalGenus\n")
+t=sub1(t,"lemma compatible (hs : Squarefree d) (hd : d%4=1) {C : ProperIdealClass v}","lemma compatible {C : ProperIdealClass v}")
+t=sub1(t,"(eC : ∀ i : P d, ((genus hn h2 hv C i:ℤˣ):ℤ)=quadraticChar (ZMod i.val) (-1))","(eC : ∀ i : P d, ((genus hn h2 hv C i:ℤˣ):ℤ)=quadraticChar (ZMod i.val) (-2))")
+t=sub1(t,"TunnellOddDiscriminant.plane_parameter hn (hp.trans (dvd_mul_left d 2)) hodd","TunnellOddDiscriminant.plane_parameter hn hp hodd")
+t=sub1(t,"(principal_genus hs hn hd h2 hv).1","(principal_genus hn h2 hv).1")
+t=sub1(t,"(by simpa only [show (4:ZMod i.val)=2^2 by norm_num] using pow_ne_zero 2 hu)","(by simpa only [show (8:ZMod i.val)=2^3 by norm_num] using pow_ne_zero 3 hu)")
+t=inv2(dn(t))
+out.append(t)
+write('G22.lean',out)
