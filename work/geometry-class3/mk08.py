@@ -76,4 +76,4 @@ noncomputable def integralEquiv {n : ℕ} {v : Triple} (hn : Squarefree n) (h2 :
   right_inv A := Subtype.ext (image_preimage hn h2 hv A)
 '''
 t=t.replace(old,new)
-write('G08.lean',["import OMADev.Geo3.G07\nimport OMADev.Geo3.W2\n",t])
+write("G08.lean",["import OMADev.Geo3.G07\nimport OMADev.Geo3.W3\n",t])

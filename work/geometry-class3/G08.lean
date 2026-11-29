@@ -1,5 +1,5 @@
 import OMADev.Geo3.G07
-import OMADev.Geo3.W2
+import OMADev.Geo3.W3
 
 /- TunnellEmbeddedIdeals -/
 section
