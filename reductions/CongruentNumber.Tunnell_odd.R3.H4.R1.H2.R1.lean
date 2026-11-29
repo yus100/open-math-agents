@@ -129,6 +129,11 @@ lemma cyclotomic_dvd_half (N : ℕ) (hN : 0 < N) : cyclotomic (4*N) ℤ ∣ (X^(
     simpa using this
   exact (mul_dvd_mul_iff_left ne).mp h
 
+lemma dvd_step (M a r c r' A : ℤ[X]) (h : M ∣ a - r) (e : r*c - r' = M*A) : M ∣ a*c - r' := by
+  have : a*c - r' = (a-r)*c + (r*c - r') := by ring
+  rw [this, e]
+  exact dvd_add (h.mul_right c) (dvd_mul_right M A)
+
 lemma jacobi_table_3 : ∀ j ∈ range 3, jacobiSym (j:ℤ) 3 =
     (if j = 0 then 0 else if j ∈ ([1] : List ℕ) then 1 else -1) := by
   intro j hj
@@ -146,20 +151,48 @@ set_option maxHeartbeats 4000000 in
 lemma sign_3 : ((∑ j∈range 3, C (jacobiSym (j:ℤ) 3)*X^(4*j) : ℤ[X]) -
     X^3*∏ k∈range ((3-1)/2), ((X^(4*3-2*(k+1))-X^(2*(k+1)))*X^3 : ℤ[X])) %ₘ cyclotomic (4*3) ℤ = 0 := by
   rw [modByMonic_eq_zero_iff_dvd (cyclotomic.monic _ _)]
-  refine (cyclotomic_dvd_half 3 (by norm_num)).trans ⟨((1)*X^4 + (-1)*X^10 : ℤ[X]), ?_⟩
-  rw [sum_congr rfl (fun j hj => by rw [jacobi_table_3 j hj])]
-  norm_num [sum_range_succ, prod_range_succ]
-  ring
+  refine (cyclotomic_dvd_half 3 (by norm_num)).trans ?_
+  have e0 : (X^6+1 : ℤ[X]) ∣ ∏ k∈range 0, (fun k : ℕ => ((X^(4*3-2*(k+1))-X^(2*(k+1)))*X^3 : ℤ[X])) k - ((1)*X^0 : ℤ[X]) := by simp
+  have e1 : (X^6+1 : ℤ[X]) ∣ ∏ k∈range 1, (fun k : ℕ => ((X^(4*3-2*(k+1))-X^(2*(k+1)))*X^3 : ℤ[X])) k - ((1)*X^1 + (-1)*X^5 : ℤ[X]) := by
+    rw [prod_range_succ]
+    exact dvd_step _ _ _ _ _ ((-1)*X^1 + (1)*X^7 : ℤ[X]) e0 (by show ((1)*X^0 : ℤ[X])*((X^10-X^2)*X^3) - ((1)*X^1 + (-1)*X^5 : ℤ[X]) = _; ring)
+  have hG : (∑ j∈range 3, C (jacobiSym (j:ℤ) 3)*X^(4*j) : ℤ[X]) = ((1)*X^4 + (-1)*X^8 : ℤ[X]) := by
+    rw [sum_congr rfl (fun j hj => by rw [jacobi_table_3 j hj])]
+    norm_num [sum_range_succ]
+  rw [hG, show (3-1)/2 = 1 from rfl]
+  have hs : ((1)*X^4 + (-1)*X^8 : ℤ[X]) - X^3*∏ k∈range 1, (fun k : ℕ => ((X^(4*3-2*(k+1))-X^(2*(k+1)))*X^3 : ℤ[X])) k = (((1)*X^4 + (-1)*X^8 : ℤ[X]) - X^3*((1)*X^1 + (-1)*X^5 : ℤ[X])) - X^3*(∏ k∈range 1, (fun k : ℕ => ((X^(4*3-2*(k+1))-X^(2*(k+1)))*X^3 : ℤ[X])) k - ((1)*X^1 + (-1)*X^5 : ℤ[X])) := by ring
+  rw [hs]
+  exact dvd_sub ⟨((0)*X^0 : ℤ[X]), by ring⟩ (e1.mul_left _)
 
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 4000000 in
 lemma sign_11 : ((∑ j∈range 11, C (jacobiSym (j:ℤ) 11)*X^(4*j) : ℤ[X]) -
     X^11*∏ k∈range ((11-1)/2), ((X^(4*11-2*(k+1))-X^(2*(k+1)))*X^11 : ℤ[X])) %ₘ cyclotomic (4*11) ℤ = 0 := by
   rw [modByMonic_eq_zero_iff_dvd (cyclotomic.monic _ _)]
-  refine (cyclotomic_dvd_half 11 (by norm_num)).trans ⟨((1)*X^4 + (-1)*X^8 + (1)*X^12 + (1)*X^16 + (1)*X^20 + (-1)*X^24 + (-1)*X^26 + (-1)*X^28 + (1)*X^30 + (-1)*X^32 + (-1)*X^34 + (1)*X^36 + (-1)*X^38 + (-1)*X^40 + (-1)*X^42 + (1)*X^46 + (1)*X^48 + (1)*X^50 + (-1)*X^52 + (1)*X^54 + (1)*X^56 + (-1)*X^58 + (1)*X^60 + (1)*X^62 + (1)*X^64 + (-1)*X^68 + (-1)*X^70 + (-1)*X^72 + (1)*X^74 + (-1)*X^76 + (-1)*X^78 + (1)*X^80 + (-1)*X^82 + (-1)*X^84 + (-1)*X^86 + (1)*X^90 + (1)*X^92 + (1)*X^94 + (1)*X^98 + (1)*X^100 + (-1)*X^102 + (1)*X^104 + (1)*X^106 + (1)*X^108 + (-1)*X^112 + (-1)*X^114 + (-1)*X^116 + (-2)*X^120 + (-1)*X^122 + (-1)*X^126 + (-2)*X^128 + (-1)*X^130 + (-1)*X^132 + (1)*X^134 + (1)*X^138 + (2)*X^142 + (1)*X^144 + (2)*X^148 + (2)*X^150 + (2)*X^152 + (1)*X^154 + (1)*X^156 + (1)*X^160 + (-1)*X^166 + (1)*X^168 + (-2)*X^170 + (-1)*X^172 + (-2)*X^174 + (-1)*X^176 + (-1)*X^178 + (-1)*X^180 + (-1)*X^182 + (-1)*X^184 + (-1)*X^188 + (-1)*X^190 + (1)*X^194 + (1)*X^198 + (1)*X^202 + (1)*X^206 + (1)*X^210 + (1)*X^212 + (-1)*X^234 : ℤ[X]), ?_⟩
-  rw [sum_congr rfl (fun j hj => by rw [jacobi_table_11 j hj])]
-  norm_num [sum_range_succ, prod_range_succ]
-  ring
+  refine (cyclotomic_dvd_half 11 (by norm_num)).trans ?_
+  have e0 : (X^22+1 : ℤ[X]) ∣ ∏ k∈range 0, (fun k : ℕ => ((X^(4*11-2*(k+1))-X^(2*(k+1)))*X^11 : ℤ[X])) k - ((1)*X^0 : ℤ[X]) := by simp
+  have e1 : (X^22+1 : ℤ[X]) ∣ ∏ k∈range 1, (fun k : ℕ => ((X^(4*11-2*(k+1))-X^(2*(k+1)))*X^11 : ℤ[X])) k - ((1)*X^9 + (-1)*X^13 : ℤ[X]) := by
+    rw [prod_range_succ]
+    exact dvd_step _ _ _ _ _ ((-1)*X^9 + (1)*X^31 : ℤ[X]) e0 (by show ((1)*X^0 : ℤ[X])*((X^42-X^2)*X^11) - ((1)*X^9 + (-1)*X^13 : ℤ[X]) = _; ring)
+  have e2 : (X^22+1 : ℤ[X]) ∣ ∏ k∈range 2, (fun k : ℕ => ((X^(4*11-2*(k+1))-X^(2*(k+1)))*X^11 : ℤ[X])) k - ((1)*X^2 + (-1)*X^6 + (1)*X^16 + (-1)*X^20 : ℤ[X]) := by
+    rw [prod_range_succ]
+    exact dvd_step _ _ _ _ _ ((-1)*X^2 + (1)*X^6 + (-1)*X^16 + (1)*X^20 + (1)*X^38 + (-1)*X^42 : ℤ[X]) e1 (by show ((1)*X^9 + (-1)*X^13 : ℤ[X])*((X^40-X^4)*X^11) - ((1)*X^2 + (-1)*X^6 + (1)*X^16 + (-1)*X^20 : ℤ[X]) = _; ring)
+  have e3 : (X^22+1 : ℤ[X]) ∣ ∏ k∈range 3, (fun k : ℕ => ((X^(4*11-2*(k+1))-X^(2*(k+1)))*X^11 : ℤ[X])) k - ((-1)*X^1 + (1)*X^3 + (1)*X^7 + (-1)*X^15 + (-1)*X^19 + (1)*X^21 : ℤ[X]) := by
+    rw [prod_range_succ]
+    exact dvd_step _ _ _ _ _ ((1)*X^1 + (-1)*X^3 + (-1)*X^7 + (1)*X^15 + (-1)*X^21 + (1)*X^25 + (1)*X^29 + (-1)*X^33 + (1)*X^43 + (-1)*X^47 : ℤ[X]) e2 (by show ((1)*X^2 + (-1)*X^6 + (1)*X^16 + (-1)*X^20 : ℤ[X])*((X^38-X^6)*X^11) - ((-1)*X^1 + (1)*X^3 + (1)*X^7 + (-1)*X^15 + (-1)*X^19 + (1)*X^21 : ℤ[X]) = _; ring)
+  have e4 : (X^22+1 : ℤ[X]) ∣ ∏ k∈range 4, (fun k : ℕ => ((X^(4*11-2*(k+1))-X^(2*(k+1)))*X^11 : ℤ[X])) k - ((2)*X^0 + (-1)*X^2 + (1)*X^6 + (1)*X^10 + (-1)*X^12 + (-1)*X^16 + (1)*X^20 : ℤ[X]) := by
+    rw [prod_range_succ]
+    exact dvd_step _ _ _ _ _ ((-2)*X^0 + (1)*X^2 + (-1)*X^6 + (-1)*X^10 + (1)*X^12 + (1)*X^16 + (1)*X^22 + (-1)*X^24 + (-1)*X^26 + (1)*X^28 + (1)*X^32 + (-1)*X^40 + (-1)*X^44 + (1)*X^46 : ℤ[X]) e3 (by show ((-1)*X^1 + (1)*X^3 + (1)*X^7 + (-1)*X^15 + (-1)*X^19 + (1)*X^21 : ℤ[X])*((X^36-X^8)*X^11) - ((2)*X^0 + (-1)*X^2 + (1)*X^6 + (1)*X^10 + (-1)*X^12 + (-1)*X^16 + (1)*X^20 : ℤ[X]) = _; ring)
+  have e5 : (X^22+1 : ℤ[X]) ∣ ∏ k∈range 5, (fun k : ℕ => ((X^(4*11-2*(k+1))-X^(2*(k+1)))*X^11 : ℤ[X])) k - ((1)*X^1 + (-1)*X^3 + (1)*X^5 + (1)*X^7 + (1)*X^9 + (-1)*X^13 + (-1)*X^15 + (-1)*X^17 + (1)*X^19 + (-1)*X^21 : ℤ[X]) := by
+    rw [prod_range_succ]
+    exact dvd_step _ _ _ _ _ ((-1)*X^1 + (1)*X^3 + (-1)*X^5 + (-1)*X^7 + (-1)*X^9 + (1)*X^13 + (1)*X^15 + (1)*X^17 + (-1)*X^19 + (-1)*X^21 + (2)*X^23 + (-1)*X^25 + (1)*X^29 + (1)*X^33 + (-1)*X^35 + (-1)*X^39 + (1)*X^43 : ℤ[X]) e4 (by show ((2)*X^0 + (-1)*X^2 + (1)*X^6 + (1)*X^10 + (-1)*X^12 + (-1)*X^16 + (1)*X^20 : ℤ[X])*((X^34-X^10)*X^11) - ((1)*X^1 + (-1)*X^3 + (1)*X^5 + (1)*X^7 + (1)*X^9 + (-1)*X^13 + (-1)*X^15 + (-1)*X^17 + (1)*X^19 + (-1)*X^21 : ℤ[X]) = _; ring)
+  have hG : (∑ j∈range 11, C (jacobiSym (j:ℤ) 11)*X^(4*j) : ℤ[X]) = ((1)*X^4 + (-1)*X^8 + (1)*X^12 + (1)*X^16 + (1)*X^20 + (-1)*X^24 + (-1)*X^28 + (-1)*X^32 + (1)*X^36 + (-1)*X^40 : ℤ[X]) := by
+    rw [sum_congr rfl (fun j hj => by rw [jacobi_table_11 j hj])]
+    norm_num [sum_range_succ]
+  rw [hG, show (11-1)/2 = 5 from rfl]
+  have hs : ((1)*X^4 + (-1)*X^8 + (1)*X^12 + (1)*X^16 + (1)*X^20 + (-1)*X^24 + (-1)*X^28 + (-1)*X^32 + (1)*X^36 + (-1)*X^40 : ℤ[X]) - X^11*∏ k∈range 5, (fun k : ℕ => ((X^(4*11-2*(k+1))-X^(2*(k+1)))*X^11 : ℤ[X])) k = (((1)*X^4 + (-1)*X^8 + (1)*X^12 + (1)*X^16 + (1)*X^20 + (-1)*X^24 + (-1)*X^28 + (-1)*X^32 + (1)*X^36 + (-1)*X^40 : ℤ[X]) - X^11*((1)*X^1 + (-1)*X^3 + (1)*X^5 + (1)*X^7 + (1)*X^9 + (-1)*X^13 + (-1)*X^15 + (-1)*X^17 + (1)*X^19 + (-1)*X^21 : ℤ[X])) - X^11*(∏ k∈range 5, (fun k : ℕ => ((X^(4*11-2*(k+1))-X^(2*(k+1)))*X^11 : ℤ[X])) k - ((1)*X^1 + (-1)*X^3 + (1)*X^5 + (1)*X^7 + (1)*X^9 + (-1)*X^13 + (-1)*X^15 + (-1)*X^17 + (1)*X^19 + (-1)*X^21 : ℤ[X])) := by ring
+  rw [hs]
+  exact dvd_sub ⟨((1)*X^4 + (-1)*X^8 + (1)*X^14 + (-1)*X^18 : ℤ[X]), by ring⟩ (e5.mul_left _)
 
 lemma sphere_small (n : ℕ) (r : ℤ) (hr : 0 ≤ r) (hn : (n:ℤ) < (r+1)^2) (hu : r ≤ (n:ℤ)+1) :
     ((Icc (-(n:ℤ)-1) ((n:ℤ)+1)) ×ˢ ((Icc (-(n:ℤ)-1) ((n:ℤ)+1)) ×ˢ
