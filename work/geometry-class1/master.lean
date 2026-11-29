@@ -3468,8 +3468,8 @@ theorem stable_rep {I : Ideal (R n)} (hI : I≠⊥)
     calc _=principal (star z)*(principal (m:R n)*conjugate I) := by rw [conjugate_mul,principal_star]; ac_rfl
          _=principal (star z*x)*I := by rw [←e,principal_mul,mul_assoc]
          _=_ := by rw [hh,principal_mul,mul_assoc]
-theorem stable_hnf {n : ℕ} (h2 : n%4=1 ∧ 1<n) (s : Data n) (h : conjugate (ideal s)=ideal s) :
-    s.b=0 ∧ s.a∣n := by
+theorem stable_hnf {n : ℕ} (s : Data n) (h : conjugate (ideal s)=ideal s) :
+    (s.b=0 ∧ s.a∣n) ∨ (s.a=2*s.b ∧ s.b∣n) := by
   have H := conj_mem _ (lift_basis s)
   rw [h] at H
   obtain ⟨k,hk⟩ := ((mem_ideal s _).mp H).2
@@ -3481,19 +3481,11 @@ theorem stable_hnf {n : ℕ} (h2 : n%4=1 ∧ 1<n) (s : Data n) (h : conjugate (i
   have hk0 : 0≤k := nonneg_of_mul_nonneg_right (by rw [←e]; positivity) hpos
   have hk2 : k<2 := by by_contra! hh; nlinarith [mul_le_mul_of_nonneg_left hh hpos.le]
   obtain ⟨C,hC⟩ := s.divides
-  have hb : s.b=0 := by
-    rcases (show k=0 ∨ k=1 by omega) with rfl|rfl
-    · simp at e; exact e
-    · simp only [mul_one] at e
-      have hc := congrArg (fun x:ℤ => (x:ZMod 4)) hC
-      push_cast at hc
-      have hn4 : (n:ZMod 4)=2 := by apply ZMod.val_injective 4; rw [ZMod.val_natCast,h2]; decide
-      have he' := congrArg (fun x:ℤ => (x:ZMod 4)) e
-      push_cast at he'
-      rw [hn4,←he'] at hc
-      exact False.elim ((show ∀ x y:ZMod 4, x^2+2≠2*x*y by decide) _ _ hc)
-  refine ⟨hb,Int.natCast_dvd_natCast.mp ⟨C,?_⟩⟩
-  simpa [hb] using hC
+  rcases (show k=0 ∨ k=1 by omega) with rfl|rfl
+  · have hb : s.b=0 := by simp at e; exact e
+    exact Or.inl ⟨hb,Int.natCast_dvd_natCast.mp ⟨C,by simpa [hb] using hC⟩⟩
+  · simp only [mul_one] at e
+    exact Or.inr ⟨by exact_mod_cast e.symm,Int.natCast_dvd_natCast.mp ⟨2*C-s.b,by rw [←e] at hC; linear_combination hC⟩⟩
 end
 end TunnellAmbiguousClass
 end
@@ -3830,40 +3822,36 @@ namespace TunnellThreeSquares
 open TunnellSelling TunnellShell
  
 lemma auxiliary_prime (d : ℕ) (hd : d%4=1) :
-    ∃ p b A C : ℤ, 0<p ∧ A*d=p+1 ∧ p*C=b^2+2*d := by
+    ∃ p b A C : ℤ, 0<p ∧ A*d=p+1 ∧ p*C=b^2+d := by
   have hpos : 0<d := by omega
   let a : ℤ := 2*d-1
-  have hbez : IsCoprime a (8*d:ℤ) := by
-    refine ⟨a,-(((d:ℤ)-1)/2),?_⟩
-    have he : ((d:ℤ)-1)/2*2=(d:ℤ)-1 := by omega
-    dsimp [a]
-    linear_combination -4*(d:ℤ)*he
-  obtain ⟨p,hpgt,hp,hmod⟩ := Nat.forall_exists_prime_gt_and_zmodEq (8*d) (q:=8*d) (a:=a) (by omega) (by simpa using hbez)
+  have hbez : IsCoprime a (4*d:ℤ) := ⟨-(2*d+1),d,by dsimp [a]; ring⟩
+  obtain ⟨p,hpgt,hp,hmod⟩ := Nat.forall_exists_prime_gt_and_zmodEq (4*d) (q:=4*d) (a:=a) (by omega) (by simpa using hbez)
   letI : Fact p.Prime := ⟨hp⟩
   have hmd : (p:ℤ) ≡ -1 [ZMOD (d:ℤ)] := by
-    apply (hmod.of_dvd (by exact_mod_cast (dvd_mul_left d 8))).trans
+    apply (hmod.of_dvd (by exact_mod_cast (dvd_mul_left d 4))).trans
     apply Int.modEq_iff_dvd.mpr
     exact ⟨-2,by dsimp [a]; ring⟩
-  have h8 : p%8=1 := by
-    have he : (p:ℤ) ≡ a [ZMOD 8] := hmod.of_dvd (by exact_mod_cast (dvd_mul_right 8 d))
-    change (p:ℤ)%8=a%8 at he
+  have h4 : p%4=1 := by
+    have he : (p:ℤ) ≡ a [ZMOD 4] := hmod.of_dvd (by exact_mod_cast (dvd_mul_right 4 d))
+    change (p:ℤ)%4=a%4 at he
     dsimp only [a] at he; omega
   have hop : Odd p := Nat.odd_iff.mpr (by omega)
   have hod : Odd d := Nat.odd_iff.mpr (by omega)
-  have hnn : ((-2*(d:ℤ)):ZMod p)≠0 := by
+  have hnn : ((-1*(d:ℤ)):ZMod p)≠0 := by
     have he : ((d:ℕ):ZMod p)≠0 := by
       intro he
       have ht := (ZMod.natCast_eq_zero_iff _ _).mp he
-      exact (not_le_of_gt (show 2*d<p by omega)) (Nat.le_of_dvd (by positivity) ht)
+      exact (not_le_of_gt (show d<p by omega)) (Nat.le_of_dvd (by positivity) ht)
     push_cast at he ⊢
     simpa using he
-  have hsym : legendreSym p (-2*d)=1 := by
-    rw [jacobiSym.legendreSym.to_jacobiSym,jacobiSym.mul_left,jacobiSym.at_neg_two hop,
-      ZMod.χ₈'_nat_eq_if_mod_eight,h8,jacobiSym.quadratic_reciprocity_one_mod_four hd hop,
+  have hsym : legendreSym p (-1*d)=1 := by
+    rw [jacobiSym.legendreSym.to_jacobiSym,jacobiSym.mul_left,jacobiSym.at_neg_one hop,
+      ZMod.χ₄_nat_one_mod_four h4,jacobiSym.quadratic_reciprocity_one_mod_four hd hop,
       jacobiSym.mod_left' hmd,jacobiSym.at_neg_one hod,ZMod.χ₄_nat_one_mod_four hd]
-    simp [show p%2≠0 by omega]
-  obtain ⟨u,hu⟩ := (legendreSym.eq_one_iff p (a:=-2*(d:ℤ)) (by simpa using hnn)).mp hsym
-  have hq : (p:ℤ) ∣ ((u.val:ℤ)^2+2*d) := by
+    rfl
+  obtain ⟨u,hu⟩ := (legendreSym.eq_one_iff p (a:=-1*(d:ℤ)) (by simpa using hnn)).mp hsym
+  have hq : (p:ℤ) ∣ ((u.val:ℤ)^2+d) := by
     apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp
     push_cast
     rw [ZMod.natCast_zmod_val]
@@ -3872,7 +3860,7 @@ lemma auxiliary_prime (d : ℕ) (hd : d%4=1) :
   obtain ⟨C,hC⟩ := hq
   obtain ⟨t,ht⟩ := hmod.dvd
   push_cast at ht
-  refine ⟨p,u.val,1-4*t,C,by exact_mod_cast hp.pos,?_,hC.symm⟩
+  refine ⟨p,u.val,2-4*t,C,by exact_mod_cast hp.pos,?_,hC.symm⟩
   dsimp only [a] at ht
   linear_combination ht
 def coefficients (p b A C : ℤ) : W :=
@@ -3886,7 +3874,7 @@ lemma form_eval (p b A C : ℤ) (u : V) :
  
 theorem shell_nonempty (d : ℕ) (hd : d%4=1) : (shell d).Nonempty := by
   obtain ⟨p,b,A,C,hp,hA,hC⟩ := auxiliary_prime d hd
-  let n : ℤ := 2*d
+  let n : ℤ := d
   have hn : 0<n := by dsimp [n]; omega
   change A*n=p+1 at hA
   change p*C=b^2+n at hC
@@ -3911,7 +3899,7 @@ theorem shell_nonempty (d : ℕ) (hd : d%4=1) : (shell d).Nonempty := by
     dsimp only; ring_nf
     linear_combination n*hA+p*hC
   obtain ⟨x,y,z,h⟩ := three_squares hpos hdet (n,b,-p,0)
-  exact ⟨(x,y,z),mem_shell.mpr (by change x^2+y^2+z^2=(↑(d:ℕ):ℤ); rw [←h,hre]; simp [n])⟩
+  exact ⟨(x,y,z),mem_shell.mpr (by change x^2+y^2+z^2=(↑(d:ℕ):ℤ); rw [←h,hre])⟩
 end TunnellThreeSquares
 end
 
@@ -3954,38 +3942,65 @@ lemma prescribe {d : ℕ} (hd : d%4=1) (f : ↥d.primeFactors→Bool) :
     exact jacobiSym.mod_left' (by exact_mod_cast he p)
 lemma gcd_congr {a b c : ℕ} (h : a≡b [MOD c]) : a.gcd c=b.gcd c := by
   rw [Nat.gcd_comm a c,Nat.gcd_comm b c,Nat.gcd_rec c a,Nat.gcd_rec c b,h]
-theorem split_prime {d : ℕ} (hd : d%4=1) (f : ↥d.primeFactors→Bool) :
-    ∃ q u : ℕ, q.Prime ∧ 2*d<q ∧ u<q ∧ (q:ℤ)∣(u:ℤ)^2+2*d ∧
-      ∀ p : ↥d.primeFactors, jacobiSym (q:ℤ) p.val=eps (f p) := by
-  obtain ⟨r,hr,hs⟩ := prescribe hd f
-  let a : ℕ := if jacobiSym (r:ℤ) d=1 then 1 else 5
-  have h8 : a.Coprime 8 := by dsimp [a]; split <;> decide
-  have hd8 : Nat.Coprime 8 d := (Nat.coprime_two_left.mpr (Nat.odd_iff.mpr (by omega))).pow_left 3
-  obtain ⟨A,hA8,hAd⟩ := Nat.chineseRemainder hd8 a r
-  have hc8 : A.Coprime 8 := (gcd_congr hA8).trans h8
+theorem split_core {d : ℕ} (hd : d%4=1) {r : ℕ} (hr : r.Coprime d) :
+    ∃ q u : ℕ, q.Prime ∧ d<q ∧ u<q ∧ (q:ℤ)∣(u:ℤ)^2+d ∧ q ≡ r [MOD d] ∧
+      q%4=(if jacobiSym (r:ℤ) d=1 then 1 else 3) := by
+  let a : ℕ := if jacobiSym (r:ℤ) d=1 then 1 else 3
+  have h4 : a.Coprime 4 := by dsimp [a]; split <;> decide
+  have hd4 : Nat.Coprime 4 d := (Nat.coprime_two_left.mpr (Nat.odd_iff.mpr (by omega))).pow_left 2
+  obtain ⟨A,hA4,hAd⟩ := Nat.chineseRemainder hd4 a r
+  have hc4 : A.Coprime 4 := (gcd_congr hA4).trans h4
   have hcd : A.Coprime d := (gcd_congr hAd).trans hr
-  have hc := hc8.mul_right hcd
-  obtain ⟨q,hqgt,hq,hmod⟩ := Nat.forall_exists_prime_gt_and_zmodEq d (q:=8*d) (a:=(A:ℤ)) (by omega) (by exact_mod_cast hc.isCoprime)
+  have hc := hc4.mul_right hcd
+  obtain ⟨q,hqgt,hq,hmod⟩ := Nat.forall_exists_prime_gt_and_zmodEq d (q:=4*d) (a:=(A:ℤ)) (by omega) (by exact_mod_cast hc.isCoprime)
   letI : Fact q.Prime := ⟨hq⟩
-  have hqd : q ≡ r [MOD d] := (show q ≡ A [MOD d] by exact_mod_cast hmod.of_dvd (show (d:ℤ) ∣ ((8*d:ℕ):ℤ) by exact_mod_cast dvd_mul_left d 8)).trans hAd
-  have hq8 : q ≡ a [MOD 8] := (show q ≡ A [MOD 8] by exact_mod_cast hmod.of_dvd (show (8:ℤ) ∣ ((8*d:ℕ):ℤ) by exact_mod_cast dvd_mul_right 8 d)).trans hA8
-  have hmod8 : q%8=a := by change q%8=a%8 at hq8; rw [hq8]; dsimp [a]; split <;> decide
-  have ho : Odd q := Nat.odd_iff.mpr (by dsimp [a] at hmod8; split at hmod8 <;> omega)
-  have hnn : ((-2*(d:ℤ)):ZMod q)≠0 := by
+  have hqd : q ≡ r [MOD d] := (show q ≡ A [MOD d] by exact_mod_cast hmod.of_dvd (show (d:ℤ) ∣ ((4*d:ℕ):ℤ) by exact_mod_cast dvd_mul_left d 4)).trans hAd
+  have hq4 : q ≡ a [MOD 4] := (show q ≡ A [MOD 4] by exact_mod_cast hmod.of_dvd (show (4:ℤ) ∣ ((4*d:ℕ):ℤ) by exact_mod_cast dvd_mul_right 4 d)).trans hA4
+  have hmod4 : q%4=a := by change q%4=a%4 at hq4; rw [hq4]; dsimp [a]; split <;> decide
+  have ho : Odd q := Nat.odd_iff.mpr (by dsimp [a] at hmod4; split at hmod4 <;> omega)
+  have hnn : ((-1*(d:ℤ)):ZMod q)≠0 := by
     have he : ((d:ℕ):ZMod q)≠0 := by
       intro he; exact (not_le_of_gt hqgt) (Nat.le_of_dvd (by omega) ((ZMod.natCast_eq_zero_iff _ q).mp he))
     push_cast at he ⊢; simpa using he
   have jval := jacobiSym.eq_one_or_neg_one (a:=(r:ℤ)) (b:=d) (by simpa using hr.gcd_eq_one)
-  have hj : legendreSym q (-2*d)=1 := by
-    rw [jacobiSym.legendreSym.to_jacobiSym,jacobiSym.mul_left,jacobiSym.at_neg_two ho,ZMod.χ₈'_nat_eq_if_mod_eight,
-      hmod8,jacobiSym.quadratic_reciprocity_one_mod_four hd ho,jacobiSym.mod_left' (show (q:ℤ)%d=r%d by exact_mod_cast hqd)]
-    rcases jval with h|h <;> simp [a,h,Nat.odd_iff.mp ho]
-  obtain ⟨u,hu⟩ := (legendreSym.eq_one_iff q (a:=-2*(d:ℤ)) (by simpa using hnn)).mp hj
-  refine ⟨q,u.val,hq,hqgt,ZMod.val_lt _,?_,?_⟩
-  · apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ q).mp
-    push_cast; rw [ZMod.natCast_zmod_val]; push_cast at hu; linear_combination -hu
-  · intro p; rw [←hs p]
-    exact jacobiSym.mod_left' (by exact_mod_cast hqd.of_dvd (Nat.dvd_of_mem_primeFactors p.property))
+  have hj : legendreSym q (-1*d)=1 := by
+    rw [jacobiSym.legendreSym.to_jacobiSym,jacobiSym.mul_left,jacobiSym.at_neg_one ho,
+      jacobiSym.quadratic_reciprocity_one_mod_four hd ho,jacobiSym.mod_left' (show (q:ℤ)%d=r%d by exact_mod_cast hqd)]
+    rcases jval with h|h
+    · rw [h,ZMod.χ₄_nat_one_mod_four (by rw [hmod4]; simp [a,h])]; rfl
+    · rw [h,ZMod.χ₄_nat_three_mod_four (by rw [hmod4]; simp [a,h])]; rfl
+  obtain ⟨u,hu⟩ := (legendreSym.eq_one_iff q (a:=-1*(d:ℤ)) (by simpa using hnn)).mp hj
+  refine ⟨q,u.val,hq,hqgt,ZMod.val_lt _,?_,hqd,hmod4⟩
+  apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ q).mp
+  push_cast; rw [ZMod.natCast_zmod_val]; push_cast at hu; linear_combination -hu
+theorem split_prime {d : ℕ} (hd : d%4=1) (f : ↥d.primeFactors→Bool) :
+    ∃ q u : ℕ, q.Prime ∧ d<q ∧ u<q ∧ (q:ℤ)∣(u:ℤ)^2+d ∧
+      ∀ p : ↥d.primeFactors, jacobiSym (q:ℤ) p.val=eps (f p) := by
+  obtain ⟨r,hr,hs⟩ := prescribe hd f
+  obtain ⟨q,u,hq,hqgt,hu,hdv,hqd,_⟩ := split_core hd hr
+  refine ⟨q,u,hq,hqgt,hu,hdv,?_⟩
+  intro p; rw [←hs p]
+  exact jacobiSym.mod_left' (by exact_mod_cast hqd.of_dvd (Nat.dvd_of_mem_primeFactors p.property))
+theorem split_three {d : ℕ} (hs : Squarefree d) (hd : d%4=1) (h1 : 1<d) :
+    ∃ q u : ℕ, q.Prime ∧ q%4=3 ∧ d<q ∧ u<q ∧ (q:ℤ)∣(u:ℤ)^2+d := by
+  let p := d.minFac
+  have hp : p.Prime := Nat.minFac_prime (by omega)
+  obtain ⟨m,hm⟩ := Nat.minFac_dvd d
+  have hp2 : p≠2 := by intro h; have := Nat.minFac_dvd d; rw [show d.minFac=2 from h] at this; omega
+  have hcop : Nat.Coprime p m := (Nat.squarefree_mul_iff.mp (hm ▸ hs)).1
+  have hm0 : m≠0 := by rintro rfl; omega
+  obtain ⟨a,ha,hja⟩ := local_value hp hp2 true
+  obtain ⟨r,hrp,hrm⟩ := Nat.chineseRemainder hcop a 1
+  have hr : r.Coprime d := by
+    rw [hm]
+    exact Nat.Coprime.mul_right ((gcd_congr hrp).trans ((Nat.Prime.coprime_iff_not_dvd hp).mpr ha).symm)
+      ((gcd_congr hrm).trans (Nat.gcd_one_left m))
+  have hj : jacobiSym (r:ℤ) d= -1 := by
+    rw [hm,jacobiSym.mul_right' _ hp.ne_zero hm0,jacobiSym.mod_left' (show (r:ℤ)%p=a%p by exact_mod_cast hrp),hja,
+      jacobiSym.mod_left' (show (r:ℤ)%m=(1:ℤ)%m by exact_mod_cast hrm),jacobiSym.one_left]
+    rfl
+  obtain ⟨q,u,hq,hqgt,hu,hdv,_,h4⟩ := split_core hd hr
+  exact ⟨q,u,hq,by rw [h4,hj]; rfl,hqgt,hu,hdv⟩
 end
 end TunnellGenusPrimes
 end
