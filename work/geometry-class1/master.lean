@@ -5198,15 +5198,15 @@ lemma residue {A B C n : ℤ} (hdet : A*C-B^2=n) (hn : (p:ℤ)∣n) (ha : (A:(ZM
 lemma square_condition {A B C D E G : ℤ} {n : ℕ} (hAC : A*C-B^2=n) (hDG : D*G-E^2=n)
     (hn : Squarefree n) (hp : p∣n) (hA : (A:(ZMod p))≠0) (hD : (D:(ZMod p))≠0) (x y : ℤ×ℤ)
     (hx : pairing (A:(ZMod p)) B C (redPair x)=0) (hy : pairing (D:(ZMod p)) E G (redPair y)=0)
-    (hQ : (p:ℤ)^2 ∣ quad A B C x+4*quad D E G y) :
-    (coord (p:=p) A x)^2=(-(4:(ZMod p))*D/A)*(coord (p:=p) D y)^2 := by
+    (hQ : (p:ℤ)^2 ∣ quad A B C x+8*quad D E G y) :
+    (coord (p:=p) A x)^2=(-(8:(ZMod p))*D/A)*(coord (p:=p) D y)^2 := by
   obtain ⟨k,hk⟩ := residue hAC (by exact_mod_cast hp) hA x hx
   obtain ⟨l,hl⟩ := residue hDG (by exact_mod_cast hp) hD y hy
   obtain ⟨m,hm⟩ := hQ
   let r := (coord (p:=p) A x).val
   let s := (coord (p:=p) D y).val
   have en : (n:ℤ)=(p:ℤ)*(n/p:ℕ) := by exact_mod_cast (Nat.mul_div_cancel' hp).symm
-  have e : ((n/p:ℕ):ℤ)*(A*(r:ℤ)^2+4*D*(s:ℤ)^2)=(p:ℤ)*(m-k-4*l) := by
+  have e : ((n/p:ℕ):ℤ)*(A*(r:ℤ)^2+8*D*(s:ℤ)^2)=(p:ℤ)*(m-k-8*l) := by
     apply mul_left_cancel₀ (a:=(p:ℤ)) (by exact_mod_cast (Fact.out:p.Prime).ne_zero)
     dsimp only [r,s]; rw [hk,hl,en] at hm; linear_combination hm
   have e' := congrArg (fun z:ℤ => (z:(ZMod p))) e
@@ -5240,7 +5240,7 @@ end
 section
 namespace TunnellGlueMaximal
 open TunnellHurwitz TunnellToricClass TunnellShell TunnellToricLocal TunnellQuaternion TunnellPairComponents
-open TunnellTwoProjection TunnellRamifiedSwitch TunnellIdealGluings
+open TunnellTwoProjection TunnellRamifiedSwitch TunnellIdealGluings TunnellTwoPrime
 noncomputable section
 lemma middle_two {F : Type*} [Field F] {V W : M2 F} (hv : V≠0) (hw : W≠0) :
     ∃ X : M2 F, W*X*V≠0 := by
@@ -5255,11 +5255,12 @@ lemma middle_two {F : Type*} [Field F] {V W : M2 F} (hv : V≠0) (hw : W≠0) :
     · intro a _ ha; rw [Matrix.mul_single_apply_of_ne 1 j k i a ha W]; simp
     · simp
   exact (mul_ne_zero hij hkl) (h.symm.trans e)
-def pairL (s t : Triple) : Lattice := J s t ⊔ line 2*J (-s) t
+def pairL (s t : Triple) : Lattice := J s t ⊔ line 2*K2 s t
 lemma middle_of_mem {n : ℕ} {s t : Triple} (hs : s∈shell n) {x : Q} (hx : x∈pairL s t) :
     ∃ y∈O, (TunnellHurwitz.pure) t*x*(TunnellHurwitz.pure) s=(n:Q)*y := by
   obtain ⟨u,hu,z,hz,rfl⟩ := Submodule.mem_sup.mp hx
   obtain ⟨v,hv,rfl⟩ := Submodule.mem_span_singleton_mul.mp hz
+  have hv := K2_le s t hv
   have he : (TunnellHurwitz.pure) t*v= -(v*(TunnellHurwitz.pure) s) := by simpa [pure_neg] using hv.2
   have e₁ : (TunnellHurwitz.pure) t*u*(TunnellHurwitz.pure) s= -(n:Q)*u := by rw [hu.2,mul_assoc,pure_square hs,mul_neg,←Nat.cast_comm n u,neg_mul]
   have e₂ : (TunnellHurwitz.pure) t*v*(TunnellHurwitz.pure) s=(n:Q)*v := by rw [he,neg_mul,mul_assoc,pure_square hs,mul_neg,neg_neg,←Nat.cast_comm n v]
@@ -5278,7 +5279,7 @@ lemma reduction_forces {p b n : ℕ} [Fact p.Prime] (hp2 : p≠2) (hb : ¬p∣b)
   rw [(ZMod.natCast_eq_zero_iff _ _).mpr hp,zero_smul] at hh
   have h2 : (2:ZMod p)≠0 := by intro h; exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out:p.Prime) Nat.prime_two).mp ((ZMod.natCast_eq_zero_iff 2 p).mp h))
   exact (smul_eq_zero.mp hh).resolve_left (mul_ne_zero h2 ((ZMod.natCast_eq_zero_iff _ _).not.mpr hb))
-theorem nonzero {d p : ℕ} [Fact p.Prime] (hp : p∣d) (hp2 : p≠2) (hn : Squarefree d) (hd : 0<d)
+theorem nonzero {d p : ℕ} [Fact p.Prime] (hp : p∣d) (hp2 : p≠2) (hn : Squarefree d) (hd : d%4=1)
     {s t : Triple} (hs : s∈shell d) (ht : t∈shell d) :
     ∃ q∈O, admits d s t q ∧ ((d/p:ℕ):Q)*q∉pairL s t := by
   let M := localModel hp2
@@ -5290,9 +5291,10 @@ theorem nonzero {d p : ℕ} [Fact p.Prime] (hp : p∣d) (hp2 : p≠2) (hn : Squa
   have hz : rat z∈O := integer_coords _ _ _ _
   have h8 : 8*rat z∈O := by simpa only [zsmul_eq_mul,Int.cast_ofNat] using O.smul_mem (8:ℤ) hz
   refine ⟨8*rat z,h8,(admits_iff hs ht hd h8).mpr ?_,?_⟩
-  · refine ⟨filt d s t (rat z),O.add_mem ?_ (order.mul_mem (order.mul_mem (pure_mem t) hz) (pure_mem s)),?_⟩
-    · change 2*(d:Q)*rat z∈O
-      simpa only [zsmul_eq_mul,Int.cast_mul,Int.cast_ofNat,Int.cast_natCast] using O.smul_mem (2*(d:ℤ)) hz
+  · refine ⟨(1+(TunnellHurwitz.pure) t)*filt d s t (rat z),order.mul_mem (order.add_mem order.one_mem (pure_mem t))
+      (O.add_mem ?_ (order.mul_mem (order.mul_mem (pure_mem t) hz) (pure_mem s))),?_⟩
+    · change (d:Q)*rat z∈O
+      simpa only [zsmul_eq_mul,Int.cast_natCast] using O.smul_mem (d:ℤ) hz
     · unfold filt; noncomm_ring
   · intro he
     obtain ⟨y,hy,ey⟩ := middle_of_mem hs he
@@ -5301,9 +5303,9 @@ theorem nonzero {d p : ℕ} [Fact p.Prime] (hp : p∣d) (hp2 : p≠2) (hn : Squa
       change ((d/p:ℕ):Q)*8*((TunnellHurwitz.pure) t*rat z*(TunnellHurwitz.pure) s)=(TunnellHurwitz.pure) t*(((d/p:ℕ):Q)*(8*rat z))*(TunnellHurwitz.pure) s
       rw [←mul_assoc ((TunnellHurwitz.pure) t) ((d/p:ℕ):Q),←Nat.cast_comm (d/p) ((TunnellHurwitz.pure) t)]
       noncomm_ring
-    apply hm (reduction_forces hp2 (fun h => ?_) (hp.trans (dvd_mul_left ..)) y hy H)
+    apply hm (reduction_forces hp2 (fun h => ?_) hp y hy H)
     rcases (Fact.out:p.Prime).dvd_mul.mp h with e|e
-    · exact TunnellOddDiscriminant.quotient_nonzero (Squarefree.squarefree_of_dvd (dvd_mul_left d 2) hn) hp ((ZMod.natCast_eq_zero_iff _ _).mpr e)
+    · exact TunnellOddDiscriminant.quotient_nonzero hn hp ((ZMod.natCast_eq_zero_iff _ _).mpr e)
     · have he := (Fact.out:p.Prime).dvd_of_dvd_pow (n:=3) (show p∣2^3 from e)
       exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out:p.Prime) Nat.prime_two).mp he)
 end
@@ -5362,7 +5364,7 @@ section
 namespace TunnellBinaryPairModel
 open TunnellShell TunnellHurwitz TunnellToricClass TunnellToricLocal TunnellEmbeddedIdeals
 open TunnellIdealHNF TunnellPairComponents TunnellCMGluing TunnellSwitchComponents TunnellIdealGluings
-open TunnellFrameNorm TunnellIntertwinerTheta
+open TunnellFrameNorm TunnellIntertwinerTheta TunnellTwoPrime TunnellRamifiedClasses TunnellClassThetaCount
 noncomputable section
 lemma pure_nonzero {n : ℕ} (hn : n≠0) {v : Triple} (hv : v∈shell n) : (TunnellHurwitz.pure) v≠0 := by
   intro e; have h := pure_square hv; rw [e,zero_mul] at h
@@ -5390,7 +5392,7 @@ lemma disjoint {n : ℕ} (hn : n≠0) {v : Triple} (hv : v∈shell n) : Disjoint
   exact (mul_eq_zero.mp ((mul_eq_zero.mp e').resolve_left h₂)).resolve_right (pure_nonzero hn hv)
 variable {n : ℕ} {v : Triple} (hv : v∈shell n)
 def plusI (B A : Ideal (TunnellIdealHNF.R n)) := B*conjugate A
-def minusI (B A C₀ : Ideal (TunnellIdealHNF.R n)) := conjugate B*C₀*conjugate A
+def minusI (B A C₀ : Ideal (TunnellIdealHNF.R n)) := conjugate B*(P2 n*C₀)*conjugate A
 def eval (u : Q) (I J : Ideal (TunnellIdealHNF.R n)) : (I×J) →+ Q where
   toFun x := embed n v hv x.1.val+2*(u⁻¹*embed n v hv x.2.val)
   map_zero' := by simp
@@ -5416,22 +5418,29 @@ lemma injective (hn : Squarefree n) (h0 : n≠0) {u : Q} (hu : (TunnellHurwitz.p
     rw [z,zero_eq_neg] at he
     exact (mul_eq_zero.mp ((mul_eq_zero.mp he).resolve_left (TunnellRamifiedSwitch.nat_nonzero (a:=2) (by decide)))).resolve_left (inv_ne_zero hu0)
   exact Prod.ext (Subtype.ext (embed_inj hn hv (z.trans (map_zero _).symm))) (Subtype.ext (embed_inj hn hv (z₂.trans (map_zero _).symm)))
+lemma minusI_ne_bot (hn : 0<n) {A B C₀ : Ideal (TunnellIdealHNF.R n)} (hA : A≠⊥) (hB : B≠⊥) (hC : C₀≠⊥) : minusI B A C₀≠⊥ :=
+  mul_ne_bot hn (mul_ne_bot hn (conj_ne_bot hB) (mul_ne_bot hn (P2_ne_bot n) hC)) (conj_ne_bot hA)
 lemma components (hn : Squarefree n) (h2 : n%4=1 ∧ 1<n) {u : Q} (hu : (TunnellHurwitz.pure) v*u= -(u*(TunnellHurwitz.pure) v)) (hu0 : u≠0)
     {C₀ : Ideal (TunnellIdealHNF.R n)} (ec : image hv C₀=line u*J v (-v)) (B A : Ideal (TunnellIdealHNF.R n)) :
     sandwich hv B (conjugate A) (J v v)=image hv (plusI B A) ∧
-    sandwich hv B (conjugate A) (J v (-v))=line u⁻¹*image hv (minusI B A C₀) := by
+    sandwich hv B (conjugate A) (K2 v v)=line u⁻¹*image hv (minusI B A C₀) := by
   have H : image hv B*J v v=image hv B := by rw [←image_order hn h2 hv,←image_mul,Ideal.mul_top]
   constructor
   · rw [plusI,image_mul,sandwich,H]
   · unfold minusI sandwich
-    rw [image_mul,image_mul,ec,←mul_assoc (image hv (conjugate B)),←anti_scalar hv hu B]
-    calc _=line u⁻¹*line u*(image hv B*J v (-v)*image hv (conjugate A)) := by rw [two_sided_inverse hu0,one_mul]
-         _=_ := by simp only [mul_assoc]
+    rw [K2_eq hn h2 hv hv,K2i,J_opposite,image_mul,image_mul,image_mul,ec]
+    have hP : image hv (P2 n)*line u=line u*image hv (P2 n) := by
+      have h := anti_scalar hv hu (P2 n)
+      rw [P2_conj (Nat.odd_iff.mpr (by omega))] at h; exact h.symm
+    have hB : image hv (conjugate B)*line u=line u*image hv B := (anti_scalar hv hu B).symm
+    have e₁ : image hv (conjugate B)*(image hv (P2 n)*(line u*J v (-v)))=line u*(image hv B*(image hv (P2 n)*J v (-v))) := by
+      rw [←mul_assoc (image hv (P2 n)),hP,mul_assoc (line u),←mul_assoc (image hv (conjugate B)),hB,mul_assoc]
+    rw [e₁,mul_assoc (line u),←mul_assoc (line u⁻¹),two_sided_inverse hu0,one_mul]
 theorem range_eq (hn : Squarefree n) (h2 : n%4=1 ∧ 1<n) {u : Q} (hu : (TunnellHurwitz.pure) v*u= -(u*(TunnellHurwitz.pure) v)) (hu0 : u≠0)
     {C₀ : Ideal (TunnellIdealHNF.R n)} (ec : image hv C₀=line u*J v (-v)) (B A : Ideal (TunnellIdealHNF.R n)) :
     (eval hv u (plusI B A) (minusI B A C₀)).range.toIntSubmodule=sandwich hv B (conjugate A) (TunnellFilteredGlue.binary v) := by
   obtain ⟨e₁,e₂⟩ := components hv hn h2 hu hu0 ec B A
-  have e₃ : sandwich hv B (conjugate A) (line 2*J v (-v))=line 2*sandwich hv B (conjugate A) (J v (-v)) := by
+  have e₃ : sandwich hv B (conjugate A) (line 2*K2 v v)=line 2*sandwich hv B (conjugate A) (K2 v v) := by
     unfold sandwich; rw [←mul_assoc (image hv B),←line_central (2:Q) (fun q => by noncomm_ring)]; simp only [mul_assoc]
   have e₄ : sandwich hv B (conjugate A) (TunnellFilteredGlue.binary v)=image hv (plusI B A) ⊔ line 2*(line u⁻¹*image hv (minusI B A C₀)) := by
     unfold TunnellFilteredGlue.binary sandwich at *; rw [Submodule.mul_sup,Submodule.sup_mul,e₁,e₃,e₂]
@@ -5455,7 +5464,7 @@ section
 namespace TunnellFramedGlue
 open TunnellHurwitz TunnellToricClass TunnellShell TunnellToricLocal TunnellPairComponents TunnellRamifiedSwitch
 open TunnellIdealGluings TunnellSwitchComponents TunnellFilteredGlue TunnellGlueMaximal TunnellEmbeddedIdeals
-open TunnellIdealHNF TunnellRamifiedClasses TunnellCMGluing
+open TunnellIdealHNF TunnellRamifiedClasses TunnellCMGluing TunnellTwoPrime
 noncomputable section
 variable {n : ℕ} {v : Triple} (hv : v∈shell n)
 lemma inf_twist (hn : Squarefree n) (h2 : n%4=1 ∧ 1<n) {A B : Ideal (TunnellIdealHNF.R n)} (hA : A≠⊥) (hB : B≠⊥)
@@ -5482,20 +5491,19 @@ lemma inf_twist (hn : Squarefree n) (h2 : n%4=1 ∧ 1<n) {A B : Ideal (TunnellId
 lemma scalar_twist (A B : Ideal (TunnellIdealHNF.R n)) (u : Q) (hu : ∀ q:Q,u*q=q*u) (D : Lattice) :
     sandwich hv A B (line u*D)=line u*sandwich hv A B D := by
   unfold sandwich; rw [←mul_assoc (image hv A),←line_central u hu]; simp only [mul_assoc]
-lemma frame {a b : Q} {A B : Ideal (TunnellIdealHNF.R n)} {s t : Triple} (hn : Squarefree n) (h2 : n%4=1 ∧ 1<n) (hs : s∈shell n)
+lemma frame {a b : Q} {A B : Ideal (TunnellIdealHNF.R n)} {s t : Triple} (hn : Squarefree n) (h2 : n%4=1 ∧ 1<n) (hs : s∈shell n) (ht : t∈shell n)
     (eA : image hv A=line a*J v s) (eB : image hv B=line b*J v t) :
     sandwich hv B (conjugate A) (binary v)=line b*pairL s t*line (star a) := by
   have one (L : Lattice) : sandwich hv B (conjugate A) L=line b*(J v t*L*J s v)*line (star a) := by
     simp only [sandwich,eB,conj_frame hv eA,mul_assoc]
   have e₁ : J v t*J v v*J s v=J s t := by rw [J_comp hn h2 hv hv,J_comp hn h2 hs hv]
-  have h₁ : J v t*J v (-v)=J (-v) t := by rw [←J_opposite,J_comp hn h2 (shell_neg hv) hv]
-  have h₂ : J (-v) t*J s v=J (-s) t := by rw [←J_neg s v,J_comp hn h2 (shell_neg hs) (shell_neg hv)]
+  have hK : J v t*K2 v v*J s v=K2 s t := K2_transport hn h2 hv hs ht
   have H (L : Lattice) : line b*(line 2*L)*line (star a)=line 2*(line b*L*line (star a)) := by
     rw [←mul_assoc (line b),←line_central (2:Q) (fun q => by noncomm_ring)]; simp only [mul_assoc]
   have hdist (D E : Lattice) : sandwich hv B (conjugate A) (D ⊔ E)=sandwich hv B (conjugate A) D ⊔ sandwich hv B (conjugate A) E := by
     unfold sandwich; rw [Submodule.mul_sup,Submodule.sup_mul]
   unfold binary pairL
-  rw [hdist,scalar_twist hv _ _ (2:Q) (fun q => by noncomm_ring),one,one,e₁,h₁,h₂,Submodule.mul_sup,Submodule.sup_mul,H]
+  rw [hdist,scalar_twist hv _ _ (2:Q) (fun q => by noncomm_ring),one,one,e₁,hK,Submodule.mul_sup,Submodule.sup_mul,H]
 lemma ram_pass {a : ℕ} (hn : Squarefree n) (h2 : n%4=1 ∧ 1<n) (ha : 0<a) (hd : a∣n) :
     image hv (ram n a)*binary v*image hv (ram n a)=line (a:Q)*binary v := by
   let I := image hv (ram n a)
@@ -5504,8 +5512,12 @@ lemma ram_pass {a : ℕ} (hn : Squarefree n) (h2 : n%4=1 ∧ 1<n) (ha : 0<a) (hd
   have Rright : I*J v v=I := by rw [←image_order hn h2 hv,←image_mul,Ideal.mul_top]
   have hanti : J v (-v)≤anti v := by rw [←anti_order]; exact inf_le_right
   have hcomm : J v (-v)*I=I*J v (-v) := by simpa only [ram_conj ha hd] using anti_ideal (J v (-v)) hv hanti (ram n a)
+  have hcK : K2 v v*I=I*K2 v v := by
+    rw [K2_eq hn h2 hv hv,K2i,J_opposite,mul_assoc,hcomm,←mul_assoc,←mul_assoc]
+    change image hv (P2 n)*image hv (ram n a)*_=image hv (ram n a)*image hv (P2 n)*_
+    rw [←image_mul,←image_mul,mul_comm]
   have ec : binary v*I=I*binary v := by
-    unfold binary; rw [Submodule.sup_mul,Submodule.mul_sup,Rleft,Rright,mul_assoc,hcomm,←mul_assoc,←mul_assoc I (line 2),line_central (2:Q) (fun q => by noncomm_ring) I]
+    unfold binary; rw [Submodule.sup_mul,Submodule.mul_sup,Rleft,Rright,mul_assoc,hcK,←mul_assoc,←mul_assoc I (line 2),line_central (2:Q) (fun q => by noncomm_ring) I]
   have hII : I*I=line (a:Q)*J v v := by rw [←image_mul,ram_square hn h2 ha hd,principal,image_principal hn h2 hv,map_natCast]
   have hact : J v v*binary v=binary v := by
     have hR : 1≤J v v := Submodule.one_le.mpr (one_J v)
@@ -5624,7 +5636,7 @@ open TunnellIdealFormBasis TunnellGluePacket TunnellIdealThetaExpansion TunnellG
 noncomputable section
 variable {d : ℕ} {I J : Ideal (R d)}
 private instance prime (i : P d) : Fact i.val.Prime := ⟨Nat.prime_of_mem_primeFactors i.property⟩
-def value (x : I×J) : ℤ := (valence x.1:ℤ)+4*(valence x.2:ℤ)
+def value (x : I×J) : ℤ := (valence x.1:ℤ)+8*(valence x.2:ℤ)
 lemma chart_value {p : ℕ} [Fact p.Prime] (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) (hI : I≠⊥)
     (L : LocalBasis p I) (x : I) : (valence x:ℤ)=quad L.A L.B L.C (L.basis.symm x) := by
   have e := L.norm (L.basis.symm x)
@@ -5639,21 +5651,21 @@ lemma valid (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) (hI : I≠⊥) (hJ : J≠�
   have hodd : i.val≠2 := by intro h; rw [h] at hp; exact (Nat.not_even_iff_odd.mpr hd) (even_iff_two_dvd.mpr hp)
   have hu : (2:ZMod i.val)≠0 := by
     intro ee; exact hodd ((Nat.prime_dvd_prime_iff_eq (prime i).out Nat.prime_two).mp ((ZMod.natCast_eq_zero_iff 2 i.val).mp ee))
-  have he (z : I×J) := congrArg₂ (fun (a b : ℤ) => a+4*b) (chart_value hn h2 hI (U i) z.1) (chart_value hn h2 hJ (V i) z.2)
+  have he (z : I×J) := congrArg₂ (fun (a b : ℤ) => a+8*b) (chart_value hn h2 hI (U i) z.1) (chart_value hn h2 hJ (V i) z.2)
   have addD (y : I×J) := dvd_sub (hN (x+(d:ℤ) • y) (X.add_mem hx (hD y))) (hN x hx)
   constructor
   · apply radical_of_values 1 d (by omega) hp (by simpa using hu)
     intro y; have h := addD ((U i).basis y,0)
-    change (d:ℤ)^2 ∣ ((valence _ :ℤ)+4*_)-((valence _ :ℤ)+4*_) at h
+    change (d:ℤ)^2 ∣ ((valence _ :ℤ)+8*_)-((valence _ :ℤ)+8*_) at h
     change (d:ℤ)^2 ∣ value (x+(d:ℤ) • ((U i).basis y,0))-value x at h
     rw [show value (x+(d:ℤ) • ((U i).basis y,0))=_ from he _,show value x=_ from he x] at h
     simpa [map_add,map_zsmul] using h
-  · apply radical_of_values 4 d (by omega) hp (by simpa [show (8:ZMod i.val)=2^3 by norm_num] using pow_ne_zero 3 hu)
+  · apply radical_of_values 8 d (by omega) hp (by simpa [show (16:ZMod i.val)=2^4 by norm_num] using pow_ne_zero 4 hu)
     intro y; have h := addD (0,(V i).basis y)
     rw [show value (x+(d:ℤ) • (0,(V i).basis y))=_ from he _,show value x=_ from he x] at h
     simpa only [Prod.fst_add,Prod.snd_add,Prod.smul_fst,Prod.smul_snd,smul_zero,add_zero,map_add,map_zsmul,
       AddEquiv.symm_apply_apply,Nat.cast_ofNat,mul_sub,add_sub_add_left_eq_sub] using h
-def parameter (i : P d) := -(4:ZMod i.val)*(V i).A/(U i).A
+def parameter (i : P d) := -(8:ZMod i.val)*(V i).A/(U i).A
 theorem trace (hs : Squarefree d) (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) (hI : I≠⊥) (hJ : J≠⊥) (hd : Odd d)
     (X : ↥d.divisors → AddSubgroup (I×J)) (hi : Function.Injective X)
     (hD : ∀ a (y : I×J), (d:ℤ) • y∈X a) (hN : ∀ a x, x∈X a → (d:ℤ)^2∣value x)
@@ -5665,9 +5677,9 @@ theorem trace (hs : Squarefree d) (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) (hI :
   have hgood a x := valid U V hn h2 hI hJ hd (X a) (hD a) (hN a) (x:=x)
   have hin : Function.Injective S := by
     intro a b e; apply hi
-    exact le_antisymm (distinguish U V hs (by omega) (dvd_mul_left ..) hI hJ (hgood a) (hgood b) (hD b) e.le)
-      (distinguish U V hs (by omega) (dvd_mul_left ..) hI hJ (hgood b) (hgood a) (hD a) e.ge)
-  have hpd (i : P d) := (Nat.dvd_of_mem_primeFactors i.property).trans (dvd_mul_left d 2)
+    exact le_antisymm (distinguish U V hs (by omega) dvd_rfl hI hJ (hgood a) (hgood b) (hD b) e.le)
+      (distinguish U V hs (by omega) dvd_rfl hI hJ (hgood b) (hgood a) (hD a) e.ge)
+  have hpd (i : P d) := Nat.dvd_of_mem_primeFactors i.property
   have hxQ a (x : Packet d) (hx : x∈S a) (i : P d) : (x i).1^2=parameter U V i*(x i).2^2 := by
     obtain ⟨z,hz,rfl⟩ := hx
     have hh := hgood a z hz i
@@ -5686,7 +5698,7 @@ theorem trace (hs : Squarefree d) (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) (hI :
   have hu : (2:ZMod i.val)≠0 := by
     intro e; have eq := (Nat.prime_dvd_prime_iff_eq (prime i).out Nat.prime_two).mp ((ZMod.natCast_eq_zero_iff 2 i.val).mp e)
     rw [eq] at hp; exact (Nat.not_even_iff_odd.mpr hd) (even_iff_two_dvd.mpr hp)
-  exact div_ne_zero (mul_ne_zero (neg_ne_zero.mpr (by simpa [show (4:ZMod i.val)=2^2 by norm_num] using pow_ne_zero 2 hu)) (V i).unit) (U i).unit
+  exact div_ne_zero (mul_ne_zero (neg_ne_zero.mpr (by simpa [show (8:ZMod i.val)=2^3 by norm_num] using pow_ne_zero 3 hu)) (V i).unit) (U i).unit
 end
 end TunnellIntegralPacket
 end
@@ -5717,18 +5729,18 @@ lemma transport_scale {a : ℕ} (b c : Q) (D : Lattice) : line (a:Q)⁻¹*transp
   unfold transport; rw [←mul_assoc,←mul_assoc,line_mul]
 lemma admits_mem (d : ℕ) (s t : Triple) (q : Q) : admits d s t q ↔ (d:Q)*q∈pairL s t := by
   constructor
-  · rintro ⟨x,hx,y,hy,ha,e⟩
-    rw [e]; exact Submodule.add_mem_sup hx (Submodule.mem_span_singleton_mul.mpr ⟨y,⟨hy,by simpa [pure_neg] using ha⟩,rfl⟩)
+  · rintro ⟨x,hx,y,hy,e⟩
+    rw [e]; exact Submodule.add_mem_sup hx (Submodule.mem_span_singleton_mul.mpr ⟨y,hy,rfl⟩)
   · intro he; obtain ⟨x,hx,z,hz,e⟩ := Submodule.mem_sup.mp he
     obtain ⟨y,hy,rfl⟩ := Submodule.mem_span_singleton_mul.mp hz
-    exact ⟨x,hx,y,hy.1,by simpa [pure_neg] using hy.2,e.symm⟩
+    exact ⟨x,hx,y,hy,e.symm⟩
 variable {d : ℕ} {v : Triple} (hv : v∈shell d)
 def rep (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) {I : Ideal (TunnellIdealHNF.R d)} (hI : I≠⊥) :=
   representative hn h2 hv ⟨image hv I,image_isIdeal hn h2 hv I hI⟩
 theorem frames (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) {A B : Ideal (TunnellIdealHNF.R d)} (hA : A≠⊥) (hB : B≠⊥)
-    {r : ℕ} (hr : 0<r) (hd : r∣2*d) :
-    let hA' := mul_ne_bot (by omega : 0<2*d) hA (ram_ne_bot d r)
-    let hB' := mul_ne_bot (by omega : 0<2*d) hB (ram_ne_bot d r)
+    {r : ℕ} (hr : 0<r) (hd : r∣d) :
+    let hA' := mul_ne_bot (by omega : 0<d) hA (ram_ne_bot d r)
+    let hB' := mul_ne_bot (by omega : 0<d) hB (ram_ne_bot d r)
     let s := (rep hv hn h2 hA').val
     let t := (rep hv hn h2 hB').val
     ∃ b c : Q, b≠0 ∧ c≠0 ∧
@@ -5746,7 +5758,7 @@ theorem frames (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) {A B : Ideal (TunnellIde
   obtain ⟨b,hb,hb0',eb⟩ := representative_frame hn h2 hv ⟨image hv B',image_isIdeal hn h2 hv B' hb0⟩
   change image hv A'=line c*J v s.val at ec; change image hv B'=line b*J v t.val at eb
   have hfull := framed hn h2 hv hs ht eb ec
-  have hL := frame hv hn h2 hs ec eb
+  have hL := frame hv hn h2 hs ht ec eb
   have ea := nat_nonzero hr.ne'
   have eC : star c≠0 := by simpa using hc0
   refine ⟨(r:Q)⁻¹*b,star c,mul_ne_zero (inv_ne_zero ea) hb0',eC,?_,?_,?_⟩
@@ -5785,15 +5797,16 @@ section
 namespace TunnellGlueNorms
 open TunnellShell TunnellHurwitz TunnellToricClass TunnellToricLocal TunnellEmbeddedIdeals
 open TunnellIdealHNF TunnellPairComponents TunnellCMGluing TunnellSwitchComponents TunnellIdealGluings TunnellBinaryPairModel
-open TunnellFrameNorm TunnellIntertwinerTheta TunnellGlueIsometry TunnellGenusCharacter TunnellClassThetaCount TunnellIdealThetaExpansion
+open TunnellFrameNorm TunnellIntertwinerTheta TunnellGlueIsometry TunnellGenusCharacter TunnellClassThetaCount TunnellIdealThetaExpansion TunnellTwoPrime TunnellRamifiedClasses
 noncomputable section
 variable {d : ℕ} {v : Triple} (hv : v∈shell d)
 lemma norm_plusI (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) {A B : Ideal (TunnellIdealHNF.R d)} (hA : A≠⊥) (hB : B≠⊥) :
     normI (plusI B A)=normI B*normI A := by rw [plusI,normI_mul hn h2 hB (conj_ne_bot hA),conj_norm hn h2 hA]
 lemma norm_minusI (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) {A B C₀ : Ideal (TunnellIdealHNF.R d)} (hA : A≠⊥) (hB : B≠⊥) (hC : C₀≠⊥) :
-    normI (minusI B A C₀)=normI B*normI C₀*normI A := by
-  rw [minusI,normI_mul hn h2 (mul_ne_bot (by omega) (conj_ne_bot hB) hC) (conj_ne_bot hA),
-    normI_mul hn h2 (conj_ne_bot hB) hC,conj_norm hn h2 hA,conj_norm hn h2 hB]
+    normI (minusI B A C₀)=normI B*(2*normI C₀)*normI A := by
+  have hP := mul_ne_bot (show 0<d by omega) (P2_ne_bot d) hC
+  rw [minusI,normI_mul hn h2 (mul_ne_bot (by omega) (conj_ne_bot hB) hP) (conj_ne_bot hA),
+    normI_mul hn h2 (conj_ne_bot hB) hP,normI_mul hn h2 (P2_ne_bot d) hC,P2_norm (Nat.odd_iff.mpr (by omega)),conj_norm hn h2 hA,conj_norm hn h2 hB]
 theorem eval_norm (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) {A B C₀ : Ideal (TunnellIdealHNF.R d)} (hA : A≠⊥) (hB : B≠⊥) (hC : C₀≠⊥)
     {u : Q} (hu : u∈J (-v) v) (hu0 : u≠0) (ec : image hv C₀=line u*J v (-v)) (x : (plusI B A)×(minusI B A C₀)) :
     Quaternion.normSq (eval hv u _ _ x)=(normI B:ℚ)*normI A*(TunnellIntegralPacket.value x:ℤ) := by
@@ -5808,7 +5821,7 @@ theorem eval_norm (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) {A B C₀ : Ideal (Tu
     have e (k : ℕ) : Quaternion.normSq (k:Q)=(k:ℚ)^2 := by simpa only [Quaternion.coe_natCast] using Quaternion.normSq_coe (k:ℚ)
     exact (e 2).trans (by norm_num)
   have hI : plusI B A≠⊥ := mul_ne_bot (by omega) hB (conj_ne_bot hA)
-  have hJ : minusI B A C₀≠⊥ := mul_ne_bot (by omega) (mul_ne_bot (by omega) (conj_ne_bot hB) hC) (conj_ne_bot hA)
+  have hJ : minusI B A C₀≠⊥ := minusI_ne_bot (by omega) hA hB hC
   rw [orthogonal (by omega) hv (hc _ x.1) hright',map_mul,map_mul,map_inv₀,n2,nC,norm_embed,norm_embed,
     norm_valZ hn h2 hI,norm_valZ hn h2 hJ,norm_plusI hn h2 hA hB,norm_minusI hn h2 hA hB hC]
   unfold TunnellIntegralPacket.value; push_cast; field_simp <;> ring
@@ -5827,7 +5840,7 @@ open TunnellShell TunnellHurwitz TunnellToricClass TunnellToricLocal TunnellEmbe
 open TunnellIdealHNF TunnellPairComponents TunnellSwitchComponents TunnellIdealGluings TunnellBinaryPairModel
 open TunnellFrameNorm TunnellIntertwinerTheta TunnellGlueIsometry TunnellGenusCharacter TunnellClassThetaCount TunnellIdealThetaExpansion
 open TunnellRamifiedSwitch TunnellFilteredGlue TunnellGlueMaximal TunnellRamifiedClasses TunnellGlueNorms TunnellIntegralPacket
-open TunnellIdealFormBasis TunnellRamifiedLines TunnellGluePacket TunnellFramedGlue
+open TunnellIdealFormBasis TunnellRamifiedLines TunnellGluePacket TunnellFramedGlue TunnellTwoPrime
 noncomputable section
 variable {M : Type*} [AddCommGroup M]
 def numerator (d : ℕ) (e : M →+ Q) (D : Lattice) : AddSubgroup M :=
@@ -5841,7 +5854,7 @@ lemma range_in (d : ℕ) {e : M →+ Q} {D L : Lattice} (he : e.range.toIntSubmo
 lemma pairL_le (s t : Triple) : pairL s t≤O := by
   apply sup_le (fun _ h => h.1)
   intro x hx; obtain ⟨y,hy,rfl⟩ := Submodule.mem_span_singleton_mul.mp hx
-  simpa only [zsmul_eq_mul,Int.cast_ofNat] using O.smul_mem (2:ℤ) hy.1
+  simpa only [zsmul_eq_mul,Int.cast_ofNat] using O.smul_mem (2:ℤ) (K2_le s t hy).1
 lemma recover {d : ℕ} (hd : d≠0) {e : M →+ Q} {D D' K K' L : Lattice} (eL : e.range.toIntSubmodule=L)
     (hK : ∀ q, q∈K ↔ q∈D ∧ (d:Q)*q∈L) (hK' : ∀ q, q∈K' ↔ q∈D' ∧ (d:Q)*q∈L)
     (h : numerator d e D ≤ numerator d e D') : K≤K' := by
@@ -5849,7 +5862,7 @@ lemma recover {d : ℕ} (hd : d≠0) {e : M →+ Q} {D D' K K' L : Lattice} (eL 
   obtain ⟨x,ex⟩ : ∃ x, e x=(d:Q)*q := by rw [←eL] at hy; exact hy
   obtain ⟨q',hq',eq⟩ := (mem_num _ _ _ _).mp (h ((mem_num _ _ _ _).mpr ⟨q,hx,ex.symm⟩))
   exact (hK' _).mpr ⟨(mul_left_cancel₀ (nat_nonzero hd) (eq.trans ex)) ▸ hq',hy⟩
-lemma maximal {d p : ℕ} [Fact p.Prime] (hp : p∣d) (hp2 : p≠2) (hn : Squarefree d) (hd : 0<d)
+lemma maximal {d p : ℕ} [Fact p.Prime] (hp : p∣d) (hp2 : p≠2) (hn : Squarefree d) (hd : d%4=1)
     {s t : Triple} (hs : s∈shell d) (ht : t∈shell d) {e : M →+ Q} {D L : Lattice} (eL : e.range.toIntSubmodule=L)
     {b c : Q} (hb : b≠0) (hc : c≠0) (hD : D=transport b c O) (hL : L=transport b c (pairL s t)) :
     ∃ x∈numerator d e D, ¬∃ y:M, x=(p:ℤ) • y := by
@@ -5884,7 +5897,7 @@ theorem properties (hs : Squarefree d) (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) 
   let K (r : ↥d.divisors) := sandwich hv B (conjugate A) (TunnellFilteredGlue.filt d v (glue hv r.val))
   have h₀ : 0<d := by omega
   have hI : plusI B A≠⊥ := mul_ne_bot (by omega) hB (conj_ne_bot hA)
-  have hJ : minusI B A C₀≠⊥ := mul_ne_bot (by omega) (mul_ne_bot (by omega) (conj_ne_bot hB) hC) (conj_ne_bot hA)
+  have hJ : minusI B A C₀≠⊥ := minusI_ne_bot (by omega) hA hB hC
   have eL : e.range.toIntSubmodule=L := range_eq hv hn h2 (by simpa [pure_neg] using hu.2) hu0 ec B A
   have hK (r : ↥d.divisors) (q : Q) : q∈K r ↔ q∈D r ∧ (d:Q)*q∈L := filtered hv hn h2 hA hB r.val q
   have hi : Function.Injective X := by
@@ -5893,7 +5906,7 @@ theorem properties (hs : Squarefree d) (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) 
   have F (r : ↥d.divisors) : ∃ s∈shell d, ∃ t∈shell d, ∃ b c : Q, b≠0 ∧ c≠0 ∧
       Quaternion.normSq b*Quaternion.normSq c=(normI B:ℚ)*normI A ∧ D r=transport b c O ∧ L=transport b c (pairL s t) := by
     obtain ⟨hr,hd0⟩ := Nat.mem_divisors.mp r.property
-    obtain ⟨b,c,hb,hc,hnr,hD,hL⟩ := frames hv hn h2 hA hB (Nat.pos_of_dvd_of_pos hr h₀) (hr.trans (dvd_mul_left ..))
+    obtain ⟨b,c,hb,hc,hnr,hD,hL⟩ := frames hv hn h2 hA hB (Nat.pos_of_dvd_of_pos hr h₀) hr
     refine ⟨_,(Finset.mem_filter.mp (rep hv hn h2 (mul_ne_bot (by omega) hA (ram_ne_bot _ r.val))).property).1,
       _,(Finset.mem_filter.mp (rep hv hn h2 (mul_ne_bot (by omega) hB (ram_ne_bot _ r.val))).property).1,b,c,hb,hc,hnr,hD,hL⟩
   refine ⟨hi,?_,?_,?_⟩
@@ -5915,7 +5928,7 @@ theorem properties (hs : Squarefree d) (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) 
   · intro r i; obtain ⟨s,hs',t,ht',b,c,hb,hc,_,hD,hL⟩ := F r
     have hp := Nat.dvd_of_mem_primeFactors i.property
     have hp2 : i.val≠2 := by intro he; rw [he] at hp; exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hp)
-    exact maximal hp hp2 hn h₀ hs' ht' eL hb hc hD hL
+    exact maximal hp hp2 hn h2.1 hs' ht' eL hb hc hD hL
 theorem geometric (hs : Squarefree d) (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) (hodd : Odd d)
     {A B C₀ : Ideal (TunnellIdealHNF.R d)} (hA : A≠⊥) (hB : B≠⊥) (hC : C₀≠⊥)
     {u : Q} (hu : u∈J (-v) v) (hu0 : u≠0) (ec : image hv C₀=line u*J v (-v))
@@ -5924,7 +5937,7 @@ theorem geometric (hs : Squarefree d) (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) (
       ∃ E : ↥d.divisors ≃ (P d → Bool), ∀ r, (gluing hv u A B C₀ r).map (packet U V)=linePacket (TunnellAllRamifiedLines.signed z (E r)) := by
   obtain ⟨hi,hD,hN,hmax⟩ := properties hv hs hn h2 hodd hA hB hC hu hu0 ec
   exact TunnellIntegralPacket.trace U V hs hn h2 (mul_ne_bot (by omega) hB (conj_ne_bot hA))
-    (mul_ne_bot (by omega) (mul_ne_bot (by omega) (conj_ne_bot hB) hC) (conj_ne_bot hA)) hodd _ hi hD hN hmax
+    (minusI_ne_bot (by omega) hA hB hC) hodd _ hi hD hN hmax
 end
 end TunnellGeometricPacket
 end
@@ -7489,7 +7502,7 @@ theorem frame_apply (C : ProperIdealClass v) (a : ProperIdealClass v×ProperIdea
   letI := group hn h2 hv; rfl
 theorem classes {A B C : Ideal (R d)} (hA : A≠⊥) (hB : B≠⊥) (hC : C≠⊥) : letI := group hn h2 hv
     pairMap (cls hn h2 hv hC) (cls hn h2 hv hA,cls hn h2 hv hB)=
-      (cls hn h2 hv (mul_ne_bot (by omega) hB (conj_ne_bot hA)),cls hn h2 hv (mul_ne_bot (by omega) (mul_ne_bot (by omega) (conj_ne_bot hB) hC) (conj_ne_bot hA))) := by
+      (cls hn h2 hv (mul_ne_bot (by omega) hB (conj_ne_bot hA)),cls hn h2 hv (minusI_ne_bot (by omega) hA hB hC)) := by
   letI := group hn h2 hv
   have hm {I J : Ideal (R d)} (hI : I≠⊥) (hJ : J≠⊥) : cls hn h2 hv hI*cls hn h2 hv hJ=cls hn h2 hv (mul_ne_bot (by omega) hI hJ) := cls_mul hn h2 hv hI hJ
   apply Prod.ext
@@ -7560,7 +7573,7 @@ theorem odd_coefficient {m : ℕ} (hm : Odd m) (hs : Squarefree d) (hn : Squaref
   obtain ⟨z,hz,E,he⟩ := geometric hv hs hn h2 hodd hA hB hC hu hu0 ec U V
   let F := frameEquiv hn h2 hv hs hd C a
   have hI : plusI B A≠⊥ := mul_ne_bot (by omega) hB (conj_ne_bot hA)
-  have hJ : minusI B A C₀≠⊥ := mul_ne_bot (by omega) (mul_ne_bot (by omega) (conj_ne_bot hB) hC) (conj_ne_bot hA)
+  have hJ : minusI B A C₀≠⊥ := minusI_ne_bot (by omega) hA hB hC
   have hm' (r : ↥d.divisors) := recovered U V hs hn h2 hI hJ hodd (X r) (hD r) (hN r) _ (he r)
   let f (e : P d→Bool) := Nat.card (lineShell U V m (TunnellAllRamifiedLines.signed z e))
   let g (q : {b : ProperIdealClass v×ProperIdealClass v // pairMap C b=pairMap C a}) := geom d m (idealEquiv hn h2 hv q.val.2).val (idealEquiv hn h2 hv q.val.1).val
@@ -8242,7 +8255,7 @@ lemma per_class (a : (ProperIdealClass v)×(ProperIdealClass v)) {C₀ : Ideal (
     obtain ⟨A,hA,rfl⟩ := TunnellProperClassGroup.exists_rep hn h2 hv s
     obtain ⟨B,hB,rfl⟩ := TunnellProperClassGroup.exists_rep hn h2 hv t
     have hI : plusI B A≠⊥ := mul_ne_bot (by omega) hB (conj_ne_bot hA)
-    have hJ : minusI B A C₀≠⊥ := mul_ne_bot (by omega) (mul_ne_bot (by omega) (conj_ne_bot hB) hC) (conj_ne_bot hA)
+    have hJ : minusI B A C₀≠⊥ := minusI_ne_bot (by omega) hA hB hC
     obtain ⟨U⟩ := TunnellUniformBasis.exists_basis hn h2 hI
     obtain ⟨V⟩ := TunnellUniformBasis.exists_basis hn h2 hJ
     refine ⟨⟨_,_,hI,hJ,U,V⟩,(classes hn hd h2 hv hA hB hC).symm,?_⟩
