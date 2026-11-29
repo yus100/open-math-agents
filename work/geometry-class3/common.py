@@ -27,3 +27,19 @@ def nd(t):
                 ("representatives (2*d)","representatives n"),("{d : ℕ}","{n : ℕ}"),("R (2*d)","R n")]:
         t=t.replace(a,b)
     return t
+def inv2(t):
+    """class-group sections: every `≠⊥` hypothesis on an ideal becomes `IsInv`"""
+    t=t.replace("n%4=2","n%8=3")
+    t=re.sub(r'([({])(h\w*) ?: ?([^(){}≠:]+?)≠⊥([)}])',lambda m: f"{m.group(1)}{m.group(2)} : IsInv {m.group(3) if re.fullmatch(r'[\w₀-₉]+',m.group(3)) else '('+m.group(3)+')'}{m.group(4)}",t)
+    t=t.replace("mul_ne_bot (by omega)","isInv_mul hn h2")
+    t=t.replace("preimage_ne_bot hn h2 hv","preimage_inv hn h2 hv")
+    t=t.replace("top_ne_bot","(isInv_top hn h2)")
+    t=re.sub(r'(?<![\w.])conj_ne_bot','isInv_conjugate hn h2',t)
+    t=re.sub(r'(?<![\w.])nonzero_principal','isInv_principal hn h2',t)
+    t=re.sub(r'norm_conjugate hn h2 (\w+) (h\w+)',r'\2.2',t)
+    t=re.sub(r'normI_positive \(by omega\) (\S+) (h\w+)\b(?!\.)',r'normI_positive (by omega) \1 \2.1',t)
+    t=re.sub(r'int_pos_mem \(by omega\) (\S+) (h\w+)\b(?!\.)',r'int_pos_mem (by omega) \1 \2.1',t)
+    t=re.sub(r'normI_positive \(by omega\) (\S+) \(([^()]*)\)',r'normI_positive (by omega) \1 (\2).1',t)
+    t=re.sub(r'have (h\w*) : ([^=≠]+?)≠⊥ :=',r'have \1 : IsInv (\2) :=',t)
+    t=re.sub(r'normal_form \(by omega\) (h\w+)\b(?!\.)',r'normal_form (by omega) \1.1',t)
+    return t
