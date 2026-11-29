@@ -1,10 +1,17 @@
-import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1
+import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1
 import Mathlib
 
-/-! Normalized Frobenius evaluations supply a single character compatible with every abelian intermediate extension. Cyclic injectivity detects the kernel. -/
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H2_R1
-open scoped Classical IsMulCommutative
+/-!
+Normalized Frobenius evaluations supply a single character compatible with every abelian intermediate extension. Cyclic injectivity detects the kernel.
 
+This file merges the odd counterparts of several consecutive reductions of the even case
+(the tree under CongruentNumber.Tunnell_even.R1) into one step: the intermediate statements are
+proved here from the hypotheses below, with the original arguments.
+-/
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1_H2_R1
+section
+open scoped Classical IsMulCommutative
 def H1 : Prop :=
   ∀ (G : ProfiniteGrp) (A : Rep ℤ G),
   let S := ClosedSubgroup G
@@ -32,6 +39,9 @@ def H1 : Prop :=
       U F = (((Subgroup.zpowers (l t)).topologicalClosure.comap l).map (U H).subtype) →
       tr T F b.val = a.val → v a = (e F : Z) → tr H F b.val = x.val →
       r (Additive.ofMul (t : Q)) = x
+
+section
+end
 
 def H2 : Prop :=
   ∀ (G : ProfiniteGrp) (A : Rep ℤ G),
@@ -66,6 +76,9 @@ def H2 : Prop :=
     r p (Additive.ofMul (t : Q p)) = x) →
   ∀ p : P, IsCyclic (Q p) → Function.Injective (r p)
 
+section
+end
+
 def H3 : Prop :=
  ∀(G:ProfiniteGrp) (A:Rep ℤ G),
  let S:=ClosedSubgroup G
@@ -98,7 +111,11 @@ def H3 : Prop :=
  ∀ a:B (H p),∃ t:U (H p),∀ L:S,J p≤L → L≤H p → ∀ [(M (H p) L).Normal][Fintype (U (H p)⧸M (H p) L)]
  [IsMulCommutative (U (H p)⧸M (H p) L)],(t.val∈L ↔ ∃ b:B L,tr (H p) L b=a.val)
 
-theorem main : H1 → H2 → H3 → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1.H2 := by
+section
+end
+
+set_option maxHeartbeats 1600000 in
+theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H2_R1 : H1 → H2 → H3 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1.H2 := by
   intro evaluation cyclic descent
   intro G A
   dsimp only
@@ -156,4 +173,12 @@ theorem main : H1 → H2 → H3 → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H
   let p : P := ⟨(h,j),finite,le,normal,@Finite.of_fintype _ card⟩
   exact good p comm
 
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H2_R1
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1_H2_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1_H2_R1
+
+theorem main : H1 → H2 → H3 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1.H2 :=
+  fun h1 h2 h3 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H2_R1 h1 h2 h3
+
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1_H2_R1

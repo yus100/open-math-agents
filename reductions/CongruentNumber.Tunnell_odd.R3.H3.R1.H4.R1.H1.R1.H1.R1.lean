@@ -1,11 +1,57 @@
-import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1
+import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1
 import Mathlib
 
-/-! Local reciprocity over a rational completion and the associated norm maps. -/
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1
+/-!
+In a cyclic tower of local fields the norm index equals the cyclic extension degree. Finite local reciprocity turns these indices into the natural norm-quotient isomorphisms.
+
+Local reciprocity over a rational completion and the associated norm maps.
+
+This file merges the odd counterparts of several consecutive reductions of the even case
+(the tree under CongruentNumber.Tunnell_even.R1) into one step: the intermediate statements are
+proved here from the hypotheses below, with the original arguments.
+-/
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1
+section
+open NumberField IsDedekindDomain
+open scoped Classical NumberField
+def H1 : Prop :=
+  ∀(K:Type)[Field K][ValuativeRel K][TopologicalSpace K][IsNonarchimedeanLocalField K]
+   (L:Type)[Field L][Algebra K L][FiniteDimensional K L](Y:Type)[Field Y][Algebra L Y]
+   [FiniteDimensional L Y][IsGalois L Y][IsCyclic Gal(Y/L)],
+   Nat.card (Lˣ ⧸ (Units.map (Algebra.norm L (S:=Y))).range)=Module.finrank L Y
+
+section
+end
+
+theorem st_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2 : ∃ B : Prop, B = (
+  (∀(K:Type)[Field K][ValuativeRel K][TopologicalSpace K][IsNonarchimedeanLocalField K]
+   (L:Type)[Field L][Algebra K L][FiniteDimensional K L](Y:Type)[Field Y][Algebra L Y]
+   [FiniteDimensional L Y][IsGalois L Y][IsCyclic Gal(Y/L)],
+   Nat.card (Lˣ ⧸ (Units.map (Algebra.norm L (S:=Y))).range)=Module.finrank L Y) →
+  ∀(F:Type)[Field F][NumberField F](w:HeightOneSpectrum (𝓞 F)),let L:=w.adicCompletion F
+  ∀(Y:Type)[Field Y][Algebra L Y][FiniteDimensional L Y][IsAbelianGalois L Y],
+  ∃ f:Lˣ→*Gal(Y/L),Function.Surjective f ∧ f.ker=(Units.map (Algebra.norm L (S:=Y))).range ∧
+  ∀(d:L≃+*L)(s:Y≃+*Y),(∀z,Valued.v (d z)=Valued.v z) → (∀z:L,s (algebraMap L Y z)=algebraMap L Y (d z)) →
+  ∀(u:Lˣ)(z:Y),s (f u z)=f (Units.map d.toMonoidHom u) (s z)) := ⟨_, rfl⟩
+
+set_option maxHeartbeats 1600000 in
+theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1 : H1 → st_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1.H1 := by
+  intro x1 x2
+  replace x2 := (st_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2.choose_spec).mp x2
+  revert x2
+  revert x1
+  exact (
+ fun h reciprocity=>reciprocity h)
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1
+section
 open NumberField IsDedekindDomain
 open scoped NumberField Classical
-def H1 : Prop :=
+def H2 : Prop :=
   ∀ (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
     [T2Space G] [TotallyDisconnectedSpace G] (A : Rep ℤ G),
   let S := ClosedSubgroup G
@@ -38,7 +84,10 @@ def H1 : Prop :=
         ∀ (x y : B H) (a b : U H), y.val = A.ρ s x.val → b.val = s * a.val * s⁻¹ →
         f x = Additive.ofMul (a : Q) → f y = Additive.ofMul (b : Q)
 
-def H2 : Prop :=
+section
+end
+
+def H3 : Prop :=
   (∀ (p : HeightOneSpectrum (𝓞 ℚ)), let k := p.adicCompletion ℚ
   let Ω := SeparableClosure k
   let A := Rep.ofAlgebraAutOnUnits k Ω
@@ -73,7 +122,10 @@ def H2 : Prop :=
       Subsingleton (tateCohomology P (-1))
   )
 
-def H3 : Prop :=
+section
+end
+
+def H4 : Prop :=
   (∀ (F : Type) [Field F] [NumberField F] (w : HeightOneSpectrum (𝓞 F)),
   let L := w.adicCompletion F
   ∃ p : HeightOneSpectrum (𝓞 ℚ), ∃ i : p.adicCompletion ℚ →+* L,
@@ -106,9 +158,14 @@ def H3 : Prop :=
         ∀ (u : Lˣ) (z : Y), s (f u z) = f (Units.map d.toMonoidHom u) (s z)
   )
 
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1
+section
+end
 
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1
+section
 open NumberField IsDedekindDomain
 open scoped NumberField Classical
 private theorem fromLocalCompletions : (∀ (F : Type) [Field F] [NumberField F] (w : HeightOneSpectrum (𝓞 F)),
@@ -128,7 +185,16 @@ private theorem fromLocalCompletions : (∀ (F : Type) [Field F] [NumberField F]
       f.ker = (Units.map (Algebra.norm L (S := Y))).range ∧
       ∀ (d : Gal(L/k)) (s : Gal(Y/k)),
       (∀ z : L, s (algebraMap L Y z) = algebraMap L Y (d z)) →
-      ∀ (u : Lˣ) (z : Y), s (f u z) = f (Units.map d.toMonoidHom u) (s z)) → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1.H2 := by
+      ∀ (u : Lˣ) (z : Y), s (f u z) = f (Units.map d.toMonoidHom u) (s z)) → (
+  (∀(K:Type)[Field K][ValuativeRel K][TopologicalSpace K][IsNonarchimedeanLocalField K]
+   (L:Type)[Field L][Algebra K L][FiniteDimensional K L](Y:Type)[Field Y][Algebra L Y]
+   [FiniteDimensional L Y][IsGalois L Y][IsCyclic Gal(Y/L)],
+   Nat.card (Lˣ ⧸ (Units.map (Algebra.norm L (S:=Y))).range)=Module.finrank L Y) →
+  ∀(F:Type)[Field F][NumberField F](w:HeightOneSpectrum (𝓞 F)),let L:=w.adicCompletion F
+  ∀(Y:Type)[Field Y][Algebra L Y][FiniteDimensional L Y][IsAbelianGalois L Y],
+  ∃ f:Lˣ→*Gal(Y/L),Function.Surjective f ∧ f.ker=(Units.map (Algebra.norm L (S:=Y))).range ∧
+  ∀(d:L≃+*L)(s:Y≃+*Y),(∀z,Valued.v (d z)=Valued.v z) → (∀z:L,s (algebraMap L Y z)=algebraMap L Y (d z)) →
+  ∀(u:Lˣ)(z:Y),s (f u z)=f (Units.map d.toMonoidHom u) (s z)) := by
   intro base relative index F _ _ w L Y _ _ _ _
   obtain ⟨p, i, _, hfinite, fixed⟩ := base F w
   let k := p.adicCompletion ℚ
@@ -144,7 +210,8 @@ private theorem fromLocalCompletions : (∀ (F : Type) [Field F] [NumberField F]
     (hs (i t)).trans (congrArg (algebraMap L Y) (fixed d hd t))
   let s' : Gal(Y/k) := { s with commutes' := hs' }
   exact naturality d' s' hs u z
-private theorem fromAbstract : H1 → (∀ (p : HeightOneSpectrum (𝓞 ℚ)), let k := p.adicCompletion ℚ
+
+private theorem fromAbstract : H2 → (∀ (p : HeightOneSpectrum (𝓞 ℚ)), let k := p.adicCompletion ℚ
   let Ω := SeparableClosure k
   let A := Rep.ofAlgebraAutOnUnits k Ω
   let G := Gal(Ω/k)
@@ -211,6 +278,24 @@ private theorem fromAbstract : H1 → (∀ (p : HeightOneSpectrum (𝓞 ℚ)), l
   intro core values tate field index p
   obtain ⟨d,v,hd,sd,vi,divides,norms⟩ := values p
   exact field p (core _ _ d v hd sd vi divides norms (tate index p))
-theorem main : H1 → H2 → H3 → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1.H2 := fun core pair place =>
-  fromLocalCompletions place.1 (fromAbstract core pair.1 pair.2 place.2)
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1
+
+set_option maxHeartbeats 1600000 in
+theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1 : H2 → H3 → H4 → st_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2.choose := by
+  intro x1 x2 x3
+  refine (st_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2.choose_spec).mpr ?_
+  revert x3
+  revert x2
+  revert x1
+  exact (
+ fun core pair place =>
+  fromLocalCompletions place.1 (fromAbstract core pair.1 pair.2 place.2))
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1
+
+theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1.H1 :=
+  fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1 h1 (step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1 h2 h3 h4)
+
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1

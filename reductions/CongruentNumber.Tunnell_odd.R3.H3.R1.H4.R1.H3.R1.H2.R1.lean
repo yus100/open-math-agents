@@ -1,15 +1,25 @@
-import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1
+import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1
 import Mathlib
 
+/-!
+Over the rationals, the procyclic degree and the idele valuation have the same norm images. The abstract class field theorem applied to these data gives the Galois presentation of the norm quotient.
 
-/-! Over the rationals, the procyclic degree and the idele valuation have the same norm images. The abstract class field theorem applied to these data gives the Galois presentation of the norm quotient. -/
+This file merges the odd counterparts of several consecutive reductions of the even case
+(the tree under CongruentNumber.Tunnell_even.R1) into one step: the intermediate statements are
+proved here from the hypotheses below, with the original arguments.
+-/
 
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1
-
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1
 section
-
 open NumberField IsDedekindDomain
 open scoped NumberField Classical TensorProduct IsMulCommutative
+open NumberField
+open scoped NumberField Classical TensorProduct IsMulCommutative
+open NumberField
+open scoped NumberField Classical TensorProduct IsMulCommutative
+open NumberField
+open scoped NumberField Classical TensorProduct IsMulCommutative
+section
 
 def H1 : Prop :=
   (
@@ -31,12 +41,12 @@ def H1 : Prop :=
   m ∣ v.asIdeal.absNorm ^ n - 1)
 )
 
+section
+end
+
 end
 
 section
-
-open NumberField
-open scoped NumberField Classical TensorProduct IsMulCommutative
 
 def H2 : Prop :=
   (
@@ -62,12 +72,12 @@ def H2 : Prop :=
       [IsMulCommutative (U H ⧸ M H L)], (t.val∈L ↔ N H L a)
 )
 
+section
+end
+
 end
 
 section
-
-open NumberField
-open scoped NumberField Classical TensorProduct IsMulCommutative
 
 def H3 : Prop :=
   (
@@ -101,12 +111,12 @@ def H3 : Prop :=
             z∈P ⊔ (Units.map (Algebra.norm R (S:=R⊗[D]F))).range
 )
 
+section
+end
+
 end
 
 section
-
-open NumberField
-open scoped NumberField Classical TensorProduct IsMulCommutative
 
 def H4 : Prop :=
   (
@@ -129,9 +139,13 @@ def H4 : Prop :=
       (e.comp (F.val.restrictScalars ℚ)).fieldRange.fixingSubgroup
 )
 
+section
 end
 
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1
+end
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1
 
 section
 open NumberField IsDedekindDomain
@@ -187,7 +201,7 @@ theorem deriveRationalProcyclicNorms : (
   let P (B:Type) [Field B] [Algebra D B] := (Units.map (algebraMap D A).toMonoidHom).range ⊔
     (Units.map (Algebra.norm A (S:=A⊗[D]B))).range
   Nonempty ((Aˣ ⧸ P M) ≃* Gal(M/D)) ∧ (P M).index=Module.finrank D M ∧ ∀ E F:IntermediateField D M, E⊔F=⊤ → P M=P E ⊓ P F
-) → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1.H2 := fun values reciprocity classes => ⟨reciprocity values.1 classes,values.2⟩
+) → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1.H2 := fun values reciprocity classes => ⟨reciprocity values.1 classes,values.2⟩
 
 end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H1_R1
 
@@ -563,8 +577,19 @@ end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_
 
 end
 
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1
-theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1.H2 :=
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1
+section
+set_option maxHeartbeats 1600000 in
+theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1 : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1.H2 :=
   fun v1 v2 v3 v4 =>
     (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H1_R1.deriveRationalProcyclicNorms v1 (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H1_R1_H2_R1.deriveGlobalCompatibleNorms v2 v3 v4.1 v4.2))
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1
+
+theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1.H2 :=
+  fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1 h1 h2 h3 h4
+
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1

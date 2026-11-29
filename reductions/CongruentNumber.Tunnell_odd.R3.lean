@@ -1,5 +1,8 @@
 import FormalConjectures.Wikipedia.CongruentNumber
 import Mathlib.Combinatorics.Enumerative.Pentagonal.PowerSeries
+import Mathlib.NumberTheory.FLT.Four
+import Mathlib.NumberTheory.PythagoreanTriples
+import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
 
 /-!
 # The odd case of Tunnell's theorem
@@ -8,16 +11,24 @@ For odd n, the coefficient a(n) of Tunnell's eta product times theta_2 satisfies
 2 a(n) = 2 |A(n)| - |B(n)|. We prove this counting formula from Euler's pentagonal
 theorem below. When n is 5 or 7 modulo 8, both representation sets are empty.
 
-The remaining statements are the odd counterparts of the three steps of the merged
-reduction of the even case (CongruentNumber.Tunnell_even.R1), whose file this one adapts:
-a weight-two modular form for the congruent-number curve, Coates-Wiles for infinitely
-many rational points, and the vanishing implication of the central-value formula for a(n).
-We prove the infinitude of rational points by 2-adic descent (for odd n, doubling any
-point with nonzero ordinate gives an abscissa of negative 2-adic valuation) and construct
-the entire L-function from the Fourier coefficients of the modular form. The good Euler
-factors use the number of affine points. The bad primes dividing 2n have factor one.
-See J. B. Tunnell, A classical Diophantine problem and modular forms of
-weight 3/2, Invent. Math. 72 (1983), 323-334, Theorems 1, 3 and 4.
+The four remaining statements are the odd counterparts of steps of the merged reductions of the
+even case (CongruentNumber.Tunnell_even.R1 and its step H2.R1), whose files this one adapts:
+a weight-two modular form for the congruent-number curve (H1), the two inputs of the
+Coates-Wiles auxiliary-prime argument, namely the rationality of the period-normalized central
+value (H2) and the divisibility supplied by elliptic units and division fields (H3), and the
+vanishing implication of the central-value formula for a(n) (H4).
+
+Proved here: the entire L-function from the Fourier coefficients of the modular form (the good
+Euler factors use the number of affine points, the bad primes dividing 2n have factor one); a
+rational point of infinite order from a rational right triangle, by 2-adic descent (for odd n,
+doubling any point with nonzero ordinate gives an abscissa of negative 2-adic valuation);
+ordinary, non-anomalous reduction at split good primes, with Dirichlet's theorem supplying
+arbitrarily large primes of this type; the scaling of the real period by the inverse square root
+of the twist; and the exclusion of n = 1 by Fermat's right triangle theorem.
+
+See J. B. Tunnell, A classical Diophantine problem and modular forms of weight 3/2,
+Invent. Math. 72 (1983), 323-334, Theorems 1, 3 and 4, and J. Coates and A. Wiles, On the
+conjecture of Birch and Swinnerton-Dyer, Invent. Math. 39 (1977), 223-251.
 -/
 
 namespace OMA.R_CongruentNumber_Tunnell_odd_R3
@@ -43,25 +54,44 @@ def H1 : Prop :=
     (∀ p : Nat.Primes, ¬ p.val ∣ 2*n → ∀ r : ℕ,
       a (p.val^(r+2)) = a p.val * a (p.val^(r+1)) - (p.val : ℂ)*a (p.val^r))
 
-open scoped PowerSeries.WithPiTopology
-
--- Coates–Wiles for the congruent-number curve with infinitely many rational points.
+-- Rationality of the central value divided by the real period of the twist.
 def H2 : Prop :=
-  ∀ n : ℕ, Squarefree n → (n % 8 = 1 ∨ n % 8 = 3) →
-    {p : ℚ × ℚ | p.2 ^ 2 = p.1 ^ 3 - (n : ℚ) ^ 2 * p.1}.Infinite →
-    ∀ L : ℂ → ℂ,
-    (AnalyticOnNhd ℂ L Set.univ ∧ ∀ s : ℝ, 2 < s →
-      HasProd (fun p : Nat.Primes =>
-        if p.val ∣ 2 * n then (1 : ℂ) else
-          letI : NeZero p.val := ⟨p.property.ne_zero⟩
-          let a : ℤ := (p.val : ℤ) - (Finset.univ.filter (fun xy : ZMod p.val × ZMod p.val =>
-            xy.2 ^ 2 = xy.1 ^ 3 - (n : ZMod p.val) ^ 2 * xy.1)).card
-          let T : ℂ := (p.val : ℂ) ^ (-(s : ℂ))
-          (1 - (a : ℂ) * T + (p.val : ℂ) * T ^ 2)⁻¹) (L s)) → L 1 = 0
+  ∀ n : ℕ, Squarefree n → (n%8=1 ∨ n%8=3) →
+    n≠1 → ∀ L : ℂ → ℂ, (AnalyticOnNhd ℂ L Set.univ ∧ ∀ s : ℝ, 2 < s →
+    HasProd (fun p : Nat.Primes =>
+      if p.val ∣ 2*n then (1 : ℂ) else
+        letI : NeZero p.val := ⟨p.property.ne_zero⟩
+        let a : ℤ := (p.val : ℤ) - (Finset.univ.filter (fun xy : ZMod p.val × ZMod p.val =>
+          xy.2^2=xy.1^3-(n : ZMod p.val)^2*xy.1)).card
+        let T : ℂ := (p.val : ℂ)^(-(s : ℂ))
+        (1-(a:ℂ)*T+(p.val:ℂ)*T^2)⁻¹) (L s)) →
+    ∃ r : ℚ, L 1 = (r:ℂ) * (((∫ x in Set.Ioi (1:ℝ), (Real.sqrt (x^3-(1:ℝ)^2*x))⁻¹) : ℝ) : ℂ) / (Real.sqrt n : ℂ)
+
+-- The special-value divisibility supplied by the arithmetic of elliptic units and division
+-- fields: at every sufficiently large split non-anomalous ordinary prime, the algebraic critical
+-- value vanishes in the residue field.
+def H3 : Prop :=
+  ∀ n : ℕ, Squarefree n → (n%8=1 ∨ n%8=3) →
+    n≠1 → ∀ P : (⟨0,0,0,-(n:ℚ)^2,0⟩ : WeierstrassCurve ℚ).toAffine.Point, ¬ IsOfFinAddOrder P →
+    ∀ L : ℂ → ℂ, (AnalyticOnNhd ℂ L Set.univ ∧ ∀ s : ℝ, 2 < s →
+    HasProd (fun p : Nat.Primes =>
+      if p.val ∣ 2*n then (1 : ℂ) else
+        letI : NeZero p.val := ⟨p.property.ne_zero⟩
+        let a : ℤ := (p.val : ℤ) - (Finset.univ.filter (fun xy : ZMod p.val × ZMod p.val =>
+          xy.2^2=xy.1^3-(n : ZMod p.val)^2*xy.1)).card
+        let T : ℂ := (p.val : ℂ)^(-(s : ℂ))
+        (1-(a:ℂ)*T+(p.val:ℂ)*T^2)⁻¹) (L s)) → ∀ r : ℚ, L 1 = (r:ℂ)*(((∫ x in Set.Ioi (n:ℝ), (Real.sqrt (x^3-(n:ℝ)^2*x))⁻¹) : ℝ) : ℂ) →
+      ∃ B : ℕ, ∀ p : ℕ, ∀ hp : p.Prime, B<p → p%4=1 → ¬ p ∣ 2*n →
+        (letI : Fact p.Prime := ⟨hp⟩
+         let N := (Finset.univ.filter (fun xy : ZMod p × ZMod p =>
+           xy.2^2=xy.1^3-(n : ZMod p)^2*xy.1)).card
+         (¬ p ∣ N+1) ∧ ¬ (p : ℤ) ∣ (p : ℤ)-(N : ℤ)) → p ∣ r.num.natAbs
+
+open scoped PowerSeries.WithPiTopology
 
 -- The vanishing implication in Tunnell's central-value formula (Theorem 3).
 -- The coefficient is taken in the formal series of the eta product times theta_2.
-def H3 : Prop :=
+def H4 : Prop :=
   ∀ n : ℕ, Squarefree n → (n % 8 = 1 ∨ n % 8 = 3) → ∀ L : ℂ → ℂ,
     (AnalyticOnNhd ℂ L Set.univ ∧ ∀ s : ℝ, 2 < s →
       HasProd (fun p : Nat.Primes =>
@@ -991,8 +1021,701 @@ theorem counts_from_coefficient (n : ℕ) (hn : n % 2 = 1) :
   have hodd := sign_pairing hn hfin Odd
   omega
 
-theorem main : H1 → H2 → H3 → type_of% @CongruentNumber.Tunnell_odd := by
-  intro modularity point_vanishing central_value n hsq hodd htriangle
+end OMA.R_CongruentNumber_Tunnell_odd_R3
+
+/-
+# Local properties of the congruent-number curves
+-/
+
+namespace TunnellCoates
+
+open WeierstrassCurve WeierstrassCurve.Affine
+
+
+lemma E_discriminant {K : Type*} [CommRing K] (n : K) : (⟨0,0,0,-n^2,0⟩ : WeierstrassCurve _).Δ = 64*n^6 := by
+  simp [Δ, b₂,b₄,b₆,b₈]
+  ring
+
+lemma E_equation {K : Type*} [CommRing K] (n x y : K) :
+    (⟨0,0,0,-n^2,0⟩ : WeierstrassCurve _).toAffine.Equation x y ↔ y^2 = x^3-n^2*x := by
+  simp [Affine.equation_iff,sub_eq_add_neg]
+
+lemma E_elliptic {K : Type*} [Field K] {n : K} (h2 : (2:K) ≠ 0) (hn : n ≠ 0) :
+    (⟨0,0,0,-n^2,0⟩ : WeierstrassCurve _).IsElliptic := by
+  constructor
+  rw [E_discriminant, show (64:K)=(2:K)^6 by norm_num, isUnit_iff_ne_zero]
+  exact mul_ne_zero (pow_ne_zero _ h2) (pow_ne_zero _ hn)
+
+lemma card_points {K : Type*} [Field K] [Fintype K] [DecidableEq K] (n : K)
+    [(⟨0,0,0,-n^2,0⟩ : WeierstrassCurve _).IsElliptic] : Nat.card (⟨0,0,0,-n^2,0⟩ : WeierstrassCurve _).toAffine.Point =
+    (Finset.univ.filter (fun xy : K × K => xy.2^2 = xy.1^3-n^2*xy.1)).card + 1 := by
+  classical
+  have eqv := (⟨0,0,0,-n^2,0⟩ : WeierstrassCurve _).toAffine.pointEquiv.trans
+    ((Equiv.subtypeEquivRight (fun xy : K×K => E_equation n xy.1 xy.2)).optionCongr)
+  calc
+    _ = Nat.card (Option {xy : K×K // xy.2^2 = xy.1^3-n^2*xy.1}) := Nat.card_congr eqv
+    _ = _ := by simp [Nat.card_eq_fintype_card, Fintype.card_subtype]
+
+
+end TunnellCoates
+
+/- # Good reduction and auxiliary primes for the congruent-number curve -/
+
+namespace TunnellCoates
+
+open WeierstrassCurve WeierstrassCurve.Affine
+
+lemma card_sq_fiber_le_two {K : Type*} [Field K] [Fintype K] [DecidableEq K] (c : K) :
+    (Finset.univ.filter (fun y : K => y^2 = c)).card ≤ 2 := by
+  by_cases h : ∃ a : K, a^2 = c
+  · obtain ⟨a, rfl⟩ := h
+    apply (Finset.card_le_card (t := {a, -a}) ?_).trans Finset.card_le_two
+    intro y hy
+    simpa [sq_eq_sq_iff_eq_or_eq_neg] using hy
+  · simp [Finset.filter_eq_empty_iff.mpr (fun y _ hy => h ⟨y,hy⟩)]
+
+lemma card_points_lt_twice {p : ℕ} [Fact p.Prime] (n : ZMod p) (hn : n ≠ 0) :
+    (Finset.univ.filter (fun xy : ZMod p × ZMod p => xy.2^2 = xy.1^3-n^2*xy.1)).card + 1
+      < 2*p := by
+  classical
+  let C := fun x : ZMod p => (Finset.univ.filter (fun y : ZMod p => y^2=x^3-n^2*x)).card
+  have hc : (Finset.univ.filter (fun xy : ZMod p × ZMod p => xy.2^2=xy.1^3-n^2*xy.1)).card =
+      ∑ x : ZMod p, C x := by
+    simp only [C, Finset.card_filter, ← Finset.univ_product_univ, Finset.sum_product]
+  have hcard : (Finset.univ.filter (fun y : ZMod p => y=0)).card=1 := by
+    rw [show Finset.univ.filter (fun y : ZMod p => y=0) = {0} by ext; simp]; simp
+  have hzero : C 0 = 1 := by simpa [C] using hcard
+  have hroot : C n = 1 := by simpa [C, pow_succ n 2] using hcard
+  have hsum := Finset.sum_le_sum (s := (Finset.univ : Finset (ZMod p))) (f := fun x =>
+      C x + (if x = 0 then 1 else 0) + (if x = n then 1 else 0)) (g := fun _ => 2)
+    (fun x _ => by
+      by_cases hx : x = 0
+      · subst x; simp [hzero, hn.symm]
+      by_cases hx' : x = n
+      · subst x; simp [hroot, hn]
+      simpa [hx, hx'] using card_sq_fiber_le_two (x^3-n^2*x))
+  simp [Finset.sum_add_distrib] at hsum
+  rw [hc]
+  omega
+
+lemma non_anomalous_good_prime {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (n : ZMod p) (hn : n ≠ 0) :
+    ¬ p ∣ (Finset.univ.filter (fun xy : ZMod p × ZMod p => xy.2^2=xy.1^3-n^2*xy.1)).card + 1 := by
+  have h2 : (2:ZMod p) ≠ 0 := by
+    change ((2:ℕ) : ZMod p) ≠ 0
+    rw [Ne, ZMod.natCast_eq_zero_iff]
+    exact fun h => hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp h)
+  let W : WeierstrassCurve (ZMod p) := ⟨0,0,0,-n^2,0⟩
+  have : W.IsElliptic := E_elliptic h2 hn
+  have H0 : W.toAffine.Equation 0 0 := by simp [W]
+  let R := Affine.Point.mk H0
+  have hR : R ≠ 0 := Affine.Point.some_ne_zero _
+  have r2 : (2:ℕ) • R=0 := by
+    rw [two_nsmul]; apply Affine.Point.add_self_of_Y_eq; simp [W,Affine.negY]
+  have hd := addOrderOf_dvd_natCard R
+  rw [addOrderOf_eq_prime r2 hR, card_points] at hd
+  let k := (Finset.univ.filter (fun xy : ZMod p × ZMod p => xy.2^2=xy.1^3-n^2*xy.1)).card + 1
+  have hpos : 0 < k := Nat.zero_lt_succ _
+  have hbound : k < 2*p := card_points_lt_twice _ hn
+  change 2 ∣ k at hd
+  rintro ⟨m,hm⟩
+  change k = p*m at hm
+  have hmpos : 0 < m := by by_contra! hh; simp [show m=0 by omega] at hm
+  have hmlt : m < 2 := by
+    by_contra! ht
+    have hh := Nat.mul_le_mul_left p ht
+    omega
+  have hm1 : m = 1 := by omega
+  have hk : k = p := by simpa [hm1] using hm
+  rw [hk] at hd
+  exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two Fact.out).mp hd).symm
+
+lemma four_dvd_points {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (n : ZMod p) (hn : n ≠ 0) :
+    4 ∣ (Finset.univ.filter (fun xy : ZMod p × ZMod p => xy.2^2=xy.1^3-n^2*xy.1)).card + 1 := by
+  have h2 : (2:ZMod p) ≠ 0 := by
+    change ((2:ℕ) : ZMod p) ≠ 0
+    rw [Ne, ZMod.natCast_eq_zero_iff]
+    exact fun h => hp2 ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).mp h)
+  let W : WeierstrassCurve (ZMod p) := ⟨0,0,0,-n^2,0⟩
+  have : W.IsElliptic := E_elliptic h2 hn
+  have H0 : W.toAffine.Equation 0 0 := by simp [W]
+  have Hn : W.toAffine.Equation n 0 := by simp [W,E_equation, pow_succ n 2]
+  let R := Affine.Point.mk H0
+  let S := Affine.Point.mk Hn
+  have hR : R ≠ 0 := Affine.Point.some_ne_zero _
+  have hS : S ≠ 0 := Affine.Point.some_ne_zero _
+  have hSR : S ≠ R := by
+    change Affine.Point.some _ _ _ ≠ Affine.Point.some _ _ _
+    simp [hn]
+  have r2 : (2:ℕ) • R=0 := by
+    rw [two_nsmul]; apply Affine.Point.add_self_of_Y_eq; simp [W,Affine.negY]
+  have s2 : (2:ℕ) • S=0 := by
+    rw [two_nsmul]; apply Affine.Point.add_self_of_Y_eq; simp [W,Affine.negY]
+  have hord := addOrderOf_eq_prime r2 hR
+  let H := AddSubgroup.zmultiples R
+  have hnon : S ∉ H := by
+    rintro ⟨m,hm⟩
+    have hred : (m % 2) • R = S := by
+      simpa [hord, hm] using (mod_addOrderOf_zsmul R m)
+    have hlo := Int.emod_nonneg m (by decide : (2:ℤ) ≠ 0)
+    have hhi := Int.emod_lt_of_pos m (by decide : 0 < (2:ℤ))
+    generalize hr : m % 2 = a at hred hlo hhi
+    interval_cases a
+    · exact hS (by simpa using hred.symm)
+    · exact hSR (by simpa using hred.symm)
+  have hco : addOrderOf (S : W.toAffine.Point ⧸ H) = 2 :=
+    addOrderOf_eq_prime (by simp only [← QuotientAddGroup.mk_nsmul, s2, QuotientAddGroup.mk_zero])
+      (fun h => hnon ((QuotientAddGroup.eq_zero_iff _).mp h))
+  have hdiv := addOrderOf_dvd_natCard (S : W.toAffine.Point ⧸ H)
+  rw [hco] at hdiv
+  rw [← card_points n, AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup H,
+    Nat.card_zmultiples, hord]
+  omega
+
+lemma ordinary_split_good_prime {p : ℕ} [Fact p.Prime] (hp : p % 4 = 1)
+    (n : ZMod p) (hn : n ≠ 0) :
+    ¬ (p : ℤ) ∣ ((p : ℤ) - (Finset.univ.filter
+      (fun xy : ZMod p × ZMod p => xy.2^2=xy.1^3-n^2*xy.1)).card) := by
+  let N := (Finset.univ.filter (fun xy : ZMod p × ZMod p => xy.2^2=xy.1^3-n^2*xy.1)).card
+  have h4 : 4 ∣ N+1 := four_dvd_points (by omega) n hn
+  have hb : N+1 < 2*p := card_points_lt_twice n hn
+  have hpos : 0 < N := by omega
+  have hneq : N ≠ p := by omega
+  change ¬ (p : ℤ) ∣ (p : ℤ) - (N : ℤ)
+  intro h
+  have h' : (p : ℤ) ∣ (N : ℤ) := by exact dvd_sub_self_left.mp h
+  have hd : p ∣ N := by exact_mod_cast h'
+  obtain ⟨m,hm⟩ := hd
+  by_cases hm2 : 2 ≤ m
+  · have hh := Nat.mul_le_mul_left p hm2
+    omega
+  have h1 : m=1 := by by_contra! hh; simp [show m=0 by omega] at hm; omega
+  exact hneq (by simpa [h1] using hm)
+
+/-- Arbitrarily large split, ordinary, non-anomalous good primes for the CM curve. -/
+theorem exists_aux_prime {n : ℕ} (hn : 0<n) (B : ℕ) :
+    ∃ p : ℕ, ∃ hp : p.Prime, B < p ∧ p % 4 = 1 ∧ ¬ p ∣ 2*n ∧
+      (letI : Fact p.Prime := ⟨hp⟩
+       let N := (Finset.univ.filter (fun xy : ZMod p × ZMod p =>
+         xy.2^2=xy.1^3-(n : ZMod p)^2*xy.1)).card
+       (¬ p ∣ N+1) ∧ ¬ (p : ℤ) ∣ (p : ℤ)-(N : ℤ)) := by
+  obtain ⟨p,hp,hgt,hcong⟩ := Nat.exists_prime_gt_modEq_one (max (2*n) B) (by decide : 4 ≠ 0)
+  haveI : Fact p.Prime := ⟨hp⟩
+  have hk : p % 4 = 1 := hcong
+  have hp2 : p ≠ 2 := by omega
+  have hnd : ¬ p ∣ 2*n := Nat.not_dvd_of_pos_of_lt (by omega) (by omega)
+  have hnz : (n : ZMod p) ≠ 0 := by
+    rw [Ne, ZMod.natCast_eq_zero_iff]
+    exact fun h => hnd (dvd_mul_of_dvd_right h 2)
+  exact ⟨p,hp, by omega,hk,hnd,non_anomalous_good_prime hp2 _ hnz,
+    ordinary_split_good_prime hk _ hnz⟩
+
+
+end TunnellCoates
+
+/- # Rational points of infinite order on the congruent-number elliptic curve. -/
+
+namespace TunnellCoates
+
+open WeierstrassCurve WeierstrassCurve.Affine
+open OMA.R_CongruentNumber_Tunnell_odd_R3
+
+
+lemma xCoord_double {n x y : ℚ} (H : (⟨0,0,0,-n^2,0⟩ : WeierstrassCurve _).toAffine.Nonsingular x y) (hy : y ≠ 0) :
+    (((2:ℕ) • (Affine.Point.some x y H)).xRep 0) = ((x^2+n^2)/(2*y))^2 := by
+  have h := (E_equation n x y).mp H.1
+  have hn : y ≠ (⟨0,0,0,-n^2,0⟩ : WeierstrassCurve _).toAffine.negY x y := by
+    simp only [Affine.negY,zero_mul,sub_zero]
+    exact fun e => hy (by linarith)
+  rw [two_nsmul, Affine.Point.add_self_of_Y_ne hn]
+  change (⟨0,0,0,-n^2,0⟩ : WeierstrassCurve _).toAffine.addX _ _ _ = _
+  rw [Affine.slope_of_Y_ne rfl hn]
+  simp only [Affine.addX, Affine.negY,zero_mul,mul_zero,add_zero,sub_zero]
+  field_simp
+  linear_combination -(32 * x) * h
+
+lemma negative_coord_non_torsion {n : ℚ} (hn : padicValRat 2 n = 0) (hn0 : n ≠ 0)
+    (P : (⟨0,0,0,-n^2,0⟩ : WeierstrassCurve _).toAffine.Point) (hp : padicValRat 2 (P.xRep 0) < 0) : ¬ IsOfFinAddOrder P := by
+  intro hfin
+  let M := AddSubmonoid.multiples P
+  obtain ⟨Q,hQ,hmin⟩ := Set.exists_min_image (M : Set (⟨0,0,0,-n^2,0⟩ : WeierstrassCurve _).toAffine.Point)
+    (fun R => padicValRat 2 (R.xRep 0)) hfin.finite_multiples ⟨P,AddSubmonoid.mem_multiples P⟩
+  have hneg := (hmin P (AddSubmonoid.mem_multiples P)).trans_lt hp
+  have hmin' := hmin (2 • Q) (M.nsmul_mem hQ 2)
+  cases Q with
+  | zero => change padicValRat 2 1 < 0 at hneg; norm_num at hneg
+  | some x y H =>
+    change padicValRat 2 x < 0 at hneg
+    have heq := (E_equation n x y).mp H.1
+    have hy := y_ne_zero hn hneg heq
+    rw [xCoord_double H hy] at hmin'
+    change padicValRat 2 x ≤ _ at hmin'
+    have hlt := (double_val hn hn0 hy heq).2 hneg
+    omega
+
+lemma infinite_order_of_infinite_coordinates (n : ℕ) (hn : n%2=1)
+    (h : {p : ℚ × ℚ | p.2^2=p.1^3-(n : ℚ)^2*p.1}.Infinite) :
+    ∃ P : (⟨0,0,0,-(n:ℚ)^2,0⟩ : WeierstrassCurve ℚ).toAffine.Point, ¬ IsOfFinAddOrder P := by
+  have hn' := parameter_val hn
+  have hn0 : (n : ℚ) ≠ 0 := by
+    have : n ≠ 0 := by omega
+    exact_mod_cast this
+  have : (⟨0,0,0,-(n:ℚ)^2,0⟩ : WeierstrassCurve ℚ).IsElliptic := E_elliptic (by norm_num) hn0
+  have hex : ∃ x y : ℚ, y ≠ 0 ∧ y^2=x^3-(n:ℚ)^2*x := by
+    by_contra! hall
+    have hsmall : {p : ℚ × ℚ | p.2^2=p.1^3-(n : ℚ)^2*p.1} ⊆
+        {(0,0),((n:ℚ),0),(-(n:ℚ),0)} := by
+      rintro ⟨x,y⟩ heq
+      change y^2=x^3-(n : ℚ)^2*x at heq
+      have hy : y=0 := by by_contra hy; exact hall x y hy heq
+      subst y
+      have hprod : x * (x-n)*(x+n) = 0 := by linear_combination -heq
+      rcases (mul_eq_zero.mp hprod) with hnz|hnz
+      · rcases (mul_eq_zero.mp hnz) with u|u
+        · simp [u]
+        · simp [sub_eq_zero.mp u]
+      · simp [eq_neg_of_add_eq_zero_left hnz]
+    exact h ((Set.toFinite _).subset hsmall)
+  obtain ⟨x,y,hy,heq⟩ := hex
+  let t := (x^2 + (n : ℚ)^2) / (2*y)
+  obtain ⟨v, hv⟩ := double_point hn0 hy heq
+  change v^2 = (t^2)^3 - (n : ℚ)^2 * (t^2) at hv
+  let P := Affine.Point.mk ((E_equation _ _ _).mpr hv)
+  refine ⟨P, negative_coord_non_torsion hn' hn0 P ?_⟩
+  change padicValRat 2 (t^2) < 0
+  exact (double_val hn' hn0 hy heq).1
+
+
+end TunnellCoates
+
+/- # The real-period integral for the congruent-number family -/
+
+namespace TunnellCoates
+
+open MeasureTheory Set Filter
+open scoped Topology
+
+
+theorem realPeriod_eq {n : ℝ} (hn : 0 < n) :
+    (∫ x in Ioi (n:ℝ), (Real.sqrt (x^3-(n:ℝ)^2*x))⁻¹) = (∫ x in Ioi (1:ℝ), (Real.sqrt (x^3-(1:ℝ)^2*x))⁻¹) / Real.sqrt n := by
+  let f := fun a x : ℝ => (Real.sqrt (x^3-a^2*x))⁻¹
+  have hs : ∀ x : ℝ, f n (n*x) = (n * Real.sqrt n)⁻¹ * f 1 x := by
+    intro x
+    dsimp [f]
+    rw [show (n*x)^3-n^2*(n*x) = (n^2 * n)*(x^3-1^2*x) by ring,
+      Real.sqrt_mul (by positivity), Real.sqrt_mul (sq_nonneg n), Real.sqrt_sq hn.le]
+    ring
+  have ht := integral_comp_mul_left_Ioi' (f n) 1 hn
+  simp only [mul_one, smul_eq_mul, hs, integral_const_mul] at ht
+  change ∫ x in Ioi n, f n x = (∫ x in Ioi 1, f 1 x) / Real.sqrt n
+  rw [← ht]
+  field_simp
+
+lemma realPeriod_one_pos : 0 < (∫ x in Ioi (1:ℝ), (Real.sqrt (x^3-(1:ℝ)^2*x))⁻¹) := by
+  let f := fun x : ℝ => (Real.sqrt (x^3-x))⁻¹
+  have hf : Measurable f := by dsimp [f]; fun_prop
+  have hnear : IntegrableOn f (Ioc 1 2) := by
+    have H := (intervalIntegral.intervalIntegrable_rpow' (a:=0) (b:=1)
+      (by norm_num : (-1:ℝ) < -(1/2:ℝ))).comp_sub_right 1
+    have HH : IntegrableOn (fun x : ℝ => (x-1)^(-(1/2):ℝ)) (Ioc 1 2) := by
+      norm_num only [zero_add, one_add_one_eq_two] at H
+      exact H.1
+    apply Integrable.mono HH hf.aestronglyMeasurable
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx
+    have hx1 : 0 < x-1 := sub_pos.mpr hx.1
+    have hs : x-1 ≤ x^3-x := by
+      nlinarith [mul_nonneg hx1.le (sq_nonneg x), sq_nonneg (x-1)]
+    dsimp [f]
+    rw [abs_of_nonneg (by positivity),
+      abs_of_nonneg (Real.rpow_nonneg hx1.le _), Real.rpow_neg hx1.le, ← Real.sqrt_eq_rpow]
+    exact inv_anti₀ (Real.sqrt_pos.mpr hx1) (Real.sqrt_le_sqrt hs)
+  have hfar : IntegrableOn f (Ioi 2) := by
+    have H := (integrableOn_Ioi_rpow_of_lt (c:=2) (by norm_num : -(3/2:ℝ) < -1)
+      (by norm_num)).const_mul 2
+    apply Integrable.mono H hf.aestronglyMeasurable
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
+    have hx2 : 2 < x := hx
+    have hx0 : 0 < x := by linarith
+    have hsq : x^3 ≤ 4*(x^3-x) := by nlinarith [mul_nonneg hx0.le (sq_nonneg (x-2))]
+    have hroot := Real.sqrt_le_sqrt hsq
+    rw [Real.sqrt_mul (by norm_num : (0:ℝ) ≤ 4)] at hroot
+    norm_num at hroot
+    have hpos : 0 < x^3-x := by nlinarith [pow_pos hx0 3]
+    have he : x^(3/2:ℝ) = Real.sqrt (x^3) := by
+      rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast_mul hx0.le]
+      norm_num
+    dsimp [f]
+    rw [abs_of_nonneg (by positivity),
+      abs_of_nonneg (by positivity), Real.rpow_neg hx0.le, he]
+    rw [← div_eq_mul_inv, ← one_div]
+    apply (div_le_div_iff₀ (Real.sqrt_pos.mpr hpos) (Real.sqrt_pos.mpr (pow_pos hx0 3))).mpr
+    simpa using hroot
+  have hint : IntegrableOn f (Ioi 1) := by
+    rw [← Ioc_union_Ioi_eq_Ioi (by norm_num : (1:ℝ) ≤ 2)]
+    exact hnear.union hfar
+  change 0 < ∫ x in Ioi 1, (Real.sqrt (x^3-1^2*x))⁻¹
+  simp only [one_pow, one_mul]
+  change 0 < ∫ x in Ioi 1, f x
+  rw [setIntegral_pos_iff_support_of_nonneg_ae (.of_forall fun x => by dsimp [f]; positivity) hint]
+  apply lt_of_lt_of_le (a := 0) (b := volume (Ioo (2:ℝ) 3)) (by simp <;> norm_num) (measure_mono ?_)
+  intro x hx
+  have hpos : 0 < x^3-x := by
+    obtain ⟨ha,hb⟩ := hx
+    nlinarith [mul_pos (by linarith : 0<x) (by nlinarith : 0 < x^2-1)]
+  exact ⟨(inv_pos.mpr (Real.sqrt_pos.mpr hpos)).ne', by change 1 < x; have := hx.1; linarith⟩
+
+theorem realPeriod_pos {n : ℝ} (hn : 0<n) : 0 < (∫ x in Ioi (n:ℝ), (Real.sqrt (x^3-(n:ℝ)^2*x))⁻¹) := by
+  rw [realPeriod_eq hn]
+  exact div_pos realPeriod_one_pos (Real.sqrt_pos.mpr hn)
+
+
+end TunnellCoates
+
+
+/- # The congruent-number obstruction for a rational square (Fermat's right triangle theorem) -/
+
+/- The proof in this section (Fermat's right triangle theorem by descent, and its consequence that 1 is not a
+congruent number) is adapted from FcProofs/CongruentNumberOne.lean in formal-conjectures-proofs,
+Copyright (c) 2026 Daniel Veljjanoski, released under the MIT license. -/
+
+namespace TunnellOne
+
+/-- Descent step. From `y ≠ 0`, `x ^ 2 = m ^ 2 + n ^ 2` and `y ^ 2 = 2 * m * n` with `m` even,
+`n` odd and `m`, `n` coprime, we get a solution of `R ^ 4 - S ^ 4 = v ^ 2` in nonzero integers
+with `R ^ 2 < x ^ 2`. -/
+theorem descent_step {x y m n : ℤ} (hy : y ≠ 0)
+    (h1 : x ^ 2 = m ^ 2 + n ^ 2) (h2 : y ^ 2 = 2 * m * n) (hg : Int.gcd m n = 1)
+    (hm : m % 2 = 0) (hn : n % 2 = 1) :
+    ∃ R S v : ℤ, R ≠ 0 ∧ S ≠ 0 ∧ v ≠ 0 ∧ R ^ 4 - S ^ 4 = v ^ 2 ∧ R ^ 2 < x ^ 2 := by
+  obtain ⟨m', rfl⟩ : ∃ m', m = 2 * m' := ⟨m / 2, by omega⟩
+  have hye : Even y := (Int.even_pow' two_ne_zero).mp ⟨2 * m' * n, by rw [h2]; ring⟩
+  obtain ⟨y', rfl⟩ := hye
+  have hy' : y' ≠ 0 := by
+    rintro rfl
+    exact hy (by simp)
+  -- `m' * n` is a square and `m'`, `n` are coprime, so both are squares up to sign
+  have h3 : m' * n = y' ^ 2 := by
+    have : 4 * (m' * n) = 4 * y' ^ 2 := by linear_combination (-1 : ℤ) * h2
+    linarith
+  have hc : IsCoprime m' n := (Int.isCoprime_iff_gcd_eq_one.mpr hg).of_mul_left_right
+  obtain ⟨u, hu⟩ := Int.sq_of_gcd_eq_one (Int.isCoprime_iff_gcd_eq_one.mp hc) h3
+  obtain ⟨v, hv⟩ := Int.sq_of_gcd_eq_one (Int.isCoprime_iff_gcd_eq_one.mp hc.symm)
+    (by rw [mul_comm]; exact h3)
+  have hm2 : m' ^ 2 = u ^ 4 := by rcases hu with h | h <;> rw [h] <;> ring
+  have hn2 : n ^ 2 = v ^ 4 := by rcases hv with h | h <;> rw [h] <;> ring
+  have hy2 : y' ^ 2 ≠ 0 := pow_ne_zero 2 hy'
+  have hm'0 : m' ≠ 0 := by
+    rintro rfl
+    exact hy2 (by rw [← h3]; ring)
+  have hn0 : n ≠ 0 := by
+    rintro rfl
+    exact hy2 (by rw [← h3]; ring)
+  have hu0 : u ≠ 0 := by
+    rintro rfl
+    rcases hu with h | h <;> exact hm'0 (by rw [h]; ring)
+  have hv0 : v ≠ 0 := by
+    rintro rfl
+    rcases hv with h | h <;> exact hn0 (by rw [h]; ring)
+  have hv2odd : v ^ 2 % 2 = 1 := by rcases hv with h | h <;> omega
+  -- `x ^ 2 = (2 * u ^ 2) ^ 2 + (v ^ 2) ^ 2` is a second primitive Pythagorean triple
+  have hpt : PythagoreanTriple (2 * u ^ 2) (v ^ 2) x := by
+    show 2 * u ^ 2 * (2 * u ^ 2) + v ^ 2 * v ^ 2 = x * x
+    linear_combination (-1 : ℤ) * h1 - 4 * hm2 - hn2
+  have hgcd2 : Int.gcd (2 * u ^ 2) (v ^ 2) = 1 := by
+    have e1 : (2 * u ^ 2) ^ 2 = (2 * m') ^ 2 := by linear_combination (-4 : ℤ) * hm2
+    have e2 : (v ^ 2) ^ 2 = n ^ 2 := by linear_combination (-1 : ℤ) * hn2
+    have hc2 : IsCoprime ((2 * u ^ 2) ^ 2) ((v ^ 2) ^ 2) := by
+      rw [e1, e2]
+      exact (Int.isCoprime_iff_gcd_eq_one.mpr hg).pow
+    exact Int.isCoprime_iff_gcd_eq_one.mp
+      ((IsCoprime.pow_iff (by norm_num) (by norm_num)).mp hc2)
+  obtain ⟨M, N, hcase, hxMN, hMN, -⟩ :=
+    PythagoreanTriple.coprime_classification.mp ⟨hpt, hgcd2⟩
+  rcases hcase with ⟨-, h⟩ | ⟨h21, h22⟩
+  · exfalso
+    have : v ^ 2 = 2 * (M * N) := by rw [h]; ring
+    omega
+  -- `M * N = u ^ 2` with `M`, `N` coprime, so both are squares up to sign
+  have h4 : M * N = u ^ 2 := by linarith
+  obtain ⟨R, hR⟩ := Int.sq_of_gcd_eq_one hMN h4
+  obtain ⟨S, hS⟩ := Int.sq_of_gcd_eq_one (by rwa [Int.gcd_comm]) (by rw [mul_comm]; exact h4)
+  have hM2 : M ^ 2 = R ^ 4 := by rcases hR with h | h <;> rw [h] <;> ring
+  have hN2 : N ^ 2 = S ^ 4 := by rcases hS with h | h <;> rw [h] <;> ring
+  have hu2 : u ^ 2 ≠ 0 := pow_ne_zero 2 hu0
+  have hM0 : M ≠ 0 := by
+    rintro rfl
+    exact hu2 (by rw [← h4]; ring)
+  have hN0 : N ≠ 0 := by
+    rintro rfl
+    exact hu2 (by rw [← h4]; ring)
+  have hR0 : R ≠ 0 := by
+    rintro rfl
+    rcases hR with h | h <;> exact hM0 (by rw [h]; ring)
+  have hS0 : S ≠ 0 := by
+    rintro rfl
+    rcases hS with h | h <;> exact hN0 (by rw [h]; ring)
+  refine ⟨R, S, v, hR0, hS0, hv0, by linear_combination (-1 : ℤ) * hM2 + hN2 - h22, ?_⟩
+  -- size: `R ^ 2 ≤ R ^ 4 = M ^ 2 < M ^ 2 + N ^ 2 ≤ (M ^ 2 + N ^ 2) ^ 2 = x ^ 2`
+  have hx2 : x ^ 2 = (M ^ 2 + N ^ 2) ^ 2 := by
+    rcases hxMN with h | h
+    · rw [h]
+    · rw [h]
+      ring
+  have hR1 : 1 ≤ R ^ 2 := by
+    have : 0 < R ^ 2 := by positivity
+    omega
+  have hN1 : 1 ≤ N ^ 2 := by
+    have : 0 < N ^ 2 := by positivity
+    omega
+  have hR4 : R ^ 2 ≤ R ^ 4 := by nlinarith
+  have ht : R ^ 2 + 1 ≤ M ^ 2 + N ^ 2 := by linarith
+  have ht2 : M ^ 2 + N ^ 2 ≤ (M ^ 2 + N ^ 2) ^ 2 := by nlinarith
+  linarith
+
+/-- Strong induction on `|x|` for Fermat's right triangle theorem. -/
+theorem fermat_right_triangle_aux : ∀ N : ℕ, ∀ x y z : ℤ, x.natAbs = N → x ≠ 0 → y ≠ 0 → z ≠ 0 →
+    x ^ 4 - y ^ 4 ≠ z ^ 2 := by
+  intro N
+  induction N using Nat.strong_induction_on with
+  | _ N ih =>
+    intro x y z hxN hx hy hz heq
+    by_cases hg : Int.gcd x y = 1
+    · -- Coprime case: `(z, y ^ 2, x ^ 2)` is a primitive Pythagorean triple.
+      have hpt : PythagoreanTriple z (y ^ 2) (x ^ 2) := by
+        show z * z + y ^ 2 * y ^ 2 = x ^ 2 * x ^ 2
+        linear_combination (-1 : ℤ) * heq
+      have hgz : Int.gcd z (y ^ 2) = 1 := by
+        have hc : IsCoprime (x ^ 4) (y ^ 2) := (Int.isCoprime_iff_gcd_eq_one.mpr hg).pow
+        have hc' : IsCoprime (x ^ 4 + y ^ 2 * (-(y ^ 2))) (y ^ 2) := hc.add_mul_left_left _
+        have e : x ^ 4 + y ^ 2 * (-(y ^ 2)) = z ^ 2 := by linear_combination heq
+        rw [e] at hc'
+        exact Int.isCoprime_iff_gcd_eq_one.mp ((IsCoprime.pow_left_iff (by norm_num)).mp hc')
+      obtain ⟨m, n, hcase, hx2, hmn, hpar⟩ :=
+        PythagoreanTriple.coprime_classification.mp ⟨hpt, hgz⟩
+      have hxpos : 0 < x ^ 2 := by positivity
+      have hx2' : x ^ 2 = m ^ 2 + n ^ 2 := by
+        rcases hx2 with h | h
+        · exact h
+        · exfalso
+          linarith [sq_nonneg m, sq_nonneg n]
+      rcases hcase with ⟨-, hy2⟩ | ⟨hz', hy2⟩
+      · -- `y ^ 2 = 2 * m * n`: the descent step gives a smaller solution.
+        have key : ∃ R S v : ℤ, R ≠ 0 ∧ S ≠ 0 ∧ v ≠ 0 ∧ R ^ 4 - S ^ 4 = v ^ 2 ∧
+            R ^ 2 < x ^ 2 := by
+          rcases hpar with ⟨hm, hn⟩ | ⟨hm, hn⟩
+          · exact descent_step hy hx2' hy2 hmn hm hn
+          · exact descent_step hy (by rw [hx2']; ring) (by rw [hy2]; ring)
+              (by rwa [Int.gcd_comm]) hn hm
+        obtain ⟨R, S, v, hR, hS, hv, hRS, hlt⟩ := key
+        exact ih R.natAbs (by rw [← hxN]; exact Int.natAbs_lt_iff_sq_lt.mpr hlt) R S v rfl
+          hR hS hv hRS
+      · -- `z = 2 * m * n` and `y ^ 2 = m ^ 2 - n ^ 2`: then `m ^ 4 - n ^ 4 = (x * y) ^ 2`.
+        have hm0 : m ≠ 0 := by
+          rintro rfl
+          exact hz (by rw [hz']; ring)
+        have hn0 : n ≠ 0 := by
+          rintro rfl
+          exact hz (by rw [hz']; ring)
+        have hn1 : 0 < n ^ 2 := by positivity
+        refine ih m.natAbs (by rw [← hxN]; exact Int.natAbs_lt_iff_sq_lt.mpr (by linarith))
+          m n (x * y) rfl hm0 hn0 (mul_ne_zero hx hy) ?_
+        linear_combination (-(y ^ 2)) * hx2' - (m ^ 2 + n ^ 2) * hy2
+    · -- Common factor `g`: divide it out.
+      have hg0 : Int.gcd x y ≠ 0 := fun h => hx (Int.gcd_eq_zero_iff.mp h).1
+      obtain ⟨g, hgdef⟩ : ∃ g : ℤ, g = (Int.gcd x y : ℤ) := ⟨_, rfl⟩
+      obtain ⟨x', hx'⟩ : g ∣ x := hgdef ▸ Int.gcd_dvd_left ..
+      obtain ⟨y', hy'⟩ : g ∣ y := hgdef ▸ Int.gcd_dvd_right ..
+      have hgne : g ≠ 0 := by
+        rw [hgdef]
+        exact_mod_cast hg0
+      have hdvd : g ^ 2 ∣ z := by
+        have h : (g ^ 2) ^ 2 ∣ z ^ 2 := ⟨x' ^ 4 - y' ^ 4, by rw [← heq, hx', hy']; ring⟩
+        exact (Int.pow_dvd_pow_iff (by norm_num)).mp h
+      obtain ⟨z', hz'⟩ := hdvd
+      have hx'0 : x' ≠ 0 := by
+        rintro rfl
+        exact hx (by rw [hx']; ring)
+      have hy'0 : y' ≠ 0 := by
+        rintro rfl
+        exact hy (by rw [hy']; ring)
+      have hz'0 : z' ≠ 0 := by
+        rintro rfl
+        exact hz (by rw [hz']; ring)
+      have heq' : x' ^ 4 - y' ^ 4 = z' ^ 2 := by
+        have h : g ^ 4 * (x' ^ 4 - y' ^ 4) = g ^ 4 * z' ^ 2 := by
+          have h0 := heq
+          rw [hx', hy', hz'] at h0
+          linear_combination h0
+        exact mul_left_cancel₀ (pow_ne_zero 4 hgne) h
+      have hlt : x'.natAbs < N := by
+        have h1 : x.natAbs = Int.gcd x y * x'.natAbs := by
+          conv_lhs => rw [hx']
+          rw [Int.natAbs_mul, hgdef, Int.natAbs_natCast]
+        have h2 : 0 < x'.natAbs := Int.natAbs_pos.mpr hx'0
+        have h3 : 2 ≤ Int.gcd x y := by omega
+        rw [← hxN, h1]
+        nlinarith
+      exact ih x'.natAbs hlt x' y' z' rfl hx'0 hy'0 hz'0 heq'
+
+/-- **Fermat's right triangle theorem**, in the form: `x ^ 4 - y ^ 4 = z ^ 2` has no solution in
+nonzero integers. -/
+theorem fermat_right_triangle (x y z : ℤ) (hx : x ≠ 0) (hy : y ≠ 0) (hz : z ≠ 0) :
+    x ^ 4 - y ^ 4 ≠ z ^ 2 :=
+  fermat_right_triangle_aux x.natAbs x y z rfl hx hy hz
+
+/-- `2` is not the square of a rational number. -/
+theorem not_exists_sq_eq_two_rat : ¬ ∃ q : ℚ, q ^ 2 = 2 := by
+  rintro ⟨q, hq⟩
+  have h : IsSquare ((2 : ℕ) : ℚ) := ⟨q, by push_cast; rw [← hq]; ring⟩
+  rw [Rat.isSquare_natCast_iff] at h
+  exact absurd h (by norm_num)
+
+/-- **1 is not a congruent number**: no right triangle with rational sides has area `1`. -/
+theorem not_congruentNumber_one : ¬ CongruentNumber.congruentNumber 1 := by
+  rintro ⟨a, b, c, habc, hab⟩
+  have hab2 : a * b = 2 := by
+    have h : (1 : ℚ) = 2⁻¹ * a * b := by exact_mod_cast hab
+    linarith
+  -- `a ^ 2 ≠ b ^ 2`: `a = b` gives `a ^ 2 = 2`, and `a = -b` gives `a * b ≤ 0`
+  have hne : a ^ 2 ≠ b ^ 2 := by
+    intro h
+    have h' : (a - b) * (a + b) = 0 := by linear_combination h
+    rcases mul_eq_zero.mp h' with h1 | h1
+    · exact not_exists_sq_eq_two_rat ⟨a, by linear_combination a * h1 + hab2⟩
+    · nlinarith [sq_nonneg b]
+  -- clear denominators
+  set D : ℤ := ((a.den * b.den * c.den : ℕ) : ℤ) with hD
+  have hDpos : 0 < D := by positivity
+  have hDq : (D : ℚ) = (a.den : ℚ) * b.den * c.den := by simp [hD]
+  have ha := Rat.mul_den_eq_num a
+  have hb := Rat.mul_den_eq_num b
+  have hc := Rat.mul_den_eq_num c
+  set A : ℤ := a.num * (b.den * c.den) with hA
+  set B : ℤ := b.num * (a.den * c.den) with hB
+  set C : ℤ := c.num * (a.den * b.den) with hC
+  have hAq : (A : ℚ) = a * D := by rw [hDq, hA]; push_cast; rw [← ha]; ring
+  have hBq : (B : ℚ) = b * D := by rw [hDq, hB]; push_cast; rw [← hb]; ring
+  have hCq : (C : ℚ) = c * D := by rw [hDq, hC]; push_cast; rw [← hc]; ring
+  have e1 : A ^ 2 + B ^ 2 = C ^ 2 := by
+    have : (A : ℚ) ^ 2 + (B : ℚ) ^ 2 = (C : ℚ) ^ 2 := by
+      rw [hAq, hBq, hCq]; linear_combination (D : ℚ) ^ 2 * habc
+    exact_mod_cast this
+  have e2 : A * B = 2 * D ^ 2 := by
+    have : (A : ℚ) * (B : ℚ) = 2 * (D : ℚ) ^ 2 := by
+      rw [hAq, hBq]; linear_combination (D : ℚ) ^ 2 * hab2
+    exact_mod_cast this
+  have hC0 : C ≠ 0 := by
+    rintro h
+    rw [h] at e1
+    have hA0 : A = 0 := by nlinarith [sq_nonneg A, sq_nonneg B]
+    rw [hA0] at e2
+    nlinarith
+  have hZ : A ^ 2 - B ^ 2 ≠ 0 := by
+    intro h
+    apply hne
+    have h' : ((A ^ 2 - B ^ 2 : ℤ) : ℚ) = 0 := by rw [h]; simp
+    push_cast at h'
+    rw [hAq, hBq] at h'
+    have hD0 : (D : ℚ) ^ 2 ≠ 0 := by positivity
+    have : (a ^ 2 - b ^ 2) * (D : ℚ) ^ 2 = 0 := by linear_combination h'
+    rcases mul_eq_zero.mp this with h1 | h1
+    · linarith
+    · exact absurd h1 hD0
+  exact fermat_right_triangle C (2 * D) (A ^ 2 - B ^ 2) hC0 (by omega) hZ
+    (by linear_combination (-(C ^ 2 + A ^ 2 + B ^ 2)) * e1 + 4 * (A * B + 2 * D ^ 2) * e2)
+
+end TunnellOne
+
+/- # Excluding the elementary non-congruent families from the global rank implication -/
+
+namespace TunnellCoates
+
+open WeierstrassCurve WeierstrassCurve.Affine CongruentNumber
+
+lemma exists_positive_triangle_of_nontorsion {n : ℕ} (hn : 0<n)
+    (P : (⟨0,0,0,-(n:ℚ)^2,0⟩ : WeierstrassCurve ℚ).toAffine.Point) (hP : ¬IsOfFinAddOrder P) :
+    ∃ a b c : ℚ, 0<a ∧ 0<b ∧ 0<c ∧ a^2+b^2=c^2 ∧ (n:ℚ)=(2:ℚ)⁻¹*a*b := by
+  cases P with
+  | zero => exact False.elim (hP (isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨1,by decide,rfl⟩))
+  | some x y H =>
+    have heq := (E_equation (n:ℚ) x y).mp H.1
+    have hy : y ≠ 0 := by
+      rintro rfl
+      apply hP
+      apply isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨2,by decide,?_⟩
+      rw [two_nsmul]
+      apply Affine.Point.add_self_of_Y_eq
+      simp [Affine.negY]
+    let a := (x^2-(n:ℚ)^2)/y
+    let b := 2*n*x/y
+    let c := (x^2+(n:ℚ)^2)/y
+    have ht : a^2+b^2=c^2 := by dsimp [a,b,c]; field_simp; ring
+    have harea : a*b=2*n := by
+      dsimp [a,b]
+      field_simp
+      linear_combination -heq
+    have hab : 0 < a*b := by rw [harea]; positivity
+    have ha : a≠0 := (mul_ne_zero_iff.mp hab.ne').1
+    have hb : b≠0 := (mul_ne_zero_iff.mp hab.ne').2
+    have hc : c≠0 := by intro h; rw [h,zero_pow (by decide),add_eq_zero_iff_of_nonneg (sq_nonneg a) (sq_nonneg b)] at ht; exact (pow_ne_zero 2 ha) ht.1
+    refine ⟨|a|,|b|,|c|,abs_pos.mpr ha,abs_pos.mpr hb,abs_pos.mpr hc,by simpa,?_⟩
+    rw [mul_assoc,← abs_mul,abs_of_pos hab,harea]
+    ring
+
+lemma congruent_of_nontorsion {n : ℕ} (hn : 0<n)
+    (P : (⟨0,0,0,-(n:ℚ)^2,0⟩ : WeierstrassCurve ℚ).toAffine.Point) (hP : ¬IsOfFinAddOrder P) :
+    congruentNumber n := by
+  obtain ⟨a,b,c,_,_,_,ht,ha⟩ := exists_positive_triangle_of_nontorsion hn P hP
+  exact ⟨a,b,c,ht,ha⟩
+
+
+theorem finite_coordinates_elementary (n : ℕ) (he : n=1) :
+    {p : ℚ × ℚ | p.2^2=p.1^3-(n:ℚ)^2*p.1}.Finite := by
+  by_contra h
+  obtain ⟨P,hP⟩ := infinite_order_of_infinite_coordinates n (by omega) h
+  have hc := congruent_of_nontorsion (by omega : 0<n) P hP
+  subst he
+  exact TunnellOne.not_congruentNumber_one hc
+
+end TunnellCoates
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3
+
+open CongruentNumber TunnellCoates
+
+-- Coates–Wiles for odd n, from the rationality and divisibility statements.
+theorem main : H1 → H2 → H3 → H4 → type_of% @CongruentNumber.Tunnell_odd := by
+  intro modularity hr hd central_value
+  have point_vanishing : (∀ n : ℕ, Squarefree n → (n % 8 = 1 ∨ n % 8 = 3) →
+        {p : ℚ × ℚ | p.2 ^ 2 = p.1 ^ 3 - (n : ℚ) ^ 2 * p.1}.Infinite →
+        ∀ L : ℂ → ℂ,
+        (AnalyticOnNhd ℂ L Set.univ ∧ ∀ s : ℝ, 2 < s →
+          HasProd (fun p : Nat.Primes =>
+            if p.val ∣ 2 * n then (1 : ℂ) else
+              letI : NeZero p.val := ⟨p.property.ne_zero⟩
+              let a : ℤ := (p.val : ℤ) - (Finset.univ.filter (fun xy : ZMod p.val × ZMod p.val =>
+                xy.2 ^ 2 = xy.1 ^ 3 - (n : ZMod p.val) ^ 2 * xy.1)).card
+              let T : ℂ := (p.val : ℂ) ^ (-(s : ℂ))
+              (1 - (a : ℂ) * T + (p.val : ℂ) * T ^ 2)⁻¹) (L s)) → L 1 = 0) := by
+    intro n hsq hn hcoords L hL
+    have hremaining : n≠1 :=
+      fun he => hcoords (finite_coordinates_elementary n he)
+    obtain ⟨P,hP⟩ := infinite_order_of_infinite_coordinates n (by omega) hcoords
+    obtain ⟨r,hrat⟩ := hr n hsq hn hremaining L hL
+    have hrn : L 1 = (r:ℂ)*(((∫ x in Set.Ioi (n:ℝ), (Real.sqrt (x^3-(n:ℝ)^2*x))⁻¹) : ℝ):ℂ) := by
+      have hpos : 0 < (n:ℝ) := by exact_mod_cast (show 0<n by omega)
+      rw [realPeriod_eq hpos, hrat]
+      push_cast
+      ring
+    obtain ⟨B,hB⟩ := hd n hsq hn hremaining P hP L hL r hrn
+    obtain ⟨p,hp,hgt,hmod,hgood,haux⟩ := exists_aux_prime (n := n) (by omega) (max B r.num.natAbs)
+    have hdiv := hB p hp (by omega) hmod hgood haux
+    have hz : r.num.natAbs = 0 := by
+      by_contra! h
+      exact (Nat.not_dvd_of_pos_of_lt (Nat.pos_of_ne_zero h) (by omega)) hdiv
+    have hrz : r=0 := by simpa using hz
+    simp [hrz] at hrat
+    exact hrat
+  intro n hsq hodd htriangle
   rcases residues_of_odd hodd with hlow | hhigh
   · have hpar : n % 2 = 1 := by omega
     have hpoint := exists_point_of_congruent n hsq.ne_zero htriangle

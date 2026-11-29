@@ -1,14 +1,21 @@
-import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1
+import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1
 import Mathlib
 
+/-!
+The abelian reciprocity map from automorphisms to norm classes is an isomorphism once it is injective and the norm index divides the relative degree.
 
-/-! The abelian reciprocity map from automorphisms to norm classes is an isomorphism once it is injective and the norm index divides the relative degree. -/
+This file merges the odd counterparts of several consecutive reductions of the even case
+(the tree under CongruentNumber.Tunnell_even.R1) into one step: the intermediate statements are
+proved here from the hypotheses below, with the original arguments.
+-/
 
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1
-
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1_H2_R1
 section
-
 open scoped Classical
+open scoped Classical
+open scoped Classical
+open scoped Classical IsMulCommutative
+section
 
 def H1 : Prop :=
   (
@@ -40,11 +47,12 @@ def H1 : Prop :=
       r (Additive.ofMul (t : Q)) = x
 )
 
+section
+end
+
 end
 
 section
-
-open scoped Classical
 
 def H2 : Prop :=
   (
@@ -81,11 +89,12 @@ def H2 : Prop :=
   ∀ p : P, IsCyclic (Q p) → Function.Injective (r p)
 )
 
+section
+end
+
 end
 
 section
-
-open scoped Classical
 
 def H3 : Prop :=
   (
@@ -123,11 +132,12 @@ def H3 : Prop :=
     r p (Additive.ofMul (a: Q p)) = x → r p (Additive.ofMul (b: Q p)) = y
 )
 
+section
+end
+
 end
 
 section
-
-open scoped Classical IsMulCommutative
 
 def H4 : Prop :=
   (
@@ -147,9 +157,13 @@ def H4 : Prop :=
       W.index ∣ Nat.card Q
 )
 
+section
 end
 
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1
+end
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1_H2_R1
 
 section
 open NumberField IsDedekindDomain
@@ -209,7 +223,7 @@ theorem deriveNormalizerReciprocityIndex : (
     [IsMulCommutative (U H ⧸ M H J)], let Q := U H ⧸ M H J
     ∃ W : AddSubgroup (B H), (∀ x, x ∈ W ↔ ∃ b : B J, ∑ᶠ q : Q, A.ρ q.out.val b.val = x.val) ∧
       W.index ∣ Nat.card Q
-) → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1.H1 := by
+) → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1.H2 := by
   intro injective bound
   intro G _ _ _ _ _ _ A
   dsimp only
@@ -440,8 +454,19 @@ end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_
 
 end
 
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1
-theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1.H1 :=
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1_H2_R1
+section
+set_option maxHeartbeats 1600000 in
+theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1.H2 :=
   fun v1 v2 v3 v4 =>
     (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H2_R1_H1_R1.deriveNormalizerReciprocityIndex (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H2_R1_H1_R1_H1_R1.deriveNormalizedFrobeniusReciprocity v1 v2 v3) v4)
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1_H2_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1_H2_R1
+
+theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1.H2 :=
+  fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3 h4
+
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H1_R1_H2_R1

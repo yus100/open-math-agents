@@ -1,16 +1,27 @@
-import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1
+import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1
 import Mathlib
 
+/-!
+Finite rational ray norm images and a continuous procyclic quotient give the rational value. A separate finite cyclotomic calculation detects a single supported prime.
 
-/-! Finite rational ray norm images and a continuous procyclic quotient give the rational value. A separate finite cyclotomic calculation detects a single supported prime. -/
+This file merges the odd counterparts of several consecutive reductions of the even case
+(the tree under CongruentNumber.Tunnell_even.R1) into one step: the intermediate statements are
+proved here from the hypotheses below, with the original arguments.
+-/
 
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H1_R1
-
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1_H1_R1
 section
-
 open NumberField IsDedekindDomain
 open scoped NumberField TensorProduct Classical
 open scoped NumberField Classical TensorProduct IsMulCommutative
+open NumberField IsDedekindDomain
+open scoped NumberField TensorProduct Classical
+open scoped NumberField Classical TensorProduct IsMulCommutative
+open NumberField IsDedekindDomain
+open scoped NumberField Classical TensorProduct IsMulCommutative
+open scoped NumberField TensorProduct Classical
+open Set
+section
 
 def H1 : Prop :=
   (
@@ -35,13 +46,12 @@ def H1 : Prop :=
   ∀ (S T:Subgroup Zˣ), (∀ m:ℕ+, S.map (ev m)=T.map (ev m)) → closure (S : Set Zˣ)=closure (T : Set Zˣ)
 )
 
+section
+end
+
 end
 
 section
-
-open NumberField IsDedekindDomain
-open scoped NumberField TensorProduct Classical
-open scoped NumberField Classical TensorProduct IsMulCommutative
 
 def H2 : Prop :=
   (
@@ -60,14 +70,12 @@ def H2 : Prop :=
   ∀ (p:HeightOneSpectrum (𝓞 F)), p.asIdeal.absNorm.Coprime m → (p.asIdeal.absNorm:ZMod m)=1
 )
 
+section
+end
+
 end
 
 section
-
-open NumberField IsDedekindDomain
-open scoped NumberField Classical TensorProduct IsMulCommutative
-open scoped NumberField TensorProduct Classical
-open Set
 
 def H3 : Prop :=
   (
@@ -102,9 +110,13 @@ def H3 : Prop :=
     ∀ n:ℕ, 0<n → IsOpen ((powMonoidHom n : Multiplicative Z →* Multiplicative Z).range : Set (Multiplicative Z))
 )
 
+section
 end
 
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H1_R1
+end
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1_H1_R1
 
 section
 open NumberField IsDedekindDomain
@@ -201,7 +213,7 @@ theorem deriveRationalRayNormComparison : (
   let Z := (Int.castRingHom R).range.topologicalClosure
   (∃ f : Zˣ →* Multiplicative Z, Continuous f ∧ Function.Surjective f) ∧
     ∀ n:ℕ, 0<n → IsOpen ((powMonoidHom n : Multiplicative Z →* Multiplicative Z).range : Set (Multiplicative Z))
-) → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1.H1 := by
+) → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1.H1 := by
   rintro ⟨⟨d,cd,sd,v,sv,kill,close⟩,obstruction⟩ ⟨⟨f,cf,sf⟩,powers⟩
   refine ⟨⟨f.comp d,cf.comp cd,sf.comp sd,f.comp v,sf.comp sv,?_,?_⟩,obstruction⟩
   · intro x
@@ -470,8 +482,19 @@ end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_
 
 end
 
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H1_R1
-theorem main : H1 → H2 → H3 → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1.H1 :=
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1_H1_R1
+section
+set_option maxHeartbeats 1600000 in
+theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H1_R1 : H1 → H2 → H3 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1.H1 :=
   fun v1 v2 v3 =>
     (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H1_R1_H1_R1.deriveRationalRayNormComparison (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1.deriveRationalPrimeNormImages v3.1 (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1.deriveRationalIdelicPrimeRange v3.2.1 v2.1 v1.1 v1.2.1) v1.2.2 v2.2) v3.2.2)
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H1_R1
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1_H1_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1_H1_R1
+
+theorem main : H1 → H2 → H3 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1.H1 :=
+  fun h1 h2 h3 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3
+
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H2_R1_H1_R1

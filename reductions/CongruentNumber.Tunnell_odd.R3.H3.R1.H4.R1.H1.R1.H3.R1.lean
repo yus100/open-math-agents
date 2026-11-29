@@ -1,10 +1,20 @@
-import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1
+import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1
 import Mathlib
 
-/-! A primitive local Gaussian division point has parameter of degree p−1 and signed Hasse unit different from −1 in the residue field. The global comparison transfers that sign and the valuation of the parameter to the first analytic division field. -/
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1
+/-!
+A primitive local Gaussian division point has parameter of degree p−1 and signed Hasse unit different from −1 in the residue field. The global comparison transfers that sign and the valuation of the parameter to the first analytic division field.
+
+This file merges the odd counterparts of several consecutive reductions of the even case
+(the tree under CongruentNumber.Tunnell_even.R1) into one step: the intermediate statements are
+proved here from the hypotheses below, with the original arguments.
+-/
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H3_R1
+section
 open Set MeasureTheory Complex NumberField IsDedekindDomain IntermediateField IsLocalRing
 open scoped Classical NumberField
+open Complex
+open Complex
 set_option maxHeartbeats 1700000 in
 def H1 : Prop :=
   ∀ (n p:ℕ) (hp:p.Prime),0<n → p%4=1 → ¬p∣2*n → ∀ q:GaussianInt,q.norm.natAbs=p →
@@ -22,7 +32,9 @@ def H1 : Prop :=
     let P:=WeierstrassCurve.Affine.Point.some x y h;
     -x/y=(s:N) ∧ addOrderOf P=p ∧ q.re • P+q.im • (.some (-x) ((f j:N)*y) l)=0
 
-open Complex
+section
+end
+
 set_option maxHeartbeats 1700000 in
 def H2 : Prop :=
   ∀ (n:ℕ),0<n → ∀ M:PeriodPair,
@@ -52,11 +64,21 @@ def H2 : Prop :=
   HenselianLocalRing O ∧ Nonempty (ResidueField O≃+*ZMod p) ∧
     ∃ (τ:O) (u:Oˣ),maximalIdeal O=Ideal.span {τ} ∧ (u:O)*τ^(p-1)=(p:O) ∧ residue O (u:O)≠ -1
 
-open Complex
-set_option maxHeartbeats 1700000 in
-theorem main : H1 → H2 → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1.H1 := by
+section
+end
+
+set_option maxHeartbeats 13600000 in
+theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1 : H1 → H2 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1.H3 := by
   intro primitive compare
   refine fun n hn M ht₁ ht₂ p hp hmod good q hq => ?_
   exact compare n hn M ht₁ ht₂ p hp hmod good q hq (primitive n p hp hn hmod good q hq)
 
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H3_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H3_R1
+
+theorem main : H1 → H2 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1.H3 :=
+  fun h1 h2 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2
+
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H1_R1_H3_R1

@@ -1,15 +1,26 @@
-import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1
+import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1
 import Mathlib
 
+/-!
+The cyclic Herbrand quotient and the norm bound for prime-degree Kummer extensions imply both cyclic class-field conditions. Determinant norms descend through coprime cyclotomic base change and compose along the cyclic tower.
 
-/-! The cyclic Herbrand quotient and the norm bound for prime-degree Kummer extensions imply both cyclic class-field conditions. Determinant norms descend through coprime cyclotomic base change and compose along the cyclic tower. -/
+This file merges the odd counterparts of several consecutive reductions of the even case
+(the tree under CongruentNumber.Tunnell_even.R1) into one step: the intermediate statements are
+proved here from the hypotheses below, with the original arguments.
+-/
 
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1
-
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1
 section
-
 open NumberField IsDedekindDomain
 open scoped TensorProduct NumberField Classical
+open NumberField IsDedekindDomain
+open scoped TensorProduct NumberField Classical
+open scoped NumberField TensorProduct Classical
+open NumberField IsDedekindDomain
+open scoped NumberField TensorProduct Classical
+open NumberField IsDedekindDomain
+open scoped NumberField TensorProduct Classical
+section
 
 def H1 : Prop :=
   (
@@ -26,13 +37,12 @@ def H1 : Prop :=
    0<k ∧ P.index=Module.finrank D N*k
 )
 
+section
+end
+
 end
 
 section
-
-open NumberField IsDedekindDomain
-open scoped TensorProduct NumberField Classical
-open scoped NumberField TensorProduct Classical
 
 def H2 : Prop :=
   (
@@ -60,12 +70,12 @@ def H2 : Prop :=
      (powMonoidHom p:E→*E).range.index=p^(Nat.card (InfinitePlace D)+F.card)
 )
 
+section
+end
+
 end
 
 section
-
-open NumberField IsDedekindDomain
-open scoped NumberField TensorProduct Classical
 
 def H3 : Prop :=
   (
@@ -96,12 +106,12 @@ def H3 : Prop :=
      (J (S∪T)).comap j=E ∧ (U S T).comap j=(powMonoidHom p:E→*E).range.map E.subtype
 )
 
+section
+end
+
 end
 
 section
-
-open NumberField IsDedekindDomain
-open scoped NumberField TensorProduct Classical
 
 def H4 : Prop :=
   (
@@ -123,9 +133,13 @@ def H4 : Prop :=
      U S T ≤ (Units.map (Algebra.norm A (S:=A⊗[D]E))).range
 )
 
+section
 end
 
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1
+end
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1
 
 section
 open NumberField IsDedekindDomain
@@ -133,13 +147,12 @@ open scoped NumberField Classical TensorProduct IsMulCommutative
 open scoped TensorProduct NumberField Classical
 
  
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1
+section
 open NumberField IsDedekindDomain
 open scoped TensorProduct NumberField Classical
 noncomputable section
-
-
-
 
 theorem tower_dvd {X Y Z : Type*} [CommGroup X] [CommGroup Y] [CommGroup Z]
     (f : Y →* X) (g : Z →* Y) (A : Subgroup X) (B : Subgroup Y)
@@ -162,9 +175,11 @@ theorem tower_dvd {X Y Z : Type*} [CommGroup X] [CommGroup Y] [CommGroup Z]
   exact Nat.mul_dvd_mul (Subgroup.index_dvd_of_le hsub) dvd_rfl
 
 section Tower
+
 variable (K M L : Type) [Field K] [NumberField K] [Field M] [NumberField M] [Field L] [NumberField L]
   [Algebra K M] [Algebra M L] [Algebra K L] [IsScalarTower K M L]
   [FiniteDimensional K M] [FiniteDimensional M L]
+
 theorem norm_data (base : (
 ∀ (D M:Type) [Field D] [NumberField D] [Field M] [NumberField M] [Algebra D M] [FiniteDimensional D M],
   let T:=AdeleRing (𝓞 D) D ⊗[D] M
@@ -262,12 +277,14 @@ theorem norm_tower (base : (
   simpa only [hr,hfg] using tower_dvd f ((Units.map (Algebra.norm (AdeleRing (𝓞 M) M) (S:=(AdeleRing (𝓞 M) M) ⊗[M] L)))) ((Units.map (algebraMap K (AdeleRing (𝓞 K) K)).toMonoidHom)).range ((Units.map (algebraMap M (AdeleRing (𝓞 M) M)).toMonoidHom)).range hB
 
 end Tower
+
 theorem coprime_mem {X : Type*} [CommGroup X] (H:Subgroup X) (x:X) {d p:ℕ} (hc:d.Coprime p)
     (hm:x^d∈H) (hn:x^p∈H): x∈H := by
   let q:=QuotientGroup.mk' H
   have hd : orderOf (q x) ∣ d := orderOf_dvd_of_pow_eq_one (by rw [←map_pow];exact (QuotientGroup.eq_one_iff _).mpr hm)
   have hp : orderOf (q x) ∣ p := orderOf_dvd_of_pow_eq_one (by rw [←map_pow];exact (QuotientGroup.eq_one_iff _).mpr hn)
   exact (QuotientGroup.eq_one_iff _).mp (orderOf_eq_one_iff.mp (Nat.dvd_one.mp (hc.gcd_eq_one ▸ Nat.dvd_gcd hd hp)))
+
 theorem coprime_index (base : (
 ∀ (D M:Type) [Field D] [NumberField D] [Field M] [NumberField M] [Algebra D M] [FiniteDimensional D M],
   let T:=AdeleRing (𝓞 D) D ⊗[D] M
@@ -303,6 +320,7 @@ theorem coprime_index (base : (
   apply (Subgroup.index_dvd_of_le hinc).trans
   rw [Subgroup.index_comap]
   exact Subgroup.relIndex_dvd_index_of_normal _ _
+
 theorem degree_one (K L : Type) [Field K] [NumberField K] [Field L] [NumberField L] [Algebra K L]
     [FiniteDimensional K L] (h : Module.finrank K L=1) : ((Units.map (algebraMap K (AdeleRing (𝓞 K) K)).toMonoidHom).range ⊔ (Units.map (Algebra.norm (AdeleRing (𝓞 K) K) (S:=(AdeleRing (𝓞 K) K) ⊗[K] L))).range).index=1 := by
   letI : Nontrivial ((AdeleRing (𝓞 K) K)) := (AdeleRing.algebraMap_injective (R:=𝓞 K) (K:=K)).nontrivial
@@ -366,6 +384,7 @@ theorem cyclotomicField_finrank_le_totient
  
 
 section Disjoint
+
 variable
     (K M L : Type)
     [Field K] [Field M] [Field L]
@@ -402,8 +421,8 @@ theorem tensorProduct_isField_of_finrank_coprime
       hdisjoint
       (Or.inl (Algebra.IsAlgebraic.of_finite K M))
 
-
 end Disjoint
+
 theorem prime_degree (base : (
 ∀ (D M:Type) [Field D] [NumberField D] [Field M] [NumberField M] [Algebra D M] [FiniteDimensional D M],
   let T:=AdeleRing (𝓞 D) D ⊗[D] M
@@ -549,7 +568,7 @@ theorem deriveCyclicClassFormation : (
    let A:=AdeleRing (𝓞 D) D
    let T:=A⊗[D]N
    ((Units.map (algebraMap D A).toMonoidHom).range ⊔ (Units.map (Algebra.norm A (S:=T))).range).index ∣ Module.finrank D N
-) → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1.H1 := by
+) → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1.H1 := by
   intro first base kummer
   have lower : (∀(D N:Type)[Field D][NumberField D][Field N][NumberField N][Algebra D N]
     [FiniteDimensional D N][IsGalois D N][IsCyclic Gal(N/D)],
@@ -594,7 +613,9 @@ theorem deriveCyclicClassFormation : (
   exact ⟨y,hy⟩
 
 end
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1
 
 end
 
@@ -822,8 +843,19 @@ end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_
 
 end
 
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1
-theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1.H1 :=
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1
+section
+set_option maxHeartbeats 1600000 in
+theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1 : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1.H1 :=
   fun v1 v2 v3 v4 =>
-    (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1.deriveCyclicClassFormation v1 v2.1 (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1.deriveKummerPrimeNorm (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R1.deriveKummerSUnitPowerIndex v2.2.1 v2.2.2 v3) v4))
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1
+    (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1.deriveCyclicClassFormation v1 v2.1 (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1.deriveKummerPrimeNorm (OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R1.deriveKummerSUnitPowerIndex v2.2.1 v2.2.2 v3) v4))
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1
+
+theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1.H1 :=
+  fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4
+
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R1_H4_R1_H3_R1_H1_R1
