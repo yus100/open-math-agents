@@ -75,6 +75,8 @@ TunnellRamifiedTwoTable
 TunnellDyadicOne
 TunnellRamifiedTwoOrder
 TunnellTwoProjectionTransport
+TunnellSphereFacts
+TunnellNormBalance
 TunnellJoinedGeometric
 TunnellGeometricCoefficient
 TunnellRamifiedFrameFiber
