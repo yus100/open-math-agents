@@ -344,6 +344,7 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_
     (fun N hs h8 hN => trace_identity 1 h P Q K T G E reg L regθ hreg geometry modularity orthogonal N 17 41
       ⟨hs, h8, hN⟩ ⟨s17, by norm_num, by norm_num⟩ ⟨s41, by norm_num, by norm_num⟩)
     c1 c17 c41
+  unfold OMA.R_CongruentNumber_Tunnell_odd_R3_H4_R1.H1
   intro _ _ _ _ _ N hs h8
   have h4 : N%4=1 := by omega
   show 4*(if N%4=1 then _ else _)=_
