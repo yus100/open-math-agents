@@ -7046,6 +7046,66 @@ end TunnellLineCoefficient
 end
 
 
+/- TunnellReferenceGenus -/
+section
+namespace TunnellReferenceGenus
+open TunnellShell TunnellHurwitz TunnellIdealHNF TunnellEmbeddedIdeals TunnellToricClass TunnellToricLocal
+open TunnellClassThetaCount TunnellFrameNorm TunnellIntertwinerTheta TunnellIdealGenerators TunnellPairComponents
+open TunnellProperClassGroup TunnellGenusMap TunnellGenusCharacter TunnellIdealThetaExpansion TunnellToric
+open TunnellRamifiedClasses TunnellRamifiedFrameFiber TunnellTwoPrime
+noncomputable section
+theorem reference {d : ℕ} (hn : Squarefree d) (hd : d%4=1) (h2 : d%4=1 ∧ 1<d) {v : Triple} (hv : v∈shell d) :
+    ∃ (C : Ideal (R d)) (hC : C≠⊥) (a : Q), a≠0 ∧ a∈J (-v) v ∧
+      image hv C=line a*J v (-v) ∧
+      ∀ p : ↥d.primeFactors, letI : Fact p.val.Prime := ⟨Nat.prime_of_mem_primeFactors p.property⟩
+      ((genus hn h2 hv (cls hn h2 hv (pc_ne_bot hn hC)) p:ℤˣ):ℤ)=quadraticChar (ZMod p.val) (-2) := by
+  have hw := shell_neg hv
+  obtain ⟨a,ha,h0,e⟩ := intertwine (-v) v hw hv
+  have hA : a∈J (-v) v := ⟨ha,e⟩
+  let A : IntegralIdeal v := ⟨line a*J v (-v),from_embedding hn h2 hv hw hA h0⟩
+  let C := preimage hv A
+  have hC : C≠⊥ := preimage_ne_bot hn h2 hv _
+  have H : image hv C=line a*J v (-v) := image_preimage hn h2 hv A
+  refine ⟨C,hC,a,h0,hA,H,?_⟩
+  intro p
+  letI : Fact p.val.Prime := ⟨Nat.prime_of_mem_primeFactors p.property⟩
+  have hpd := Nat.dvd_of_mem_primeFactors p.property
+  have hp2 : p.val≠2 := by intro e; rw [e] at hpd; omega
+  have ho : Odd d := Nat.odd_iff.mpr (by omega)
+  let x := good (p:=p.val) hn h2 hC
+  have hx : (valence x:ZMod p.val)≠0 := good_nonzero hn h2 hC
+  have xmem : embed d v hv x.val∈line a*J v (-v) := H ▸ ⟨x.val,x.property,rfl⟩
+  obtain ⟨q,hq,he⟩ := Submodule.mem_span_singleton_mul.mp xmem
+  obtain ⟨q,rfl⟩ := (show q∈J v (-v) from hq).1
+  have hanti := (show hamZ q∈J v (-v) from hq).2
+  rw [pure_neg,neg_mul] at hanti
+  have ee := congrArg Quaternion.normSq he
+  rw [map_mul,norm_ham,frame_norm hn h2 hv hw hC hA H,norm_embed hv,norm_valZ hn h2 hC x] at ee
+  have eZ : (normI C:ℤ)*TunnellHurwitzFour.nr q=valence x*(normI C:ℤ) := by exact_mod_cast ee
+  have eq : (TunnellHurwitzFour.nr q:ℤ)=valence x := by
+    rw [mul_comm (valence x:ℤ)] at eZ
+    exact mul_left_cancel₀ (show (normI C:ℤ)≠0 by exact_mod_cast (normI_positive (by omega) C hC).ne') eZ
+  have hq0 : ((TunnellHurwitzFour.nr q:ℤ):ZMod p.val)≠0 := by simpa only [eq,Int.cast_natCast] using hx
+  have h2p : (2:ZMod p.val)≠0 := by
+    intro h; exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out:p.val.Prime) Nat.prime_two).mp ((ZMod.natCast_eq_zero_iff 2 p.val).mp (by simpa using h)))
+  let y : P2 d := ⟨⟨2,0⟩,two_mem⟩
+  have hy : valence y=2 := by
+    change (Zsqrtd.norm (⟨2,0⟩:R d)).toNat/normI (P2 d)=2
+    rw [P2_norm ho]; simp [Zsqrtd.norm]
+  have c1 : charI (p:=p.val) hn h2 (P2_ne_bot d)=quadraticChar (ZMod p.val) 2 := by
+    rw [charI_eq hn h2 hpd (P2_ne_bot d) y (by rw [hy]; simpa using h2p),hy]; simp
+  have c2 : charI (p:=p.val) hn h2 hC=quadraticChar (ZMod p.val) (-1) := by
+    rw [charI_eq hn h2 hpd hC x hx]
+    simpa only [eq,Int.cast_natCast] using TunnellAntiGenus.anti_char hp2 hn hpd hv (neg_eq_iff_eq_neg.mp hanti) hq0
+  rw [genus_eval]
+  have hmul := charI_mul (p:=p.val) hn h2 hpd (P2_ne_bot d) hC
+  rw [show charI (p:=p.val) hn h2 (pc_ne_bot hn hC)=charI (p:=p.val) hn h2 (P2_ne_bot d)*charI (p:=p.val) hn h2 hC from hmul,c1,c2,←map_mul]
+  congr 1; ring
+end
+end TunnellReferenceGenus
+end
+
+
 /- TunnellUniformBasis -/
 section
 namespace TunnellUniformBasis
@@ -7059,7 +7119,7 @@ structure Basis (d : ℕ) (I : Ideal (R d)) where
   c : ℤ
   pos : 0<a
   cop : a.Coprime d
-  det : (a:ℤ)*c-b^2=2*d
+  det : (a:ℤ)*c-b^2=d
   basis : (ℤ×ℤ) ≃+ I
   norm : ∀ x, (basis x).val.norm=(normI I:ℤ)*quad (a:ℤ) b c x
 def shear (t : ℤ) : (ℤ×ℤ) ≃+ (ℤ×ℤ) where
@@ -7073,7 +7133,7 @@ theorem exists_basis (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) {I : Ideal (R d)} 
   obtain ⟨s,rfl⟩ := normal_form (by omega) hI
   obtain ⟨C,hC⟩ := s.divides
   let A : ℤ := s.a; let B : ℤ := s.b
-  have det : A*C-B^2=2*d := by dsimp [A,B]; push_cast at hC; linear_combination -hC
+  have det : A*C-B^2=d := by dsimp [A,B]; push_cast at hC; linear_combination -hC
   have hpr := primitive_coeffs hn h2 s hC
   let ε (i : P d) : ZMod i.val := if (A:ZMod i.val)=0 then 1 else 0
   obtain ⟨t,ht⟩ := selector ε
@@ -7081,7 +7141,7 @@ theorem exists_basis (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) {I : Ideal (R d)} 
   let L : ℤ := B+C*t
   have hunit (i : P d) : (K:ZMod i.val)≠0 := by
     have hi := Nat.dvd_of_mem_primeFactors i.property
-    have hmod : (2:ZMod i.val)*d=0 := by rw [(ZMod.natCast_eq_zero_iff _ _).mpr hi,mul_zero]
+    have hmod : (d:ZMod i.val)=0 := (ZMod.natCast_eq_zero_iff _ _).mpr hi
     have he := congrArg (fun z:ℤ => (z:ZMod i.val)) det; push_cast at he
     rw [hmod] at he
     dsimp only [K]; push_cast; rw [ht]
@@ -7096,12 +7156,12 @@ theorem exists_basis (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) {I : Ideal (R d)} 
       simpa [ε,hA,hB] using hCu
     · simpa [ε,hA] using hA
   have hA : 0<A := by dsimp [A]; exact_mod_cast s.pos_a
-  have hn0 : (0:ℤ)<2*d := by omega
+  have hn0 : (0:ℤ)<d := by omega
   have hK : 0<K := by
     by_cases ht : t=0
     · simpa [K,ht] using hA
     have hpos := mul_pos hn0 (sq_pos_of_ne_zero (by exact_mod_cast ht : (t:ℤ)≠0))
-    have e : A*K=(A+B*t)^2+(2*d:ℤ)*(t:ℤ)^2 := by dsimp only [K]; linear_combination (t:ℤ)^2*det
+    have e : A*K=(A+B*t)^2+(d:ℤ)*(t:ℤ)^2 := by dsimp only [K]; linear_combination (t:ℤ)^2*det
     exact pos_of_mul_pos_right (e ▸ add_pos_of_nonneg_of_pos (sq_nonneg _) hpos) hA.le
   have hnat : (K.toNat:ℤ)=K := Int.toNat_of_nonneg hK.le
   have cop : K.toNat.Coprime d := by
@@ -7120,7 +7180,7 @@ def Basis.atPrime {I : Ideal (R d)} (L : Basis d I) (i : P d) : LocalBasis i.val
   A := L.a
   B := L.b
   C := L.c
-  det := by simpa only [Nat.cast_mul,Nat.cast_ofNat] using L.det
+  det := L.det
   unit := by
     rw [Int.cast_natCast]; intro e
     have hp := (ZMod.natCast_eq_zero_iff _ _).mp e
@@ -7134,7 +7194,7 @@ theorem character {I : Ideal (R d)} (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) (hI
     simpa [x,Basis.atPrime,quad] using TunnellIntegralPacket.chart_value hn h2 hI (L.atPrime i) x
   have hx : (valence x:ZMod i.val)=L.a := by exact_mod_cast congrArg (fun z:ℤ => (z:ZMod i.val)) he
   have hu : (L.a:ZMod i.val)≠0 := by simpa [Basis.atPrime] using (L.atPrime i).unit
-  exact (charI_eq hn h2 ((Nat.dvd_of_mem_primeFactors i.property).trans (dvd_mul_left ..)) hI x (hx ▸ hu)).trans (congrArg _ hx)
+  exact (charI_eq hn h2 (Nat.dvd_of_mem_primeFactors i.property) hI x (hx ▸ hu)).trans (congrArg _ hx)
 end
 end TunnellUniformBasis
 end
@@ -7186,12 +7246,28 @@ lemma weight_eq (hd : Odd d) (U : (i : P d) → LocalBasis i.val I) (V : (i : P 
     have hu : (2:ZMod i.val)≠0 := by
       intro h; have e := (Nat.prime_dvd_prime_iff_eq (prime i).out Nat.prime_two).mp ((ZMod.natCast_eq_zero_iff _ _).mp h)
       have H := Nat.dvd_of_mem_primeFactors i.property; rw [e] at H; exact (Nat.not_even_iff_odd.mpr hd) (even_iff_two_dvd.mpr H)
-    exact div_ne_zero (mul_ne_zero (neg_ne_zero.mpr (by simpa only [show (4:ZMod i.val)=2^2 by norm_num] using pow_ne_zero 2 hu)) (V i).unit) (U i).unit
+    exact div_ne_zero (mul_ne_zero (neg_ne_zero.mpr (by simpa only [show (8:ZMod i.val)=2^3 by norm_num] using pow_ne_zero 3 hu)) (V i).unit) (U i).unit
   exact ((signs hd _ ht hz).sum_comp (fun r => Nat.card (lineShell U V m r.val))).symm
 lemma inv_sign (u : ℤˣ) : u⁻¹=u := by apply inv_eq_of_mul_eq_one_right; simpa only [←pow_two] using units_sq u
+lemma plane_parameter8 {n p : ℕ} [Fact p.Prime] (hp2 : p≠2) {A D : (ZMod p)} (ha : A≠0) (hd : D≠0) :
+    let t := -(8:(ZMod p))*D/A
+    t≠0 ∧ (quadraticChar (ZMod p)) t=(quadraticChar (ZMod p)) (-2)*(quadraticChar (ZMod p)) D*(quadraticChar (ZMod p)) A := by
+  have h₂ : (2:(ZMod p))≠0 := by
+    intro e; exact hp2 ((Nat.prime_dvd_prime_iff_eq (Fact.out:p.Prime) Nat.prime_two).mp ((ZMod.natCast_eq_zero_iff 2 p).mp e))
+  have h₈ : (8:(ZMod p))≠0 := by simpa only [show (8:(ZMod p))=2^3 by norm_num] using pow_ne_zero 3 h₂
+  refine ⟨div_ne_zero (mul_ne_zero (neg_ne_zero.mpr h₈) hd) ha,?_⟩
+  change (quadraticChar (ZMod p)) (-8*D/A)=_
+  rw [div_eq_mul_inv,show -(8:(ZMod p))=(-2)*2^2 by ring,map_mul,map_mul,map_mul,quadraticChar_sq_one' h₂,mul_one]
+  have hinv : (quadraticChar (ZMod p)) A⁻¹=(quadraticChar (ZMod p)) A := by
+    have h := quadraticChar_sq_one ha
+    have e : (quadraticChar (ZMod p)) A*(quadraticChar (ZMod p)) A⁻¹=1 := by rw [←map_mul,mul_inv_cancel₀ ha,map_one]
+    have hc : (quadraticChar (ZMod p)) A ≠ 0 := fun h₀ => ha (quadraticChar_eq_zero_iff.mp h₀)
+    apply mul_left_cancel₀ hc
+    rw [e,←pow_two,h]
+  rw [hinv]
 variable (hn : Squarefree d) (h2 : d%4=1 ∧ 1<d) {v : Triple} (hv : v∈shell d)
 lemma compatible (hs : Squarefree d) (hd : d%4=1) {C : ProperIdealClass v}
-    (eC : ∀ i : P d, ((genus hn h2 hv C i:ℤˣ):ℤ)=quadraticChar (ZMod i.val) (-1))
+    (eC : ∀ i : P d, ((genus hn h2 hv C i:ℤˣ):ℤ)=quadraticChar (ZMod i.val) (-2))
     (hI : I≠⊥) (hJ : J≠⊥) (U : TunnellUniformBasis.Basis d I) (V : TunnellUniformBasis.Basis d J) :
     letI := group hn h2 hv
     Nonempty (Roots (parameter U.atPrime V.atPrime)) → ∃ a : ProperIdealClass v×ProperIdealClass v,
@@ -7205,11 +7281,11 @@ lemma compatible (hs : Squarefree d) (hd : d%4=1) {C : ProperIdealClass v}
     have hp := Nat.dvd_of_mem_primeFactors i.property
     have hodd : i.val≠2 := by intro e; rw [e] at hp; omega
     let A := ((U.atPrime i).A:ZMod i.val); let D := ((V.atPrime i).A:ZMod i.val)
-    have pp := TunnellOddDiscriminant.plane_parameter hn (hp.trans (dvd_mul_left d 2)) hodd (U.atPrime i).unit (V.atPrime i).unit
-    have ec := pp.2.2.1
+    have pp := plane_parameter8 (n:=d) hodd (U.atPrime i).unit (V.atPrime i).unit
+    have ec := pp.2
     change quadraticChar (ZMod i.val) (parameter U.atPrime V.atPrime i)=_ at ec
     have hr : IsSquare (parameter U.atPrime V.atPrime i) := ⟨r.val i,by rw [←r.property i,pow_two]⟩
-    have et : quadraticChar (ZMod i.val) (parameter U.atPrime V.atPrime i)=1 := (quadraticChar_one_iff_isSquare pp.2.1).mpr hr
+    have et : quadraticChar (ZMod i.val) (parameter U.atPrime V.atPrime i)=1 := (quadraticChar_one_iff_isSquare pp.1).mpr hr
     rw [et] at ec
     have hU := TunnellUniformBasis.character hn h2 hI U i; have hV := TunnellUniformBasis.character hn h2 hJ V i
     have hU' : ((Γ s i:ℤˣ):ℤ)=quadraticChar (ZMod i.val) ((U.atPrime i).A:ZMod i.val) := (genus_eval hn h2 hv hI i).trans (by simpa [TunnellUniformBasis.Basis.atPrime] using hU)

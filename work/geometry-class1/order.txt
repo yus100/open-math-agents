@@ -81,6 +81,7 @@ TunnellJoinedGeometric
 TunnellGeometricCoefficient
 TunnellRamifiedFrameFiber
 TunnellLineCoefficient
+TunnellReferenceGenus
 TunnellUniformBasis
 TunnellTraceChoices
 TunnellRectangularClasses
