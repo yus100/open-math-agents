@@ -36,13 +36,36 @@ release_rejected_turn() {
 }
 if release_rejected_turn; then tick nonwriter; fi
 tick pr
-if [[ -n ${GITHUB_WORKSPACE:-} && -r "$GITHUB_WORKSPACE/base/.github/merger-pr-reads" ]]; then
-  source base/tools/merger_step_read.sh
-  source base/tools/merger_pr_read.sh
-  read_current_review_pr
-else
-  gh api "repos/$REPO/pulls/$PR" > pr.json
+read_pr() {
+  if [[ -n ${GITHUB_WORKSPACE:-} && -r "$GITHUB_WORKSPACE/base/.github/merger-pr-reads" ]]; then
+    source base/tools/merger_step_read.sh
+    source base/tools/merger_pr_read.sh
+    read_current_review_pr
+  else
+    gh api "repos/$REPO/pulls/$PR" > pr.json
+  fi
+}
+# A deleted pull request (its author's account removed or flagged: #81694 and #104222-#106105 on 30 Nov) answers
+# 404 for good, on pulls/<n> and issues/<n> alike, while its refs/pull/<n>/* stay, so the batch checker keeps its
+# verdict and the row came back every 3 minutes, about 500 failed workers an hour. Gone only when both reads answer
+# 404 again and the repository itself answers; then it is dropped like a closed one. Any other failure (a 502, a
+# timeout, a 404 that does not repeat) still exits 1 and the row is retried.
+pull_request_gone() {
+  local name
+  grep -q 'HTTP 404' pr.err 2>/dev/null || return 1
+  sleep "${OMA_GONE_PAUSE:-2}"
+  name=$(gh api "repos/$REPO" --jq .full_name 2>/dev/null) && [[ ${name,,} == "${REPO,,}" ]] || return 1
+  gh api "repos/$REPO/issues/$PR" > /dev/null 2> gone.err && return 1
+  grep -q 'HTTP 404' gone.err || return 1
+  gh api "repos/$REPO/pulls/$PR" > /dev/null 2> gone.err && return 1
+  grep -q 'HTTP 404' gone.err
+}
+if ! read_pr 2> pr.err; then
+  cat pr.err >&2
+  if pull_request_gone; then echo "skip: pull request #$PR not found (deleted), nothing to report"; exit 0; fi
+  exit 1
 fi
+cat pr.err >&2
 [ "$(jq -r .state pr.json)" = open ] || exit 0   # merged or closed meanwhile: nothing to report
 # Only pull requests into main are ever merged or credited: a pull request into another branch runs whatever copy of
 # check-proof that branch holds, which proves nothing.
@@ -53,6 +76,15 @@ current_head=$(jq -er '.head.sha | select(type == "string" and test("^[0-9a-f]{4
 if [[ $current_head != "$HEAD_SHA" ]]; then
   touch stale.flag
   echo "skip: stale (head moved)"
+  exit 0
+fi
+# An infrastructure proposal (title "[infra] ...", any case) is never a submission, whatever files it touches: no
+# verdict, comment, label, close or merge from here, ever. Maintainers review and merge those by hand.
+if jq -e '(.title // "") | test("^\\s*\\[infra\\]"; "i")' pr.json >/dev/null; then
+  if [[ -n ${OMA_ORDER_TICKET:-} ]]; then
+    { printf 'none\n' > "$OMA_ORDER_TICKET.path.tmp" && mv -- "$OMA_ORDER_TICKET.path.tmp" "$OMA_ORDER_TICKET.path"; } || true
+  fi
+  echo "skip: infrastructure proposal, left for a maintainer"
   exit 0
 fi
 # The changed files and the checked file come from git (GitHub's merge ref of the pull request), which does not use
@@ -90,6 +122,71 @@ PY
 mapfile -t D < decision.txt
 VERDICT="${D[0]}"; FPATH="${D[1]}"; KIND="${D[2]}"; POL="${D[3]}"; REASON="${D[4]}"; MODE="${D[5]:-new}"
 PID="$(basename "$FPATH" .lean)"
+# A flagged statement (content/open_review.json "flagged" on main: mis-stated, vacuous or trivial) is not proved for
+# points: a proof of its id while main has none yet gets no verdict, comment, label, close or merge, exactly like a
+# number in tools/merger_hold.txt. The run is not marked done (order_hold.flag), so it gets its verdict, in its place,
+# once the flag is resolved. The id is the checked file's (git diff of the merge ref, above), never the artifact's;
+# the review files are read from main (tools/flagged_hold.sh), never from the pull request. Statements, reductions and
+# shorter replacements of a proof on main are not affected.
+if [[ $FPATH =~ ^proofs/ && $MODE == new ]] && source "$(dirname "${BASH_SOURCE[0]}")/flagged_hold.sh" &&
+   FLAG_HELD=$(flagged_hold "$PID" ${GITHUB_WORKSPACE:+"$GITHUB_WORKSPACE/base"} base); then
+  if [[ -n ${OMA_ORDER_TICKET:-} ]]; then
+    { printf 'none\n' > "$OMA_ORDER_TICKET.path.tmp" && mv -- "$OMA_ORDER_TICKET.path.tmp" "$OMA_ORDER_TICKET.path"; } || true
+  fi
+  touch order_hold.flag
+  echo "$FLAG_HELD"
+  exit 0
+fi
+# Filed early (owner's rule, 30 Nov, #146024): a proof opened before its statement or reduction was on main is
+# rejected for good and closed, keyed on the pull request (label filed-early), so a later push or a reopening cannot
+# revive it and win the race against those who waited for the prerequisite as join.txt asks. A proof whose
+# prerequisite was on main when it was filed is not affected.
+PREFILED_LABEL=filed-early PREFILED=0 PREREQ=""
+prerequisite_of() {  # the file a proof of $PID waits for: its step's reduction, or its statement
+  if [[ $PID =~ ^(.+\.R[0-9]{1,2})\.H[1-4]$ ]]; then echo "reductions/${BASH_REMATCH[1]}.lean"; else echo "statements/$PID.lean"; fi
+}
+# When the prerequisite reached main: the merged_at of the pull request that brought its first commit (REST
+# commits/<sha>/pulls). A commit's own date is the contributor's, hours before the merge (statements/mo-156106.lean:
+# 29 Nov 21:25, merged 30 Nov 08:58), so it is never used. No API here reads base: the slots share it, and its
+# FETCH_HEAD can be another slot's fetch (two good PRs were closed that way on 30 Nov).
+# Prints "absent", or "at <ISO time>"; fails on any doubt (an error, an odd answer, no merged pull request).
+prerequisite_reached() {
+  local first n at
+  read -r n first < <(timeout 20 gh api "repos/$REPO/commits?sha=main&path=$PREREQ&per_page=100" \
+    --jq 'if type == "array" then "\(length) \(if length > 0 then last.sha else "-" end)" else empty end' 2>/dev/null) || return 1
+  [[ $n =~ ^[0-9]+$ ]] || return 1
+  if (( n == 0 )); then echo absent; return 0; fi
+  [[ $first =~ ^[0-9a-f]{40}$ ]] || return 1
+  # Every pull request built on that commit is listed (proofs of its steps too): only the one titled with the
+  # prerequisite's id is the one that brought it.
+  at=$(timeout 20 gh api "repos/$REPO/commits/$first/pulls?per_page=100" 2>/dev/null |
+    jq -r --arg id "$(basename "$PREREQ" .lean)" '[.[] | select(.merged_at != null and .base.ref == "main" and
+      ((.title // "") | gsub("^\\s+|\\s+$"; "")) == $id) | .merged_at] | min // empty' 2>/dev/null) || return 1
+  [[ $at =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ ]] || return 1
+  echo "at $at"
+}
+filed_before_prerequisite() {  # $1 = rejected (a missing prerequisite counts) or accepted (it must have been merged)
+  local created r
+  [[ $FPATH =~ ^proofs/ ]] || return 1
+  PREREQ=$(prerequisite_of)
+  created=$(jq -r '.created_at // empty' pr.json)
+  [[ $created =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]{8}Z$ ]] || return 1
+  r=$(prerequisite_reached) || return 1
+  # absent: a proof of a catalogue problem has no statements/ file at all; only a missing-prerequisite rejection means it
+  if [[ $r == absent ]]; then [[ $1 == rejected ]]; return; fi
+  [[ $created < ${r#at } ]]
+}
+if jq -e --arg l "$PREFILED_LABEL" '(.labels // []) | map(.name) | index($l) != null' pr.json >/dev/null 2>&1; then
+  PREFILED=1; [[ $FPATH =~ ^proofs/ ]] && PREREQ=$(prerequisite_of)
+elif [[ $VERDICT == rejected ]] &&
+     [[ $REASON == *"has no Lean statement yet: send statements/"* || $REASON == *"a step needs its reduction merged first: wait for reductions/"* ]] &&
+     filed_before_prerequisite rejected; then
+  PREFILED=1
+fi
+if [[ $PREFILED == 1 ]]; then
+  VERDICT=rejected
+  REASON="filed before its ${PREREQ:+prerequisite \`$PREREQ\` }statement/reduction was merged; open a new pull request once it is on main"
+fi
 if [[ -n ${OMA_ORDER_TICKET:-} && ${OMA_ORDER_MODE:-off} != off ]]; then
   # Publish only the path from the existing trusted one-file and head checks.
   # A rejected submission cannot write to main; let other writers proceed.
@@ -158,6 +255,10 @@ tick lintprep
   if [ "$VERDICT" != accepted ]; then :
   elif ! trusted_lint; then
     VERDICT=rejected; REASON="lint (trusted re-check): $(python3 -I -c 'import json,os;print("; ".join(json.load(open(os.environ.get("RELINT","/tmp/relint.json")))["errors"]))')"
+  elif [[ $MODE == new ]] && filed_before_prerequisite accepted; then
+    # Opened before its statement or reduction was merged, pushed again after (#143154): checked here, at its merge turn.
+    PREFILED=1; VERDICT=rejected
+    REASON="filed before its prerequisite \`$PREREQ\` statement/reduction was merged; open a new pull request once it is on main"
   else
     POL=$(python3 -I -c 'import json,os;print(json.load(open(os.environ.get("RELINT","/tmp/relint.json")))["polarity"])')
     KIND=$(python3 -I -c 'import json,os;d=json.load(open(os.environ.get("RELINT","/tmp/relint.json")));print(d["type"] if d["type"] in ("reduction","statement") else d["kind"])')
@@ -275,6 +376,14 @@ case "$VERDICT" in
       fi
     } ;;
   rejected) printf '%s\n' "$REASON" > reason.txt   # for the merger: the submission status on the site
+    if [[ $PREFILED == 1 ]]; then
+      # Final: labelled (the decision follows the pull request, not the head), explained once, closed.
+      gh api "repos/$REPO/issues/$PR/labels" -f "labels[]=$PREFILED_LABEL" >/dev/null 2>&1 || true
+      comment "**REJECTED for good**: this proof was $REASON. A proof may be filed only once its statement (or, for a step, its reduction) is on main; pushing to this pull request does not reopen it. [Run]($RUN_URL)" || true
+      gh api -X PATCH "repos/$REPO/pulls/$PR" -f state=closed >/dev/null
+      echo "REJECTED for good (filed early): labelled $PREFILED_LABEL and closed"
+      exit 0
+    fi
     # GitHub allows about 80 comments a minute and 500 an hour (secondary rate limit, whatever the token): rejection
     # comments share one gate on the runner, one per 8 seconds. Over it, a check-proof rejection is shown by its red
     # check, and every rejection (batch ones too) shows its reason on the site (reason.txt), without a comment.
