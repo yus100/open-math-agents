@@ -1925,9 +1925,8 @@ noncomputable def idealEquiv {n : ℕ} (hs : Squarefree n) (hn : n%8=3) {v : Tri
 end TunnellToricClass
 end
 
-/-! # Wanted (piece 2): the ideal layer of ℤ[√−n], n ≡ 3 mod 8, with invertibility.
-Proved by bc-f51faa76 (class-number-class3/W2.lean in the store); the count `inv_ideal_count` and
-`ideal_norm_gcd` are in W3. -/
+/-! # The ideal layer of ℤ[√−n], n ≡ 3 mod 8, with invertibility.
+The count `inv_ideal_count` and `ideal_norm_gcd` are proved further below. -/
 
 /- TunnellIdealInverse -/
 section
@@ -2311,8 +2310,7 @@ end
 /-! # The ideal layer of ℤ[√−n], n ≡ 3 mod 8, continued: primitive Hermite forms and the count of
 invertible ideals of given norm.
 
-By bc-aa12eec6. Imports `W2` = bc-f51faa76's `class-number-class3/W2.lean` with its last theorem (the
-`sorry` stub of `inv_ideal_count`) deleted; the definitions `rcount` and `InvIdeals` there are kept.
+Uses the definitions `rcount` and `InvIdeals` of the ideal layer above.
 Main statements: `TunnellIdealHNF.isInv_iff_prim`, `TunnellIdealHNF.ideal_norm_gcd`,
 `TunnellIdealHNF.inv_ideal_count`, `TunnellRankin.primRoots_convolution`. -/
 
