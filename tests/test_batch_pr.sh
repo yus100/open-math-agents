@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # tools/batch_pr.sh against a local origin, a stub checker, a stub gh and a stub credit: who may send a batch, the
 # order of the checks (a proof with its own statement), what lands (one commit, head as second parent, accepted files
-# only), what is credited and reported, the dry run, and a prerequisite that changes on main while the batch is checked.
+# only), what is credited and reported, the dry run, a prerequisite that changes on main while the batch is checked, and
+# a tree of reductions in one batch (checked, landed and credited by depth; a rejected reduction takes its tree with it).
 set -euo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
 fx=$(mktemp -d)
@@ -33,6 +34,8 @@ export PATH="$fx/bin:$PATH"
 cat > "$fx/check.sh" <<'EOF'
 #!/usr/bin/env bash
 c=$4; f=$(git -C "$WS" diff --name-only "$c^" "$c")
+[[ -z ${CALLS:-} ]] || echo "$f" >> "$CALLS"
+[[ -n ${FAULT_ON:-} && $f == "$FAULT_ON" ]] && { echo '{"verdict":"fault","reason":"no answer"}'; exit 0; }
 if git -C "$WS" cat-file -e "HEAD:$f" 2>/dev/null; then echo '{"verdict":"rejected","reason":"already on main"}'; exit 0; fi
 if git -C "$WS" show "$c:$f" | grep -q sorry; then echo '{"verdict":"rejected","reason":"uses sorry"}'; exit 0; fi
 id=$(basename "$f" .lean); pre=""
@@ -77,6 +80,12 @@ EOF
   if [[ -n ${FRESH:-} ]]; then echo "proof of fresh" > "$fx/seed/proofs/fresh.lean"; fi
   if [[ -n ${WITH_ODD:-} ]]; then echo "odd" > "$fx/seed/notes@x|y.md"; fi
   if [[ -n ${WITH_REDUCTION:-} ]]; then echo "r" > "$fx/seed/reductions/s2.R1.lean"; echo "step" > "$fx/seed/proofs/s2.R1.H1.lean"; fi
+  if [[ -n ${WITH_TREE:-} ]]; then   # three reductions, each of a step of the one before, and a proof of a step of each
+    for id in s2.R1 s2.R1.H2.R1 s2.R1.H2.R1.H2.R1; do
+      echo "r" > "$fx/seed/reductions/$id.lean"; echo "step" > "$fx/seed/proofs/$id.H1.lean"
+    done
+    [[ -z ${TREE_SORRY:-} ]] || echo "sorry" > "$fx/seed/reductions/$TREE_SORRY.lean"
+  fi
   git -C "$fx/seed" add -A && git -C "$fx/seed" commit -qm batch
   git -C "$fx/seed" push -q "file://$fx/origin.git" "HEAD:refs/pull/7/head"
   head=$(git -C "$fx/seed" rev-parse HEAD)
@@ -352,4 +361,154 @@ run || rc=$?
 unset -f sleep; rm -f "$fx/origin.git/hooks/pre-receive"
 [[ $rc != 0 && $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" && ! -e $fx/closed ]] || fail "head moved between attempts: rc $rc"
 jq -r .body "$fx/comment.json" | grep -qF 'changed while it was checked' || fail "moved-between-attempts report"
+# 17. A tree of reductions in one batch: the reductions are checked by depth, each on top of the ones before it, and
+# land in that order (git lists reductions/s2.R1.H2.R1.H2.R1.lean before reductions/s2.R1.lean); the credit of every
+# file below the top is held until the batch is 48 hours old and then goes out parents first, so the site knows a
+# reduction before the reductions and proofs of its steps.
+tree="reductions/s2.R1.lean reductions/s2.R1.H2.R1.lean reductions/s2.R1.H2.R1.H2.R1.lean "
+WITH_TREE=1 setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main); : > "$fx/calls"
+CALLS="$fx/calls" run || fail "tree: $(tail -5 "$fx/err")"
+tip=$(git --git-dir="$fx/origin.git" rev-parse main)
+[[ $(grep '^reductions/' "$fx/calls" | tr '\n' ' ') == "$tree" ]] || fail "tree checked in the order: $(tr '\n' ' ' < "$fx/calls")"
+[[ $(git --git-dir="$fx/origin.git" diff --name-only "$main0" "$tip" | grep -c 's2\.R1') == 6 ]] || fail "tree: not every file landed"
+[[ $(git --git-dir="$fx/origin.git" log -1 --format=%b "$tip" | grep '^reductions/' | tr '\n' ' ') == "$tree" ]] || fail "tree landed out of order"
+[[ $(cut -d' ' -f2 "$fx/credits.log" | grep 's2\.R1' | tr '\n' ' ') == "reductions/s2.R1.lean " ]] || fail "tree credit at merge: $(cat "$fx/credits.log")"
+# every file below the top reduction is held until the batch's own landing is 48 hours old
+due=$(date -u -d "@$(( $(git --git-dir="$fx/origin.git" log -1 --format=%ct "$tip") + 48 * 3600 ))" +%Y-%m-%dT%H:%MZ)
+[[ $(jq -r .body "$fx/comment.json" | grep -c "s2\.R1\.H.* | merged, credit held until $due ") == 5 ]] ||
+  fail "tree: held until: $(jq -r .body "$fx/comment.json" | grep 's2\.R1')"
+rm -f "$fx/credits.log"; due_now
+WS="$fx/ws" BC="$fx/bc" HOLD_HOURS=0 bash "$fx/repo/tools/batch_pr.sh" --sweep > "$fx/out" 2> "$fx/err" || fail "tree sweep: $(tail -5 "$fx/err")"
+[[ $(cut -d' ' -f2 "$fx/credits.log" | grep 's2\.R1' | tr '\n' ' ') == "${tree#* }proofs/s2.R1.H1.lean proofs/s2.R1.H2.R1.H1.lean proofs/s2.R1.H2.R1.H2.R1.H1.lean " ]] ||
+  fail "tree held credit sent in the order: $(cut -d' ' -f2 "$fx/credits.log" | tr '\n' ' ')"
+# 18. A rejected reduction takes its tree with it: the files under it are rejected without asking the checker, the
+# rest of the batch lands.
+WITH_TREE=1 TREE_SORRY=s2.R1.H2.R1 setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main); : > "$fx/calls"
+CALLS="$fx/calls" run || fail "rejected parent: $(tail -5 "$fx/err")"
+changes=$(git --git-dir="$fx/origin.git" diff --name-only "$main0" main | grep 's2\.R1' | tr '\n' ' ')
+[[ $changes == "proofs/s2.R1.H1.lean reductions/s2.R1.lean " ]] || fail "rejected parent landed: $changes"
+! grep -q 's2\.R1\.H2\.R1\.H' "$fx/calls" || fail "the checker was asked about a file under a rejected reduction"
+body=$(jq -r .body "$fx/comment.json")
+for want in '`reductions/s2.R1.H2.R1.lean` | rejected | uses sorry' \
+            '`reductions/s2.R1.H2.R1.H2.R1.lean` | rejected | its prerequisite reductions/s2.R1.H2.R1.lean in this batch was rejected' \
+            '`proofs/s2.R1.H2.R1.H1.lean` | rejected | its prerequisite reductions/s2.R1.H2.R1.lean in this batch was rejected' \
+            '`proofs/s2.R1.H2.R1.H2.R1.H1.lean` | rejected | its prerequisite reductions/s2.R1.H2.R1.H2.R1.lean in this batch was rejected'; do
+  grep -qF -- "$want" <<< "$body" || fail "rejected parent: report lacks: $want"
+done
+# 19. After a checker fault on a reduction the files under it are not checked either, and the batch stays open.
+WITH_TREE=1 setup
+git -C "$fx/seed" checkout -q main && git -C "$fx/seed" checkout -q -b tree && git -C "$fx/seed" checkout -q batch -- reductions proofs/s2.R1.H1.lean
+git -C "$fx/seed" commit -qm tree && git -C "$fx/seed" push -q -f "file://$fx/origin.git" "HEAD:refs/pull/7/head"
+jq --arg h "$(git -C "$fx/seed" rev-parse HEAD)" '.head.sha = $h' "$fx/pr.json" > "$fx/pr2" && mv "$fx/pr2" "$fx/pr.json"
+main0=$(git --git-dir="$fx/origin.git" rev-parse main); : > "$fx/calls"
+CALLS="$fx/calls" FAULT_ON=reductions/s2.R1.lean run || fail "faulted parent: $(tail -5 "$fx/err")"
+[[ $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" && ! -e $fx/closed ]] || fail "faulted parent: main moved or the batch was closed"
+[[ $(sort -u "$fx/calls") == reductions/s2.R1.lean ]] || fail "faulted parent: the checker was asked about $(sort -u "$fx/calls" | tr '\n' ' ')"
+jq -r .body "$fx/comment.json" | grep -qF '`reductions/s2.R1.H2.R1.H2.R1.lean` | fault | its prerequisite reductions/s2.R1.H2.R1.lean in this batch could not be checked' ||
+  fail "faulted parent report"
+# 20. A reduction of the batch that main has meanwhile is rejected, and the proof of its step is, as before, checked
+# against main's and not merged with this batch.
+WITH_REDUCTION=1 setup; : > "$fx/calls"
+d=$(mktemp -d); git clone -q "file://$fx/origin.git" "$d/c"; mkdir -p "$d/c/reductions"; echo "r" > "$d/c/reductions/s2.R1.lean"
+git -C "$d/c" add -A && git -C "$d/c" commit -qm "s2.R1 from another pull request" && git -C "$d/c" push -q origin main; rm -rf "$d"
+CALLS="$fx/calls" run || fail "reduction already on main: $(tail -5 "$fx/err")"
+grep -qx proofs/s2.R1.H1.lean "$fx/calls" || fail "reduction already on main: the proof of its step was not checked"
+body=$(jq -r .body "$fx/comment.json")
+grep -qF '`reductions/s2.R1.lean` | rejected | already on main' <<< "$body" || fail "reduction already on main: reason"
+grep -qF '`proofs/s2.R1.H1.lean` | rejected | its prerequisite reductions/s2.R1.lean in this batch was not merged' <<< "$body" || fail "reduction already on main: step proof reason"
+# 21. A tree in a group of the loop: its batch lands as one commit of the push, parents first, from the saved checks.
+# A later batch from someone else with its own copy of two of the tree's reductions lands only what is its own: the
+# copies wait for the earlier batch (filing order), and the proof of a step of its copy is turned away with it, unchecked.
+WITH_TREE=1 setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main); rm -f "$fx/comment.8.json"
+git -C "$fx/seed" checkout -q -b batch8t main
+mkdir -p "$fx/seed/proofs" "$fx/seed/reductions"; echo "eight" > "$fx/seed/statements/eight.lean"; echo "step of the copy" > "$fx/seed/proofs/s2.R1.H2.R1.H2.lean"
+echo "r8" > "$fx/seed/reductions/s2.R1.lean"; echo "r8" > "$fx/seed/reductions/s2.R1.H2.R1.lean"
+git -C "$fx/seed" add -A && git -C "$fx/seed" commit -qm batch8t && git -C "$fx/seed" push -q "file://$fx/origin.git" "HEAD:refs/pull/8/head"
+head8=$(git -C "$fx/seed" rev-parse HEAD)
+jq -n --arg h "$head8" '{number: 8, state: "open", title: "[batch] eight", user: {login: "Bob"}, base: {ref: "main"}, head: {sha: $h}, html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-01T00:00:00Z", body: ""}' > "$fx/pr8.json"
+printf '7 Alice\n8 Bob\n' > "$fx/search.txt"
+printf '#!/bin/sh\nwhile read -r o n r; do [ "$r" = refs/heads/main ] || continue; c=$(cat "%s/pushes" 2>/dev/null || echo 0); echo $((c + 1)) > "%s/pushes"; done\n' "$fx" "$fx" > "$fx/origin.git/hooks/pre-receive"
+chmod +x "$fx/origin.git/hooks/pre-receive"; rm -f "$fx/pushes"; : > "$fx/calls"
+CALLS="$fx/calls" WS="$fx/ws" BC="$fx/bc" BATCH_LOOP_SECONDS=3 BATCH_IDLE_SLEEP=1 \
+  bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || fail "tree in a group: $(tail -5 "$fx/err")"
+rm -f "$fx/origin.git/hooks/pre-receive" "$fx/search.txt"
+tip=$(git --git-dir="$fx/origin.git" rev-parse main)
+[[ $(cat "$fx/pushes" 2>/dev/null) == 1 && $(git --git-dir="$fx/origin.git" rev-parse "$tip^2") == "$head8" &&
+   $(git --git-dir="$fx/origin.git" rev-parse "$tip^1^2") == "$head" && $(git --git-dir="$fx/origin.git" rev-parse "$tip^1^1") == "$main0" ]] ||
+  fail "tree in a group: $(cat "$fx/pushes" 2>/dev/null) pushes, $(git --git-dir="$fx/origin.git" log --format='%h %p %s' -3 main) // $(tail -5 "$fx/err")"
+[[ $(git --git-dir="$fx/origin.git" log -1 --format=%b "$tip^1" | grep '^reductions/' | tr '\n' ' ') == "$tree" ]] || fail "tree in a group landed out of order"
+[[ $(git --git-dir="$fx/origin.git" diff --name-only "$main0" "$tip^1" | grep -c 's2\.R1') == 6 ]] || fail "tree in a group: not every file landed"
+[[ $(git --git-dir="$fx/origin.git" show "$tip:reductions/s2.R1.H2.R1.lean") == "r" ]] || fail "the second batch's copy of a reduction replaced the first's"
+[[ $(git --git-dir="$fx/origin.git" diff --name-only "$tip^1" "$tip" | tr '\n' ' ') == "statements/eight.lean " ]] || fail "tree in a group: the second batch landed $(git --git-dir="$fx/origin.git" diff --name-only "$tip^1" "$tip" | tr '\n' ' ')"
+body=$(jq -r .body "$fx/comment.8.json")
+grep -qF '`reductions/s2.R1.H2.R1.lean` | rejected | an earlier open batch from another author (#7) has this file' <<< "$body" || fail "tree in a group: the copy's reason: $(head -9 <<< "$body")"
+grep -qF '`proofs/s2.R1.H2.R1.H2.lean` | rejected | its prerequisite reductions/s2.R1.H2.R1.lean in this batch was rejected' <<< "$body" || fail "tree in a group: the reason of the proof under the copy"
+! grep -qx proofs/s2.R1.H2.R1.H2.lean "$fx/calls" || fail "tree in a group: the checker was asked about the proof under a copy that waits"
+rm -f "$fx/credits.log"; due_now
+WS="$fx/ws" BC="$fx/bc" HOLD_HOURS=0 bash "$fx/repo/tools/batch_pr.sh" --sweep > "$fx/out" 2> "$fx/err" || fail "tree in a group, sweep: $(tail -5 "$fx/err")"
+[[ $(grep '^7 ' "$fx/credits.log" | cut -d' ' -f2 | grep 's2\.R1' | tr '\n' ' ') == "${tree#* }proofs/s2.R1.H1.lean proofs/s2.R1.H2.R1.H1.lean proofs/s2.R1.H2.R1.H2.R1.H1.lean " ]] ||
+  fail "tree in a group: held credit sent in the order: $(cut -d' ' -f1,2 "$fx/credits.log" | tr '\n' ' ')"
+git -C "$fx/seed" checkout -q batch
+# 22. Filing order inside a tree: a reduction that an earlier open pull request from someone else is waiting with is
+# left to it, and its tree with it, without a check; the rest of the batch lands.
+WITH_TREE=1 setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main); : > "$fx/calls"
+echo '{"asOf": "2099-01-01T00:00:00Z", "earliest": {"reductions/s2.R1.H2.R1.lean": {"pr": 5, "by": "Carol"}}}' > "$fx/order.json"
+CALLS="$fx/calls" run || fail "filing order in a tree: $(tail -5 "$fx/err")"
+echo '{"asOf": "2099-01-01T00:00:00Z", "earliest": {}}' > "$fx/order.json"
+changes=$(git --git-dir="$fx/origin.git" diff --name-only "$main0" main | grep 's2\.R1' | tr '\n' ' ')
+[[ $changes == "proofs/s2.R1.H1.lean reductions/s2.R1.lean " ]] || fail "filing order in a tree landed: $changes"
+! grep -q 's2\.R1\.H2\.R1' "$fx/calls" || fail "filing order in a tree: the checker was asked about $(grep 's2\.R1\.H2\.R1' "$fx/calls" | tr '\n' ' ')"
+body=$(jq -r .body "$fx/comment.json")
+for want in '`reductions/s2.R1.H2.R1.lean` | rejected | an earlier open pull request from another author (#5)' \
+            '`reductions/s2.R1.H2.R1.H2.R1.lean` | rejected | its prerequisite reductions/s2.R1.H2.R1.lean in this batch was rejected' \
+            '`proofs/s2.R1.H2.R1.H1.lean` | rejected | its prerequisite reductions/s2.R1.H2.R1.lean in this batch was rejected' \
+            '`proofs/s2.R1.H2.R1.H2.R1.H1.lean` | rejected | its prerequisite reductions/s2.R1.H2.R1.H2.R1.lean in this batch was rejected'; do
+  grep -qF -- "$want" <<< "$body" || fail "filing order in a tree: report lacks: $want"
+done
+# 23. Someone else's copy of a reduction in the middle of the tree lands on main while the batch is checked: that
+# reduction is left out and the files under it with it; the rest of the tree lands.
+WITH_TREE=1 setup
+cat > "$fx/move-tree.sh" <<EOF
+#!/usr/bin/env bash
+d=\$(mktemp -d); git clone -q "file://$fx/origin.git" "\$d/c"; mkdir -p "\$d/c/reductions"
+echo "someone else's" > "\$d/c/reductions/s2.R1.H2.R1.lean"
+git -C "\$d/c" add -A && git -C "\$d/c" commit -qm "s2.R1.H2.R1 from another pull request" && git -C "\$d/c" push -q origin main; rm -rf "\$d"
+EOF
+MOVE_MAIN_ON=proofs/s2.lean MOVE_MAIN_SCRIPT="$fx/move-tree.sh" run || fail "tree, a reduction landed meanwhile: $(tail -5 "$fx/err")"
+tip=$(git --git-dir="$fx/origin.git" rev-parse main)
+changes=$(git --git-dir="$fx/origin.git" diff --name-only "$tip^1" "$tip" | grep 's2\.R1' | tr '\n' ' ')
+[[ $changes == "proofs/s2.R1.H1.lean reductions/s2.R1.lean " ]] || fail "tree, a reduction landed meanwhile: landed $changes"
+body=$(jq -r .body "$fx/comment.json")
+for want in '`reductions/s2.R1.H2.R1.lean` | rejected | landed on main from another pull request' \
+            '`reductions/s2.R1.H2.R1.H2.R1.lean` | rejected | its prerequisite reductions/s2.R1.H2.R1.lean in this batch was not merged' \
+            '`proofs/s2.R1.H2.R1.H1.lean` | rejected | its prerequisite reductions/s2.R1.H2.R1.lean in this batch was not merged' \
+            '`proofs/s2.R1.H2.R1.H2.R1.H1.lean` | rejected | its prerequisite reductions/s2.R1.H2.R1.H2.R1.lean in this batch was not merged'; do
+  grep -qF -- "$want" <<< "$body" || fail "tree, a reduction landed meanwhile: report lacks: $want"
+done
+# 24. Two batches in one push that both carry a reduction of the tree (by hand, both from one author: the loop takes one
+# batch per author per pass, and another author's copy waits under the filing order). The second's copies are left to
+# the first's when the group lands, and the proof checked against its copy is not merged.
+WITH_TREE=1 setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main); rm -rf "$fx/comment.8.json" "$fx/bc.7" "$fx/bc.8"
+git -C "$fx/seed" checkout -q -b batch8s main
+mkdir -p "$fx/seed/proofs" "$fx/seed/reductions"; echo "eight" > "$fx/seed/statements/eight.lean"; echo "step of the copy" > "$fx/seed/proofs/s2.R1.H2.R1.H2.lean"
+echo "r8" > "$fx/seed/reductions/s2.R1.lean"; echo "r8" > "$fx/seed/reductions/s2.R1.H2.R1.lean"
+git -C "$fx/seed" add -A && git -C "$fx/seed" commit -qm batch8s && git -C "$fx/seed" push -q "file://$fx/origin.git" "HEAD:refs/pull/8/head"
+head8=$(git -C "$fx/seed" rev-parse HEAD)
+jq -n --arg h "$head8" '{number: 8, state: "open", title: "[batch] eight", user: {login: "Alice"}, base: {ref: "main"}, head: {sha: $h}, html_url: "https://github.com/o/r/pull/8", created_at: "2026-12-01T00:00:00Z", body: ""}' > "$fx/pr8.json"
+printf '7 Alice\n8 Alice\n' > "$fx/search.txt"
+for n in 7 8; do
+  rc=0; WS="$fx/ws" BC="$fx/bc.$n" BATCH_DEFER=1 bash "$fx/repo/tools/batch_pr.sh" "$n" > "$fx/out" 2> "$fx/err" || rc=$?
+  [[ $rc == 10 ]] || fail "group by hand: #$n was not checked and kept for the group (rc $rc): $(tail -3 "$fx/err")"
+done
+WS="$fx/ws" BC="$fx/bc" bash "$fx/repo/tools/batch_pr.sh" --land-group 7 8 > "$fx/out" 2> "$fx/err" || fail "group by hand: $(tail -5 "$fx/err")"
+rm -f "$fx/search.txt"
+tip=$(git --git-dir="$fx/origin.git" rev-parse main)
+[[ $(git --git-dir="$fx/origin.git" rev-parse "$tip^2") == "$head8" && $(git --git-dir="$fx/origin.git" rev-parse "$tip^1^2") == "$head" &&
+   $(git --git-dir="$fx/origin.git" rev-parse "$tip^1^1") == "$main0" ]] || fail "group by hand: $(git --git-dir="$fx/origin.git" log --format='%h %p %s' -3 main) // $(tail -5 "$fx/err")"
+[[ $(git --git-dir="$fx/origin.git" log -1 --format=%b "$tip^1" | grep '^reductions/' | tr '\n' ' ') == "$tree" ]] || fail "group by hand: the tree landed out of order"
+[[ $(git --git-dir="$fx/origin.git" diff --name-only "$tip^1" "$tip" | tr '\n' ' ') == "statements/eight.lean " ]] || fail "group by hand: the second batch landed $(git --git-dir="$fx/origin.git" diff --name-only "$tip^1" "$tip" | tr '\n' ' ')"
+body=$(jq -r .body "$fx/comment.8.json")
+grep -qF '`reductions/s2.R1.H2.R1.lean` | rejected | another batch landing in the same push has this file' <<< "$body" || fail "group by hand: the copy's reason: $(head -9 <<< "$body")"
+grep -qF '`proofs/s2.R1.H2.R1.H2.lean` | rejected | its prerequisite reductions/s2.R1.H2.R1.lean in this batch was not merged' <<< "$body" || fail "group by hand: the reason of the proof under the copy"
+git -C "$fx/seed" checkout -q batch
 echo "batch pull requests: all checks passed"
