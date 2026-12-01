@@ -36,8 +36,42 @@ log() { echo "$(date -u +%T) $*"; }
 # prepare: everything that reads git (the diff rule, the duplicate rule, the tree the check will see). Runs in the
 # worker itself, one at a time, never while main is being refreshed. Returns 0 with $W/verdict.json when that is the
 # verdict already, 1 when the sandbox must decide ($W/file names the file).
+stage_submission() {
+  local W="$1" F="$2"
+  mkdir -p "$W/root/$(dirname "$F")" &&
+    rm -f "$W/root/$F" &&
+    ln "$W/submission.lean" "$W/root/$F"
+}
+
+stage_lint_inputs() {
+  local W="$1" F="$2" paths path
+  paths=$(python3 -I "$W/root/tools/proof_checkout.py" --prerequisites "$F") || return 1
+  mkdir -p "$W/root/reductions" "$W/root/statements" || return 1
+  while IFS= read -r path; do
+    [[ -n "$path" ]] || continue
+    [[ -e "$WS/$path" || -L "$WS/$path" ]] || continue
+    cp -al -- "$WS/$path" "$W/root/$path" || return 1
+  done <<< "$paths"
+  stage_submission "$W" "$F"
+}
+
+lint_in_sandbox() {
+  local W="$1" F="$2" rc=0
+  (ulimit -v 524288 && timeout -k 5 30 bwrap --unshare-all --die-with-parent --new-session --clearenv \
+    --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/sbin /sbin --symlink usr/lib /lib --symlink usr/lib64 /lib64 \
+    --ro-bind /etc /etc --proc /proc --dev /dev --tmpfs /tmp \
+    --ro-bind "$W/root" /work/root --bind "$W/out" /work/out --chdir /work/root \
+    --setenv PATH /usr/bin:/bin --setenv HOME /tmp --setenv LANG C.UTF-8 \
+    bash tools/check.sh "$F" /work/out/lint.json --batch-lint-only) > "$W/lint.log" 2>&1 || rc=$?
+  case "$rc" in
+    0) jq -e --arg file "$F" '.ok == true and .file == $file and (.imports | type == "string")' "$W/out/lint.json" >/dev/null 2>&1 ;;
+    1) jq -e --arg file "$F" '.ok == false and .file == $file and .verdict == "rejected" and (.reason | startswith("lint: "))' "$W/out/lint.json" >/dev/null 2>&1 ;;
+    *) return 1 ;;
+  esac
+}
+
 prepare() {  # $1 work dir, $2 PR, $3 merge commit
-  local W="$1" PR="$2" M="$3" ST F
+  local W="$1" PR="$2" M="$3" ST F module
   rm -rf "$W"; mkdir -p "$W/root" "$W/out"
   # Exactly one new file under proofs/, reductions/ or statements/ (check-proof.yml, same texts).
   git -C "$WS" diff --name-status "$M^1" "$M" > "$W/diff.txt" 2>/dev/null || { echo '{"verdict":"fault","reason":"could not read the pull request diff"}' > "$W/verdict.json"; return 0; }
@@ -63,15 +97,30 @@ prepare() {  # $1 work dir, $2 PR, $3 merge commit
       return 0
     fi
   fi
-  # Stage current main only for submissions that need the sandbox. Unlink the
-  # destination before adding the submitted blob so the trusted tree stays intact.
-  if ! { cp -al "$WS/tools" "$WS/data" "$WS/reductions" "$WS/statements" "$W/root/" &&
-         mkdir -p "$W/root/$(dirname "$F")" && rm -f "$W/root/$F" &&
-         mv "$W/submission.lean" "$W/root/$F"; }; then
-    echo '{"verdict":"fault","reason":"could not prepare the trusted checker tree"}' > "$W/verdict.json"; return 0
-  fi
   printf '%s' "$F" > "$W/file"
-  return 1
+  if cp -al "$WS/tools" "$WS/data" "$W/root/"; then
+    # prepare runs synchronously. Main cannot refresh between the minimal lint
+    # view and an expansion. The sandbox sees only private hard-linked paths.
+    if [[ -n ${OMA_FC:-} ]] && grep -Fq -- --batch-lint-only "$W/root/tools/check.sh" 2>/dev/null &&
+       stage_lint_inputs "$W" "$F" && lint_in_sandbox "$W" "$F"; then
+      if jq -e '.ok == false' "$W/out/lint.json" >/dev/null && mv "$W/out/lint.json" "$W/verdict.json"; then
+        return 0
+      fi
+      if module=$(jq -er 'select(.ok == true).imports' "$W/out/lint.json") &&
+         mv "$W/out/lint.json" "$W/lint.json"; then
+        if [[ $module == Mathlib || $module == FormalConjectures.* ]]; then return 1; fi
+      else
+        rm -f "$W/lint.json"
+      fi
+    fi
+    # Merged modules retain the complete fallback tree, from the same main.
+    # The same path also handles lint setup failures and older checker scripts.
+    if rm -rf "$W/root/reductions" "$W/root/statements" &&
+       cp -al "$WS/reductions" "$WS/statements" "$W/root/" &&
+       stage_submission "$W" "$F"; then return 1; fi
+  fi
+  rm -f "$W/file"
+  echo '{"verdict":"fault","reason":"could not prepare the trusted checker tree"}' > "$W/verdict.json"; return 0
 }
 
 # Sandbox lint, compilation and axiom audit. The checker copies the read-only
@@ -79,7 +128,11 @@ prepare() {  # $1 work dir, $2 PR, $3 merge commit
 # Mathlib and the toolchain are always read-only.
 sandbox() {  # $1 work dir
   local W="$1" F FW RC; F=$(cat "$W/file"); FW="$W/up"; mkdir -p "$FW/.lake/packages"
-  local TEMPLATE_ARGS=() source name
+  local TEMPLATE_ARGS=() LINT_ARGS=() CHECK_ARGS=() source name
+  if [[ -f "$W/lint.json" ]]; then
+    LINT_ARGS=(--ro-bind "$W/lint.json" /work/lint.json)
+    CHECK_ARGS=(--batch-lint-result)
+  fi
   # A running worker refreshes its checker from main. Keep the old setup
   # available if a refresh installs a checker that predates deferred copying.
   if grep -Fq OMA_FC_TEMPLATE "$W/root/tools/check.sh"; then
@@ -120,11 +173,11 @@ sandbox() {  # $1 work dir
     --ro-bind /etc /etc --proc /proc --dev /dev --tmpfs /tmp \
     --ro-bind "$ELAN_HOME" "$ELAN_HOME" \
     --bind "$FW" "$OMA_FC" --ro-bind "$OMA_FC/.lake/packages" "$OMA_FC/.lake/packages" \
-    "${TEMPLATE_ARGS[@]}" \
+    "${TEMPLATE_ARGS[@]}" "${LINT_ARGS[@]}" \
     --ro-bind "$W/root" /work/root --bind "$W/out" /work/out --chdir /work/root \
     --setenv PATH "$ELAN_HOME/bin:/usr/bin:/bin" --setenv HOME /tmp --setenv LANG C.UTF-8 \
     --setenv ELAN_HOME "$ELAN_HOME" --setenv OMA_FC "$OMA_FC" \
-    bash tools/check.sh "$F" /work/out/verdict.json > "$W/sandbox.log" 2>&1
+    bash tools/check.sh "$F" /work/out/verdict.json "${CHECK_ARGS[@]}" > "$W/sandbox.log" 2>&1
   RC=$?
   if [ -s "$W/out/verdict.json" ]; then cp "$W/out/verdict.json" "$W/verdict.json"
   elif [ "$RC" = 137 ] && [ "${#CAP[@]}" -gt 0 ]; then printf '{"verdict":"fault","reason":"checker produced no verdict: out of memory (over %s)"}' "$CHECK_MEM" > "$W/verdict.json"
@@ -196,8 +249,15 @@ PY
     local T; T=$(( $(cat "$BC/tries.$PR.$H" 2>/dev/null || echo 0) + 1 )); echo "$T" > "$BC/tries.$PR.$H"
     if [ "$T" -lt 3 ]; then log "#$PR ${H:0:10}: fault (attempt $T), retried later: $(printf '%s' "$OUT" | head -c 300)"; return 0; fi
   fi
+  local finished; finished=$(date -u +%s)
   printf '%s\n' "$OUT" >> "$BC/verdicts.jsonl"
-  printf '%s\t%s\t%s\n' "$PR" "$H" "$(date -u +%s)" >> "$BC/done.tsv"; RECORDED=1
+  printf '%s\t%s\t%s\n' "$PR" "$H" "$finished" >> "$BC/done.tsv"; RECORDED=1
+  if [[ $V == accepted && -s "$W/file" ]]; then
+    local file; file=$(<"$W/file")
+    if [[ $file == proofs/* ]]; then
+      printf '%s\t%s\t%s\t%s\n' "$PR" "$H" "$finished" "$file" >> "$BC/recent-accepts.tsv"
+    fi
+  fi
   log "#$PR ${H:0:10}: $V $(printf '%s' "$OUT" | python3 -I -c 'import json,sys;print(json.load(sys.stdin)["reason"][:120])')"
 }
 
@@ -410,20 +470,33 @@ def rows(name, k):
     return [l.rstrip("\n").split("\t") if "\t" in l else l.split() for l in open(path) if len(l.split()) >= k]
 meta = {r[0]: r for r in rows("meta.tsv", 4)}
 recheck = {tuple(r[:3]) for r in rows("recheck.tsv", 3)}
+recheck_heads = {tuple(r[:2]) for r in recheck}
 done = {(r[0], r[1]) for r in rows("done.tsv", 2) if tuple(r[:3]) not in recheck}
-done.update((r[0], r[1]) for name in ("rej.tsv", "reviewed.tsv") for r in rows(name, 2))
+reviewed = {(r[0], r[1]) for r in rows("reviewed.tsv", 2)}
+done.update(reviewed)
+done.update((r[0], r[1]) for r in rows("rej.tsv", 2))
 running = {r[0] for r in rows("running.txt", 1)}
 deferred = {tuple(r[:2]) for r in rows("deferred.tsv", 2)}
+now = int(time.time())
+recent = {(p, h, path) for p, h, ts, path, *_ in rows("recent-accepts.tsv", 4)
+          if len(ts) == 10 and ts.isascii() and ts.isdecimal() and 0 <= now - int(ts) < 600}
 groups = {}
+waiting = {}
 for p, h, m in rows("open.txt", 3):
     d = meta.get(m)
-    if not d or d[1] != h or d[5] != "1" or (p, h) in done:
-        continue   # not described yet, merge ref older than the head, no submission, or already answered
+    if not d or d[1] != h or d[5] != "1":
+        continue   # not described yet, merge ref older than the head, or no submission
     key = d[4] if d[3] == "1" else "#" + p
+    if (p, h) in done:
+        if (p, h, key) in recent and (p, h) not in reviewed:
+            pr = int(p)
+            waiting[key] = min(pr, waiting.get(key, pr))
+        continue
     if zlib.crc32(key.encode()) % shards != shard:
         continue
     groups.setdefault(key, []).append((int(p), h, m, int(d[2])))
 cands = []
+sibling_wait = set()
 for key, items in groups.items():
     if any(str(i[0]) in running for i in items):
         continue   # one check per file at a time
@@ -432,6 +505,8 @@ for key, items in groups.items():
     if (str(p), h) in deferred:
         continue   # an uncertain first filing still holds its place
     cands.append((max(i[3] for i in items), p, h, m))
+    if key in waiting and waiting[key] < p:
+        sibling_wait.add(p)
 def settled(pool):
     # Heads committed 15 minutes before the census: check-proof has had time to answer them, and the census lists
     # its answers (rej.tsv), so what is left among them has no verdict at all. A newer head is usually one that
@@ -447,20 +522,25 @@ if cands:
     # One pick in three: the group with the freshest head (a new submission answered in minutes); one in three: the
     # freshest among heads the census could already see; one in three: the oldest pull request (filing order).
     c = min(cands, key=lambda c: c[1]) if n % 3 == 2 else max(settled(cands) if n % 3 == 1 else cands, key=lambda c: (c[0], -c[1]))
-    # On fresh turns only, prefer an eligible file whose first filing still needs a check.
-    # A queued result is a scheduling hint. Keep the oldest turn and the all-green fallback.
-    if n % 3 != 2 and shards == 64 and 32 <= shard < 40:
+    # Prefer fresh work on another file while a result waits for the merger.
+    # Preserve the oldest turn, explicit recovery, and the fallback when every
+    # remaining file is waiting. Hints never change verdicts or filing order.
+    if n % 3 != 2:
         try:
             with open(os.path.join(os.environ.get("BATCH_CENSUS", "/mnt/oma/census"), "green-queue.tsv")) as source:
-                age = time.time() - int(source.readline())
+                age = now - int(source.readline())
                 green = {tuple(line.split()) for line in source} if 0 <= age < 7200 else set()
         except (OSError, ValueError):
             green = set()
-        if (str(c[1]), c[2]) in green:
-            unchecked = (item for item in cands if (str(item[1]), item[2]) not in green)
-            preferred = max(unchecked, key=lambda item: (item[0], -item[1]), default=c)
+        def awaiting_merge(item):
+            _, pr, head, _ = item
+            revision = str(pr), head
+            return revision not in recheck_heads and (revision in green or pr in sibling_wait)
+        if awaiting_merge(c):
+            preferred = max((item for item in cands if not awaiting_merge(item)),
+                            key=lambda item: (item[0], -item[1]), default=c)
             if preferred != c:
-                print(f"batch: chose unchecked PR #{preferred[1]} while #{c[1]} waits for the merger", file=sys.stderr)
+                print(f"batch: chose PR #{preferred[1]} while #{c[1]} or an older proof for its file waits for the merger", file=sys.stderr)
             c = preferred
     print(c[1], c[2], c[3])
 PY
@@ -533,9 +613,62 @@ gap_head_eligible() {  # PR number, exact head
   ' <<< "$response" > /dev/null
 }
 
+early_inputs() {  # Accepted standalone proofs only. Merged library inputs can change while the census runs.
+  local W="$1" project trusted lint
+  jq -e '.ok and .type == "proof" and (.imports == "Mathlib" or (.imports | startswith("FormalConjectures.")))' \
+    "$W/lint.json" >/dev/null 2>&1 || return 1
+  project=$(git -C "$OMA_FC" rev-parse HEAD) || return 1
+  trusted=$(git -C "$WS" rev-parse HEAD:tools HEAD:data) || return 1
+  lint=$(git -C "$WS" hash-object "$W/lint.json") || return 1
+  printf '%s\n' "$project" "$trusted" "$lint" | git -C "$WS" hash-object --stdin
+}
+
+early_check() {  # seed directory, provisional output directory
+  local seed="$1" output="$2" W="$BC/provisional" P H M F key
+  [[ $SHARD == 0 ]] || return 1
+  mkdir -p "$output" || return 1
+  touch "$BC/meta.tsv" || return 1
+  read_open_refs || return 1
+  python3 -I "$WS/tools/batch_routes.py" early "$seed" "$BC/open.txt" "$WS/data/catalog.json" "$SHARDS" \
+    > "$BC/early.txt" || return 1
+  cut -d' ' -f1-3 "$BC/early.txt" > "$BC/new.txt" || return 1
+  describe_pending
+  log "early shard 0: checking up to $(wc -l < "$BC/early.txt") candidates"
+  while read -r P H M F; do
+    if past_deadline; then break; fi
+    # A previous route only suggests a candidate. The fetched merge and its
+    # complete local diff must agree before any check is started.
+    awk -F '\t' -v m="$M" -v h="$H" -v f="$F" \
+      '$1 == m && $2 == h && $4 == 1 && $5 == f && $6 == 1 {found=1} END {exit !found}' "$BC/meta.tsv" || continue
+    if prepare "$W" "$P" "$M"; then continue; fi
+    key=$(early_inputs "$W") || continue
+    log "early shard 0: starting #$P ${H:0:10}"
+    sandbox "$W"
+    if jq -e --arg head "$H" --arg merge "$M" --arg inputs "$key" --arg file "$F" \
+         'select(.verdict == "accepted" and .ok and .file == $file) | {head: $head, merge: $merge, inputs: $inputs, result: .}' \
+         "$W/verdict.json" > "$W/provisional.json" && mv "$W/provisional.json" "$output/$P.json"; then
+      log "early shard 0: saved provisional acceptance for #$P ${H:0:10}"
+    fi
+  done < "$BC/early.txt"
+}
+
+reuse_early_check() {  # work dir, PR, head, merge, whether census history is partial
+  local W="$1" P="$2" H="$3" M="$4" key
+  local receipt="${BATCH_EARLY_RESULTS:-/mnt/oma/early-results}/$P.json"
+  [[ $SHARD == 0 && -f "$receipt" ]] || return 1
+  key=$(early_inputs "$W") || return 1
+  jq -e --arg head "$H" --arg merge "$M" --arg inputs "$key" --arg file "$(<"$W/file")" \
+    'select(.head == $head and .merge == $merge and .inputs == $inputs and
+            .result.verdict == "accepted" and .result.ok == true and .result.file == $file) | .result' \
+    "$receipt" > "$W/early.json" 2>/dev/null || return 1
+  if (( $5 )) && ! gap_head_eligible "$P" "$H"; then return 1; fi
+  mv "$W/early.json" "$W/verdict.json" || return 1
+  log "early shard 0: reused acceptance for #$P ${H:0:10}"
+}
+
 worker() {
   declare -A LANE_ITEM=() LANE_PID=() LANE_T0=()
-  local LAST_MAIN=0 LAST_REFS=0 EXTRA_UNTIL=0 L PICKS=0 active occupied
+  local LAST_MAIN=0 LAST_MAIN_ATTEMPT=0 LAST_REFS=0 EXTRA_UNTIL=0 L PICKS=0 active occupied
   local receipt_refresh_at=0 degraded=0 probes_left=0
   if [[ -e "${BATCH_CENSUS:-/mnt/oma/census}/rejection-gaps.tsv" ]]; then
     degraded=1
@@ -594,8 +727,9 @@ worker() {
       if (( occupied == LANES )) && extra_lane_ready "$NOW"; then limit=3
       else sleep 2; continue; fi
     fi
-    # main as it is now, at most every 2 minutes, only while no check is being prepared (they read it)
-    if [ $(( NOW - LAST_MAIN )) -ge 120 ]; then
+    # Space periodic attempts even when Git fails. LAST_MAIN tracks successful refreshes for extra lanes.
+    if (( NOW - LAST_MAIN >= 120 && NOW - LAST_MAIN_ATTEMPT >= 120 )); then
+      LAST_MAIN_ATTEMPT=$NOW
       refresh_worker_main || true
     fi
     # open pull requests (GitHub keeps refs/pull/<n>/merge only while a pull request is open and mergeable), at most
@@ -629,6 +763,13 @@ worker() {
     if prepare "$BC/w$L" "$P" "$M"; then
       record "$BC/w$L" "$P" "$M" "$H"
       log "#$P decided before compiling"; unset "LANE_ITEM[$L]" "LANE_T0[$L]"; continue
+    fi
+    # Selection used the current census, complete local diffs and the normal
+    # filing order. The provisional artifact cannot add new picks or receipts.
+    if reuse_early_check "$BC/w$L" "$P" "$H" "$M" "$degraded"; then
+      record "$BC/w$L" "$P" "$M" "$H"
+      unset "LANE_ITEM[$L]" "LANE_T0[$L]"
+      continue
     fi
     if (( limit > LANES )) && ! extra_lane_ready "$(date -u +%s)"; then
       unset "LANE_ITEM[$L]" "LANE_T0[$L]"; continue
@@ -728,9 +869,10 @@ once() {  # $1 PR
 
 case "$CMD" in
   worker) worker ;;
+  early) early_check "$2" "$3" ;;
   discover) discover "$2" "$3" "$4" "$5" ;;
   once) once "${2:?pull request number}" ;;
   publish) publish ;;
   stop) stop ;;
-  *) echo "usage: batch_check.sh worker|publish|stop|once <pr>" >&2; exit 2 ;;
+  *) echo "usage: batch_check.sh worker|early <seed> <output>|publish|stop|once <pr>" >&2; exit 2 ;;
 esac
