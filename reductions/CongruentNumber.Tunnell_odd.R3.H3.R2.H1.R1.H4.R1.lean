@@ -14,9 +14,14 @@ This file merges the odd counterparts of several consecutive reductions of the e
 (the tree under CongruentNumber.Tunnell_even.R1) into one step: the intermediate statements are
 proved here from the hypotheses below, with the original arguments.
 
-Several statements of the argument are carried by one hypothesis where they are needed together; each such
-hypothesis is equivalent to the conjunction of the statements it replaces, and the lemmas `provider` and
-`consumer` in the `B` namespaces below prove the equivalence in both directions.
+How the file is laid out. `H1` and `H3` are conjunctions of two statements each. `H4` carries two statements
+of the argument in one hypothesis: `B4.consumer` derives the first of them (`St.S7`) from it, and `G1.I1.step`
+applies `H4` itself where the second is needed.
+
+Statements that occur more than once are stated once, in the namespace `St`, in the form `∃ B : Prop, B = …`,
+and used as `St.Sk.choose` with `St.Sk.choose_spec`. `St.SA` and `St.CA` are the hypothesis and the conclusion
+of `G1.I1.step`, stated in the same way as predicates of the tower of fields `A`. The block `G2` proves `St.S3`
+from the hypotheses; the block `G1` proves the target from `St.S3`.
 -/
 
 namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1
@@ -134,96 +139,12 @@ open WeierstrassCurve.Affine.Point (map)
 open scoped Classical NumberField
 set_option maxHeartbeats 4000000 in
 def H4 : Prop :=
-  ∀(n p r:ℕ)(q:GaussianInt),0<n→p.Prime→p≠2→q.norm.natAbs=p→let K:=ℚ⟮I⟯;let Ω:=algebraicClosure K ℂ;∀[NumberField K](D T:IntermediateField K Ω)[NumberField D],IsAbelianGalois K D→∀i:K,(i:ℂ)=I→let W:WeierstrassCurve K:=⟨0,0,0,-n^2,0⟩;let cm(F:Type)[Field F][Algebra K F](m:ℕ)(a:GaussianInt)(x y:F):=let pt x y h:(W⁄F).Point:=.some x y h;fun P=>∃h l,let Z:=pt x y h;(m=0∨addOrderOf Z=m)∧a.re•Z+a.im•pt (-x) (algebraMap K F i*y) l=P;∀(s t:D)(P:(W⁄K).Point),cm D (p^r) (q^r) s t 0→(P≠0→∃(N:IntermediateField D Ω)(_:NumberField N),IsGalois K N∧IsAbelianGalois D N∧finrank D N∣p^r∧∃u b:N,adjoin D {u,b}=⊤∧cm N 0 (q^r) u b (map (ofId K N) P)∧∃Q,cm N 0 (q^r) u b (map (ofId D N) Q))∧(r≠0→∀h:T≤D,letI:Algebra T D:=(inclusion h).toAlgebra;∀[NumberField T](N:IntermediateField D Ω)[NumberField N],IsGalois K N→IsAbelianGalois D N→let H(F:Type)[Field F]:=HeightOneSpectrum (𝓞 F);∀(a:H K)(w:H T)(v:H D)(j:H N),(∀s≠w,¬s.asIdeal.LiesOver a.asIdeal)→(∀s≠v,¬s.asIdeal.LiesOver a.asIdeal)→j.asIdeal.LiesOver v.asIdeal→let k:=a.adicCompletion K;let L:=w.adicCompletion T;let C:=v.adicCompletion D;let E:=j.adicCompletion N;∀(x y:T)(u b:N),cm T p q x y 0→cm N 0 (q^r) u b (map (ofId K N) P)→adjoin K {s,t}=⊤→adjoin D {u,b}=⊤→finrank K D=(p^r).totient→(∀g:k→+*E,Continuous g→(∀z:K,g z=algebraMap K N z)→letI:=g.toAlgebra;¬IsAbelianGalois k E)→∃(f:L→+*C)(g:C→+*E),letI:=f.toAlgebra;letI:=g.toAlgebra;Continuous g∧(∀z:D,g z=algebraMap D N z)∧Continuous f∧(∀z:T,f z=algebraMap T D z)∧∃(d:L≃+*L)(μ:C≃+*C)(σ:Gal(C/L))(k:ℕ)(κ:Gal(E/C)→*Multiplicative (ZMod p)),orderOf (k:ZMod p)=p-1∧(∃h:(⟨0,0,0,-n^2,0⟩:WeierstrassCurve L).toAffine.Nonsingular x y,d (-x/y)=match k•Point.some _ _ h with|.zero=>0|.some U V _=>-U/V)∧(∀z,Valued.v (d z)=Valued.v z)∧(∀b:K,d (algebraMap K T b)=algebraMap K T b)∧μ∘f=f∘d∧(∀b:Gal(C/L),Commute μ b.toRingEquiv)∧zpowers σ=⊤∧Surjective κ∧∀(a:C≃+*C)(l:ZMod p),(a=μ∧l=k∨a=σ.toRingEquiv∧l=1)→(∀z,Valued.v (a z)=Valued.v z)∧∃s:E≃+*E,s∘g=g∘a∧∀b c:Gal(E/C),s∘b=c∘s→(κ c).toAdd=l*(κ b).toAdd)
+  ∀(n p r:ℕ)(q:GaussianInt),0<n→p.Prime→p≠2→q.norm.natAbs=p→let K:=ℚ⟮I⟯;let Ω:=algebraicClosure K ℂ;∀[NumberField K](D T:IntermediateField K Ω)[NumberField D],IsAbelianGalois K D→∀i:K,(i:ℂ)=I→let W:WeierstrassCurve K:=⟨0,0,0,-n^2,0⟩;let cm(F:Type)[Field F][Algebra K F](m:ℕ)(a:GaussianInt)(x y:F):=let pt x y h:(W⁄F).Point:=.some x y h;fun P=>∃h l,let Z:=pt x y h;(m=0∨addOrderOf Z=m)∧a.re•Z+a.im•pt (-x) (algebraMap K F i*y) l=P;∀(s t:D)(P:(W⁄K).Point),cm D (p^r) (q^r) s t 0→(P≠0→∃(N:IntermediateField D Ω)(_:NumberField N),IsGalois K N∧IsAbelianGalois D N∧finrank D N∣p^r∧∃u b:N,adjoin D {u,b}=⊤∧cm N 0 (q^r) u b (map (ofId K N) P)∧∃Q,cm N 0 (q^r) u b (map (ofId D N) Q))∧(r≠0→∀h:T≤D,letI:Algebra T D:=(inclusion h).toAlgebra;∀[NumberField T](N:IntermediateField D Ω)[NumberField N],IsGalois K N→IsAbelianGalois D N→let H(F:Type)[Field F]:=HeightOneSpectrum (𝓞 F);∀(a:H K)(w:H T)(v:H D)(j:H N),(∀s≠w,¬s.asIdeal.LiesOver a.asIdeal)→(∀s≠v,¬s.asIdeal.LiesOver a.asIdeal)→j.asIdeal.LiesOver v.asIdeal→let k:=a.adicCompletion K;let L:=w.adicCompletion T;let C:=v.adicCompletion D;let E:=j.adicCompletion N;∀(x y:T)(u b:N),cm T p q x y 0→cm N 0 (q^r) u b (map (ofId K N) P)→adjoin K {s,t}=⊤→adjoin D {u,b}=⊤→finrank K D=(p^r).totient→(∀g:k→+*E,Continuous g→(∀z:K,g z=algebraMap K N z)→letI:=g.toAlgebra;¬IsAbelianGalois k E)→∃(f:L→+*C)(g:C→+*E),letI:=f.toAlgebra;letI:=g.toAlgebra;Continuous g∧(∀z:D,g z=algebraMap D N z)∧Continuous f∧(∀z:T,f z=algebraMap T D z)∧∃(d:L≃+*L)(μ:C≃+*C)(σ:Gal(C/L))(k:ℕ)(κ:Gal(E/C)→*Multiplicative (ZMod p)),orderOf (k:ZMod p)=p-1∧(let V:=(⟨0,0,0,-n^2,0⟩:WeierstrassCurve L).toAffine;∃h:V.Nonsingular x y,d (-x/y)=match(k•Point.some _ _ h:V.Point)with|.zero=>0|.some U V _=>-U/V)∧(∀z,Valued.v (d z)=Valued.v z)∧(∀b:K,d (algebraMap K T b)=algebraMap K T b)∧μ∘f=f∘d∧(∀b:Gal(C/L),Commute μ b.toRingEquiv)∧zpowers σ=⊤∧Surjective κ∧∀(a:C≃+*C)(l:ZMod p),(a=μ∧l=k∨a=σ.toRingEquiv∧l=1)→(∀z,Valued.v (a z)=Valued.v z)∧∃s:E≃+*E,s∘g=g∘a∧∀b c:Gal(E/C),s∘b=c∘s→(κ c).toAdd=l*(κ b).toAdd)
 
 end
 end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1
 
 namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St
-
-set_option maxHeartbeats 4000000 in
-theorem S1 : ∃ B : Prop, B = (set_option maxHeartbeats 4000000 in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Set hiding inclusion in open _root_.MeasureTheory _root_.Complex _root_.NumberField _root_.IsDedekindDomain _root_.IntermediateField _root_.IsLocalRing _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in (
-  (
-∀(D N:Type)[Field D][Field N][NumberField D][NumberField N][Algebra D N][FiniteDimensional D N][IsGalois D N][DecidableEq D][DecidableEq N]
-    (n p r:ℕ)(q:GaussianInt)(i:𝓞 D),p.Prime→¬p∣2*n→q.norm.natAbs=p→i^2= -1→
-    let W:WeierstrassCurve D:=⟨0,0,0,-(n:D)^2,0⟩;let V:=(W.baseChange N).toAffine;let a:=q^r
-    ∀(x y:N)(h:V.Nonsingular x y)(l:V.Nonsingular (-x) (algebraMap D N i*y))(P:(W.baseChange D).toAffine.Point),
-    adjoin D {x,y}=⊤→a.re•(Point.some x y h)+a.im•(.some (-x) _ l)=Point.baseChange (W':=W.toAffine) D N P→
-    (∃P':(W.baseChange D).toAffine.Point,p^r•(Point.some x y h)=Point.baseChange (W':=W.toAffine) D N P')∧
-    ∀(v:HeightOneSpectrum (𝓞 D))(w:HeightOneSpectrum (𝓞 N)),(p:𝓞 D)∈v.asIdeal→(q.re:𝓞 D)+(q.im:𝓞 D)*i∉v.asIdeal→
-      w.asIdeal.LiesOver v.asIdeal→w.asIdeal.ramificationIdx (𝓞 D)=1
-))) := ⟨_, rfl⟩
-
-set_option maxHeartbeats 4000000 in
-theorem S2 : ∃ B : Prop, B = (set_option maxHeartbeats 4000000 in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Set hiding inclusion in open _root_.MeasureTheory _root_.Complex _root_.NumberField _root_.IsDedekindDomain _root_.IntermediateField _root_.IsLocalRing _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in (
-  (
-∀(n p r:ℕ)(q:GaussianInt),0<n→p.Prime→p≠2→ r≠0→q.norm.natAbs=p→
-let K:=ℚ⟮I⟯;let Ω:=algebraicClosure K ℂ
-∀[NumberField K](T D:IntermediateField K Ω)(h:T≤D),letI:Algebra T D:=(inclusion h).toAlgebra
-∀[NumberField T][NumberField D](N:IntermediateField D Ω)[NumberField N][Algebra K N][IsScalarTower K D N][IsScalarTower K K N],IsAbelianGalois K D→IsGalois K N→IsAbelianGalois D N→
-∀(a:HeightOneSpectrum (𝓞 K))(w:HeightOneSpectrum (𝓞 T))(v:HeightOneSpectrum (𝓞 D))(j:HeightOneSpectrum (𝓞 N)),(∀s≠w,¬s.asIdeal.LiesOver a.asIdeal)→(∀s≠v,¬s.asIdeal.LiesOver a.asIdeal)→j.asIdeal.LiesOver v.asIdeal→
-let k:=a.adicCompletion K;let L:=w.adicCompletion T;let C:=v.adicCompletion D;let E:=j.adicCompletion N
-let W:WeierstrassCurve K:=⟨0,0,0,-(n:K)^2,0⟩;∀i:K,(i:ℂ)=I→
-let cm (F:Type)[Field F][Algebra K F](m:ℕ)(a:GaussianInt)(x y:F):=let V:=(W.baseChange F).toAffine;let pt:=@Point.some F _ V;fun P:V.Point=>∃h l,let Z:=pt x y h;(m=0∨addOrderOf Z=m)∧a.re•Z+a.im•pt (-x) (algebraMap K F i*y) l=P
-∀(x y:T)(s t:D)(u b:N)(P:(W.baseChange K).toAffine.Point),cm T p q x y 0→cm D (p^r) (q^r) s t 0→cm N 0 (q^r) u b (Point.map (ofId K N) P)→adjoin K {s,t}=⊤→adjoin D {u,b}=⊤→finrank K D=(p^r).totient→
-(∀g:k→+*E,Continuous g→(∀z:K,g (z:k)=(algebraMap K N z:E))→letI:=g.toAlgebra;¬IsAbelianGalois k E)→
-∃(f:L→+*C)(g:C→+*E),letI:=f.toAlgebra;letI:=g.toAlgebra
-Continuous g∧(∀z:D,g (z:C)=(algebraMap D N z:E))∧
-Continuous f∧(∀z:T,f (z:L)=(algebraMap T D z:C))∧
-let k₀:=ZMod p
-∃(d:L≃+*L)(μ:C≃+*C)(σ:Gal(C/L))(k:ℕ)(κ:Gal(E/C)→*Multiplicative k₀),orderOf (k:k₀)=p-1∧
-(∃h:(⟨0,0,0,-(n:L)^2,0⟩:WeierstrassCurve L).toAffine.Nonsingular (x:L) y,d (-(x:L)/y)=match k•(Point.some _ _ h) with | .zero=>0 | .some U V _=> -U/V)∧
-(∀z,Valued.v (d z)=Valued.v z)∧(∀b:K,d (algebraMap K T b:L)=algebraMap K T b)∧(μ∘f=f∘d)∧(∀b:Gal(C/L),Commute μ b.toRingEquiv)∧
-zpowers σ=⊤∧Surjective κ∧
-∀(a:C≃+*C)(l:k₀),(a=μ∧l=k∨a=σ.toRingEquiv∧l=1)→(∀z,Valued.v (a z)=Valued.v z)∧∃s:E≃+*E,(s∘g=g∘a)∧∀b c:Gal(E/C),(s∘b=c∘s)→(κ c).toAdd=l*(κ b).toAdd
-))) := ⟨_, rfl⟩
-
-set_option maxHeartbeats 4000000 in
-theorem S3 : ∃ B : Prop, B = (set_option maxHeartbeats 4000000 in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Set hiding inclusion in open _root_.MeasureTheory _root_.Complex _root_.NumberField _root_.IsDedekindDomain _root_.IntermediateField _root_.IsLocalRing _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in (
-  (
-∀n:ℕ,0<n→∀M:PeriodPair,M.ω₁=((∫x in Ioi (n:ℝ),(Real.sqrt (x^3-(n:ℝ)^2*x))⁻¹):ℝ)→M.ω₂=I*M.ω₁→
-(∃P:(⟨0,0,0,-(n:ℚ)^2,0⟩:WeierstrassCurve ℚ).toAffine.Point,¬IsOfFinAddOrder P)→
-∀p:ℕ,p.Prime→p%4=1→¬p∣2*n→∀q:GaussianInt,q.norm.natAbs=p→
-let K:=ℚ⟮I⟯;let Ω:=algebraicClosure K ℂ;let A(r:ℕ):=(let s:=M.ω₁/(q:ℂ)^r;(adjoin K {M.weierstrassP s,M.derivWeierstrassP s/2}).comap Ω.val);let T:=A 1
-∃hK:NumberField K,letI:=hK
-∀[NumberField T](w:HeightOneSpectrum (𝓞 T))(z:𝓞 T),z∈w.asIdeal→(((z:T):Ω):ℂ)=(q:ℂ)→
-let W (B:Type)[Field B]:WeierstrassCurve B:=⟨0,0,0,-(n:B)^2,0⟩
-∃(i:K)(a:HeightOneSpectrum (𝓞 K)),(i:ℂ)=I∧(∀s≠w,¬s.asIdeal.LiesOver a.asIdeal)∧
-let cm (B F:Type)[Field B][Field F][Algebra B F](i:B)(m:ℕ)(a:GaussianInt)(x y:F):=let V:=((W B).baseChange F).toAffine;let pt:=@Point.some F _ V;fun P:V.Point=>∃h l,let Z:=pt x y h;(m=0∨addOrderOf Z=m)∧a.re•Z+a.im•pt (-x) (algebraMap B F i*y) l=P
-∃x y:T,cm K T i p q x y 0∧
-(let O:=w.adicCompletionIntegers T;let L:=w.adicCompletion T;∃τ:O,(τ:L)=(-x/y:T)∧maximalIdeal O=Ideal.span {τ}∧1<Valued.v (x:L))∧
-∃(r:ℕ)(h:T≤A (r+1)),let D:=A (r+1);letI:Algebra T D:=(inclusion h).toAlgebra
-∃hD:NumberField D,letI:=hD
-∃(v:HeightOneSpectrum (𝓞 D))(N:IntermediateField D Ω)(hN:NumberField N),letI:=hN
-∃al:Algebra K N,letI:=al;∃t:IsScalarTower K K N,letI:=t;IsScalarTower K D N∧IsAbelianGalois K D∧IsGalois K N∧IsAbelianGalois D N∧
-(∀s≠v,¬s.asIdeal.LiesOver a.asIdeal)∧
-let m:=r+1;
-finrank K D=(p^m).totient∧finrank D N∣p^m∧
-∃iD:𝓞 D,(iD:D)=algebraMap K D i∧(∀s≠v,(q.re:𝓞 D)+(q.im:𝓞 D)*iD∉s.asIdeal)∧
-(∃s t:D,adjoin K {s,t}=⊤∧cm K D i (p^m) (q^m) s t 0)∧
-(∃(u b:N)(P:((W K).baseChange K).toAffine.Point),adjoin D {u,b}=⊤∧cm K N i 0 (q^m) u b (Point.map (ofId K N) P)∧∃Q:((W D).baseChange D).toAffine.Point,cm D N (iD:D) 0 (q^m) u b (Point.map (ofId D N) Q))∧
-∀j:HeightOneSpectrum (𝓞 N),j.asIdeal.LiesOver v.asIdeal→let k:=a.adicCompletion K;let E:=j.adicCompletion N
-∀g:k→+*E,Continuous g→(∀z:K,g (z:k)=(algebraMap K N z:E))→letI:=g.toAlgebra;¬IsAbelianGalois k E
-))) := ⟨_, rfl⟩
-
-set_option maxHeartbeats 4000000 in
-theorem S4 : ∃ B : Prop, B = (set_option maxHeartbeats 4000000 in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Set hiding inclusion in open _root_.MeasureTheory _root_.Complex _root_.NumberField _root_.IsDedekindDomain _root_.IntermediateField _root_.IsLocalRing _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in (
-  (
-∀(D:Type)[Field D][NumberField D](w:HeightOneSpectrum (𝓞 D))(k:ℕ),
-  let O:=w.adicCompletionIntegers D;let L:=w.adicCompletion D
-  ∀[DecidableEq L](U:WeierstrassCurve O)(W:WeierstrassCurve L)[W.IsElliptic],
-  U.map (algebraMap O L)=W → ∀(x y:L)(h:W.toAffine.Nonsingular x y)(t:O)(δ:O≃+*O),
-  1<Valued.v x → (t:L)= -x/y → maximalIdeal O=Ideal.span {t} →
-  let par (P:W.toAffine.Point):L:=match P with | .zero=>0 | .some a b _=> -a/b
-  ((δ t:O):L)=par (k•(Point.some x y h)) → δ t-k*t∈maximalIdeal O^2
-) ∧
-  (
-∀(T D:Type)[Field T][Field D][NumberField T][NumberField D][Algebra T D][IsAbelianGalois T D]
-  (w:HeightOneSpectrum (𝓞 T))(v:HeightOneSpectrum (𝓞 D)),v.asIdeal.LiesOver w.asIdeal→
-  let L:=w.adicCompletion T;let C:=v.adicCompletion D
-  ∀f:L→+*C,Continuous f→(∀z:T,f (z:L)=(algebraMap T D z:C))→letI:=f.toAlgebra
-  FiniteDimensional L C∧IsAbelianGalois L C∧((∀s≠v,¬s.asIdeal.LiesOver w.asIdeal)→∀z:D,Algebra.norm L (z:C)=(Algebra.norm T z:L))
-))) := ⟨_, rfl⟩
 
 set_option maxHeartbeats 4000000 in
 theorem S5 : ∃ B : Prop, B = (set_option maxHeartbeats 2700000 in open _root_.Set hiding inclusion in open _root_.Module _root_.Function _root_.Complex _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.MeasureTheory _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in (
@@ -271,7 +192,307 @@ theorem S7 : ∃ B : Prop, B = (set_option maxHeartbeats 2700000 in open _root_.
   ∃u b:N,adjoin D {u,b}=⊤∧cm K N i u b (Point.map (Algebra.ofId K N) P)∧
     ∃Q:((W D).baseChange D).toAffine.Point,cm D N (algebraMap K D i) u b (Point.map (Algebra.ofId D N) Q))) := ⟨_, rfl⟩
 
+set_option maxHeartbeats 4000000 in
+theorem S3 : ∃ B : Prop, B = (set_option maxHeartbeats 4000000 in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Set hiding inclusion in open _root_.MeasureTheory _root_.Complex _root_.NumberField _root_.IsDedekindDomain _root_.IntermediateField _root_.IsLocalRing _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in (
+  (
+∀n:ℕ,0<n→∀M:PeriodPair,M.ω₁=((∫x in Ioi (n:ℝ),(Real.sqrt (x^3-(n:ℝ)^2*x))⁻¹):ℝ)→M.ω₂=I*M.ω₁→
+(∃P:(⟨0,0,0,-(n:ℚ)^2,0⟩:WeierstrassCurve ℚ).toAffine.Point,¬IsOfFinAddOrder P)→
+∀p:ℕ,p.Prime→p%4=1→¬p∣2*n→∀q:GaussianInt,q.norm.natAbs=p→
+let K:=ℚ⟮I⟯;let Ω:=algebraicClosure K ℂ;let A(r:ℕ):=(let s:=M.ω₁/(q:ℂ)^r;(adjoin K {M.weierstrassP s,M.derivWeierstrassP s/2}).comap Ω.val);let T:=A 1
+∃hK:NumberField K,letI:=hK
+∀[NumberField T](w:HeightOneSpectrum (𝓞 T))(z:𝓞 T),z∈w.asIdeal→(((z:T):Ω):ℂ)=(q:ℂ)→
+let W (B:Type)[Field B]:WeierstrassCurve B:=⟨0,0,0,-(n:B)^2,0⟩
+∃(i:K)(a:HeightOneSpectrum (𝓞 K)),(i:ℂ)=I∧(∀s≠w,¬s.asIdeal.LiesOver a.asIdeal)∧
+let cm (B F:Type)[Field B][Field F][Algebra B F](i:B)(m:ℕ)(a:GaussianInt)(x y:F):=let V:=((W B).baseChange F).toAffine;let pt:=@Point.some F _ V;fun P:V.Point=>∃h l,let Z:=pt x y h;(m=0∨addOrderOf Z=m)∧a.re•Z+a.im•pt (-x) (algebraMap B F i*y) l=P
+∃x y:T,cm K T i p q x y 0∧
+(let O:=w.adicCompletionIntegers T;let L:=w.adicCompletion T;∃τ:O,(τ:L)=(-x/y:T)∧maximalIdeal O=Ideal.span {τ}∧1<Valued.v (x:L))∧
+∃(r:ℕ)(h:T≤A (r+1)),let D:=A (r+1);letI:Algebra T D:=(inclusion h).toAlgebra
+∃hD:NumberField D,letI:=hD
+∃(v:HeightOneSpectrum (𝓞 D))(N:IntermediateField D Ω)(hN:NumberField N),letI:=hN
+∃al:Algebra K N,letI:=al;∃t:IsScalarTower K K N,letI:=t;IsScalarTower K D N∧IsAbelianGalois K D∧IsGalois K N∧IsAbelianGalois D N∧
+(∀s≠v,¬s.asIdeal.LiesOver a.asIdeal)∧
+let m:=r+1;
+finrank K D=(p^m).totient∧finrank D N∣p^m∧
+∃iD:𝓞 D,(iD:D)=algebraMap K D i∧(∀s≠v,(q.re:𝓞 D)+(q.im:𝓞 D)*iD∉s.asIdeal)∧
+(∃s t:D,adjoin K {s,t}=⊤∧cm K D i (p^m) (q^m) s t 0)∧
+(∃(u b:N)(P:((W K).baseChange K).toAffine.Point),adjoin D {u,b}=⊤∧cm K N i 0 (q^m) u b (Point.map (ofId K N) P)∧∃Q:((W D).baseChange D).toAffine.Point,cm D N (iD:D) 0 (q^m) u b (Point.map (ofId D N) Q))∧
+∀j:HeightOneSpectrum (𝓞 N),j.asIdeal.LiesOver v.asIdeal→let k:=a.adicCompletion K;let E:=j.adicCompletion N
+∀g:k→+*E,Continuous g→(∀z:K,g (z:k)=(algebraMap K N z:E))→letI:=g.toAlgebra;¬IsAbelianGalois k E
+))) := ⟨_, rfl⟩
+
 end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G2
+section
+open Set hiding inclusion
+open Module Function Complex NumberField IsDedekindDomain IsLocalRing IntermediateField MeasureTheory WeierstrassCurve WeierstrassCurve.Affine
+open scoped Classical NumberField
+
+section
+end
+
+
+section
+end
+
+
+section
+end
+
+
+section
+end
+
+theorem specified {K T:Type}[Field K][Field T][NumberField K][NumberField T][Algebra K T]
+    (v:HeightOneSpectrum (𝓞 K))(w:HeightOneSpectrum (𝓞 T))(z:𝓞 K)
+    (unique:∀b≠v,z∉b.asIdeal)(mem:algebraMap (𝓞 K) (𝓞 T) z∈w.asIdeal) : w.asIdeal.LiesOver v.asIdeal := by
+  let b:HeightOneSpectrum (𝓞 K):=⟨w.asIdeal.under (𝓞 K),inferInstance,
+    Ring.ne_bot_of_isMaximal_of_not_isField (M:=w.asIdeal.under (𝓞 K)) inferInstance (RingOfIntegers.not_isField K)⟩
+  have e:b=v:=by by_contra hh;exact unique b hh mem
+  exact ⟨congrArg HeightOneSpectrum.asIdeal e.symm⟩
+
+theorem changeOrder {F:Type}[Field F]{V:WeierstrassCurve F}(d e:DecidableEq F)(Z:V.toAffine.Point)(m:ℕ) :
+    (letI:=d;addOrderOf Z=m)→(letI:=e;addOrderOf Z=m) := by
+  cases Subsingleton.elim d e
+  exact id
+
+theorem changeRelation {F:Type}[Field F]{V:WeierstrassCurve F}(d e:DecidableEq F)(q:GaussianInt)(Z Y P:V.toAffine.Point) :
+    (letI:=d;q.re•Z+q.im•Y=P)→(letI:=e;q.re•Z+q.im•Y=P) := by
+  cases Subsingleton.elim d e
+  exact id
+
+theorem relationAtOne {F:Type}[Field F]{V:WeierstrassCurve F}[d:DecidableEq F](q:GaussianInt)(Z Y P:V.toAffine.Point) :
+    (q^(0+1)).re•Z+(q^(0+1)).im•Y=P→q.re•Z+q.im•Y=P := by
+  rw [show q^(0+1)=q from pow_one q]
+  exact id
+
+theorem changeMap {B F:Type}[Field B][Field F][Algebra B F][IsScalarTower B B F](V:WeierstrassCurve B)(P:(V.baseChange B).toAffine.Point)
+    (dB eB:DecidableEq B)(dF eF:DecidableEq F) :
+    (letI:=dB;letI:=dF;Point.map (W':=V.toAffine) (Algebra.ofId B F) P) =
+    (letI:=eB;letI:=eF;Point.map (W':=V.toAffine) (Algebra.ofId B F) P) := by
+  cases Subsingleton.elim dB eB
+  cases Subsingleton.elim dF eF
+  rfl
+
+set_option maxHeartbeats 1088000000 in
+theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 : OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.H2 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose := by
+  intro sx1 sx2 sx3 sx4
+  replace sx1 := OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mp sx1
+  replace sx3 := OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mp sx3
+  replace sx4 := OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx4
+  refine OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mpr ?_
+  revert sx4
+  revert sx3
+  revert sx2
+  revert sx1
+  intro primitive ordinary depth lift
+  refine fun n hn M m₁ m₂ nt p hp split good q hq=>?_
+  let K:=ℚ⟮I⟯
+  let Ω:=algebraicClosure K ℂ
+  let A(r:ℕ):=(let t:=M.ω₁/(q:ℂ)^r;(adjoin K {M.weierstrassP t,M.derivWeierstrassP t/2}).comap Ω.val)
+  let T:=A 1
+  let W (F:Type)[Field F]:WeierstrassCurve F:=⟨0,0,0,-(n:F)^2,0⟩
+  have obt_1 := ordinary n p hp hn split good M m₁ m₂ q hq
+    (primitive n p hp hn (by have := hp.two_le;omega) split good q hq)
+  obtain ⟨hK,i,a,z,hi,za,ez,ua,layers⟩ := obt_1
+  letI:NumberField K:=hK
+  have obt_2 := depth n p hn hp split good q hq i hi a z za ez nt
+  obtain ⟨P,pne,B,nonab⟩ := obt_2
+  refine ⟨hK,?_⟩
+  refine fun w zT zw eT=>?_
+  have mapz:algebraMap (𝓞 K) (𝓞 T) z=zT:=by
+    apply Subtype.ext
+    apply T.val.injective
+    apply (algebraicClosure K ℂ).val.injective
+    change (algebraMap K ℂ) (z:K)=(((zT:T):Ω):ℂ)
+    rw [ez,eT,GaussianInt.toComplex_def]
+    simp only [map_add,map_mul,map_intCast]
+    rw [show algebraMap K ℂ i=I from hi]
+  have wa:=specified a w z ua (by rwa [mapz])
+  have obt_3 := layers 0
+  obtain ⟨_,hT',_,_,w',iT,eiT,_,uw,_,x,y,h,lh,g,order,kill,τ,ht,span,hx⟩ := obt_3
+  obtain rfl:w=w':=by by_contra ne;exact uw w ne wa
+  refine ⟨i,a,hi,uw,x,y,?_,⟨τ,ht,span,hx⟩,?_⟩
+  · dsimp only
+    rw [←eiT]
+    refine ⟨h,lh,Or.inr ?_,?_⟩
+    · apply changeOrder (V:=(W K).baseChange T) (inferInstance:DecidableEq T) (Classical.decEq T) (Point.some x y h) p
+      exact order.trans (pow_one p)
+    · apply changeRelation (V:=(W K).baseChange T) (inferInstance:DecidableEq T) (Classical.decEq T) q (Point.some x y h) (Point.some (-x) _ lh) 0
+      exact relationAtOne (V:=(W K).baseChange T) (d:=inferInstance) q _ _ _ kill
+  let r:=B+1
+  let D:=A r
+  have obt_4 := layers B
+  obtain ⟨le,hD,ab,deg,v,iD,eiD,va,uv,away,s,t,hs,ls,gen,ord,ks,_⟩ := obt_4
+  letI alg:Algebra T D:=(inclusion le).toAlgebra
+  letI:NumberField D:=hD
+  letI:IsAbelianGalois K D:=ab
+  have cm0 (F:Type)[Field F][Algebra K F](j:F)(u b:F)(h':((W K).baseChange F).toAffine.Nonsingular u b)(l':((W K).baseChange F).toAffine.Nonsingular (-u) (j*b))
+      (e:j=algebraMap K F i)(kill:(q^r).re•Point.some u b h'+(q^r).im•Point.some (-u) _ l'=0):
+      ∃(H:((W K).baseChange F).toAffine.Nonsingular u b)(L:((W K).baseChange F).toAffine.Nonsingular (-u) (algebraMap K F i*b)),(q^r).re•Point.some u b H+(q^r).im•Point.some (-u) _ L=0:=by
+    subst j
+    exact ⟨h',l',kill⟩
+  have ks' := changeRelation (V:=(W K).baseChange D) (inferInstance:DecidableEq D) (Classical.decEq D) (q^r) (Point.some s t hs) (Point.some (-s) _ ls) 0 ks
+  have ord' := changeOrder (V:=(W K).baseChange D) (inferInstance:DecidableEq D) (Classical.decEq D) (Point.some s t hs) (p^r) ord
+  have killed:=cm0 D iD s t hs ls eiD ks'
+  have obt_5 := lift n p r hn hp (by omega) q hq D ab i hi s t hs killed ord P pne
+  obtain ⟨N,hN,al,st,tower,gal,rel,nd,u,b,gn,⟨hu,lu,ku⟩,Q,⟨hq',lq,kq⟩⟩ := obt_5
+  letI:NumberField N:=hN
+  letI:Algebra K N:=al
+  letI:IsScalarTower K K N:=st
+  letI:IsScalarTower K D N:=tower
+  letI:IsGalois K N:=gal
+  refine ⟨B,le,hD,v,N,hN,al,st,tower,ab,gal,rel,uv,deg,nd,iD,eiD,away,?_,?_,?_⟩
+  · refine ⟨s,t,gen,?_⟩
+    dsimp only
+    rw [←eiD]
+    exact ⟨hs,ls,Or.inr ord',ks'⟩
+  · refine ⟨u,b,P,gn,⟨hu,lu,Or.inl rfl,ku⟩,Q,?_⟩
+    dsimp only
+    rw [eiD]
+    exact ⟨hq',lq,Or.inl rfl,kq⟩
+  · refine fun j hj=>?_
+    letI:=hj
+    letI:=va
+    apply nonab r (Nat.lt_succ_self B) N j (Ideal.LiesOver.trans j.asIdeal v.asIdeal a.asIdeal) u b hu lu
+    exact ku.trans (changeMap (W K) P (inferInstance:DecidableEq K) (inferInstance:DecidableEq K) (inferInstance:DecidableEq N) (Classical.decEq N))
+
+end
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G2
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G2
+
+set_option maxHeartbeats 16000000 in
+theorem glue : OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.H2 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose := by
+  first
+    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 sx3 sx4)
+    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 sx3 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx4))
+    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mp sx3) sx4)
+    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mp sx3) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx4))
+    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mp sx1) sx2 sx3 sx4)
+    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mp sx1) sx2 sx3 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx4))
+    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mp sx1) sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mp sx3) sx4)
+    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mp sx1) sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mp sx3) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx4))
+    | exact fun sx1 sx2 sx3 sx4 => (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mpr ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 sx3 sx4))
+    | exact fun sx1 sx2 sx3 sx4 => (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mpr ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 sx3 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx4)))
+    | exact fun sx1 sx2 sx3 sx4 => (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mpr ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mp sx3) sx4))
+    | exact fun sx1 sx2 sx3 sx4 => (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mpr ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mp sx3) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx4)))
+    | exact fun sx1 sx2 sx3 sx4 => (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mpr ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mp sx1) sx2 sx3 sx4))
+    | exact fun sx1 sx2 sx3 sx4 => (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mpr ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mp sx1) sx2 sx3 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx4)))
+    | exact fun sx1 sx2 sx3 sx4 => (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mpr ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mp sx1) sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mp sx3) sx4))
+    | exact fun sx1 sx2 sx3 sx4 => (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mpr ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mp sx1) sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mp sx3) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx4)))
+
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G2
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St
+
+set_option maxHeartbeats 4000000 in
+theorem S1 : ∃ B : Prop, B = (set_option maxHeartbeats 4000000 in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Set hiding inclusion in open _root_.MeasureTheory _root_.Complex _root_.NumberField _root_.IsDedekindDomain _root_.IntermediateField _root_.IsLocalRing _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in (
+  (
+∀(D N:Type)[Field D][Field N][NumberField D][NumberField N][Algebra D N][FiniteDimensional D N][IsGalois D N][DecidableEq D][DecidableEq N]
+    (n p r:ℕ)(q:GaussianInt)(i:𝓞 D),p.Prime→¬p∣2*n→q.norm.natAbs=p→i^2= -1→
+    let W:WeierstrassCurve D:=⟨0,0,0,-(n:D)^2,0⟩;let V:=(W.baseChange N).toAffine;let a:=q^r
+    ∀(x y:N)(h:V.Nonsingular x y)(l:V.Nonsingular (-x) (algebraMap D N i*y))(P:(W.baseChange D).toAffine.Point),
+    adjoin D {x,y}=⊤→a.re•(Point.some x y h)+a.im•(.some (-x) _ l)=Point.baseChange (W':=W.toAffine) D N P→
+    (∃P':(W.baseChange D).toAffine.Point,p^r•(Point.some x y h)=Point.baseChange (W':=W.toAffine) D N P')∧
+    ∀(v:HeightOneSpectrum (𝓞 D))(w:HeightOneSpectrum (𝓞 N)),(p:𝓞 D)∈v.asIdeal→(q.re:𝓞 D)+(q.im:𝓞 D)*i∉v.asIdeal→
+      w.asIdeal.LiesOver v.asIdeal→w.asIdeal.ramificationIdx (𝓞 D)=1
+))) := ⟨_, rfl⟩
+
+set_option maxHeartbeats 4000000 in
+theorem SA : (set_option maxHeartbeats 4000000 in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Set hiding inclusion in open _root_.MeasureTheory _root_.Complex _root_.NumberField _root_.IsDedekindDomain _root_.IntermediateField _root_.IsLocalRing _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in (∃ B : (n p:ℕ) → GaussianInt → [NumberField ℚ⟮I⟯] → (A:ℕ→IntermediateField ℚ⟮I⟯ (algebraicClosure ℚ⟮I⟯ ℂ)) → [NumberField (A 1)] → HeightOneSpectrum (𝓞 (A 1)) → Prop,
+  B = fun (n p:ℕ) (q:GaussianInt) [NumberField ℚ⟮I⟯] (A:ℕ→IntermediateField ℚ⟮I⟯ (algebraicClosure ℚ⟮I⟯ ℂ)) [NumberField (A 1)] (w:HeightOneSpectrum (𝓞 (A 1))) => (
+let K:=ℚ⟮I⟯;let Ω:=algebraicClosure K ℂ;let T:=A 1
+let W (B:Type)[Field B]:WeierstrassCurve B:=⟨0,0,0,-(n:B)^2,0⟩
+∃(i:K)(a:HeightOneSpectrum (𝓞 K)),(i:ℂ)=I∧(∀s≠w,¬s.asIdeal.LiesOver a.asIdeal)∧
+let cm (B F:Type)[Field B][Field F][Algebra B F](i:B)(m:ℕ)(a:GaussianInt)(x y:F):=let V:=((W B).baseChange F).toAffine;let pt:=@Point.some F _ V;fun P:V.Point=>∃h l,let Z:=pt x y h;(m=0∨addOrderOf Z=m)∧a.re•Z+a.im•pt (-x) (algebraMap B F i*y) l=P
+∃x y:T,cm K T i p q x y 0∧
+(let O:=w.adicCompletionIntegers T;let L:=w.adicCompletion T;∃τ:O,(τ:L)=(-x/y:T)∧maximalIdeal O=Ideal.span {τ}∧1<Valued.v (x:L))∧
+∃(r:ℕ)(h:T≤A (r+1)),let D:=A (r+1);letI:Algebra T D:=(inclusion h).toAlgebra
+∃hD:NumberField D,letI:=hD
+∃(v:HeightOneSpectrum (𝓞 D))(N:IntermediateField D Ω)(hN:NumberField N),letI:=hN
+∃al:Algebra K N,letI:=al;∃t:IsScalarTower K K N,letI:=t;IsScalarTower K D N∧IsAbelianGalois K D∧IsGalois K N∧IsAbelianGalois D N∧
+(∀s≠v,¬s.asIdeal.LiesOver a.asIdeal)∧
+let m:=r+1;
+finrank K D=(p^m).totient∧finrank D N∣p^m∧
+∃iD:𝓞 D,(iD:D)=algebraMap K D i∧(∀s≠v,(q.re:𝓞 D)+(q.im:𝓞 D)*iD∉s.asIdeal)∧
+(∃s t:D,adjoin K {s,t}=⊤∧cm K D i (p^m) (q^m) s t 0)∧
+(∃(u b:N)(P:((W K).baseChange K).toAffine.Point),adjoin D {u,b}=⊤∧cm K N i 0 (q^m) u b (Point.map (ofId K N) P)∧∃Q:((W D).baseChange D).toAffine.Point,cm D N (iD:D) 0 (q^m) u b (Point.map (ofId D N) Q))∧
+∀j:HeightOneSpectrum (𝓞 N),j.asIdeal.LiesOver v.asIdeal→let k:=a.adicCompletion K;let E:=j.adicCompletion N
+∀g:k→+*E,Continuous g→(∀z:K,g (z:k)=(algebraMap K N z:E))→letI:=g.toAlgebra;¬IsAbelianGalois k E
+
+))) := ⟨_, rfl⟩
+
+set_option maxHeartbeats 4000000 in
+theorem CA : (set_option maxHeartbeats 4000000 in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Set hiding inclusion in open _root_.MeasureTheory _root_.Complex _root_.NumberField _root_.IsDedekindDomain _root_.IntermediateField _root_.IsLocalRing _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in (∃ B : (n p:ℕ) → GaussianInt → (A:ℕ→IntermediateField ℚ⟮I⟯ (algebraicClosure ℚ⟮I⟯ ℂ)) → [NumberField (A 1)] → HeightOneSpectrum (𝓞 (A 1)) → Prop,
+  B = fun (n p:ℕ) (q:GaussianInt) (A:ℕ→IntermediateField ℚ⟮I⟯ (algebraicClosure ℚ⟮I⟯ ℂ)) [NumberField (A 1)] (w:HeightOneSpectrum (𝓞 (A 1))) => (
+let K:=ℚ⟮I⟯;let Ω:=algebraicClosure K ℂ;let T:=A 1
+∃(r:ℕ)(h:T≤A (r+1)),let D:=A (r+1);letI:Algebra T D:=(inclusion h).toAlgebra
+∃hD:NumberField D,letI:=hD
+∃(v:HeightOneSpectrum (𝓞 D))(N:IntermediateField D Ω)(hN:NumberField N),letI:=hN
+IsAbelianGalois D N∧finrank D N∣p^(r+1)∧
+∃i:𝓞 D,i^2= -1∧(∀j≠v,(q.re:𝓞 D)+(q.im:𝓞 D)*i∉j.asIdeal)∧
+let W:WeierstrassCurve D:=⟨0,0,0,-(n:D)^2,0⟩;let V:=(W.baseChange N).toAffine;let a:=q^(r+1)
+(∃(x y:N)(h:V.Nonsingular x y)(l:V.Nonsingular (-x) ((algebraMap D N i)*y))(P:(W.baseChange D).toAffine.Point),adjoin D {x,y}=⊤∧a.re•(.some x y h)+a.im•(.some (-x) _ l)=Point.baseChange (W':=W.toAffine) D N P)∧
+let C:=v.adicCompletion D;let L:=w.adicCompletion T;let O:=w.adicCompletionIntegers T
+∀j:HeightOneSpectrum (𝓞 N),j.asIdeal.LiesOver v.asIdeal→
+let E:=j.adicCompletion N;∃(f:L→+*C)(g:C→+*E),letI:=f.toAlgebra;letI:=g.toAlgebra
+Continuous g∧(∀z:D,g (z:C)=(algebraMap D N z:E))∧(∀z:D,Algebra.norm L (z:C)=(Algebra.norm T z:L))∧
+FiniteDimensional L C∧IsAbelianGalois L C∧FiniteDimensional C E∧IsAbelianGalois C E∧
+let m:=maximalIdeal O;let k₀:=ZMod p
+∃(τ:O)(δ:O≃+*O)(d:L≃+*L)(μ:C≃+*C)(σ:Gal(C/L))(k:ℕ)(κ:Gal(E/C)→*Multiplicative k₀),m=Ideal.span {τ}∧δ τ-k*τ∈m^2∧orderOf (k:k₀)=p-1∧
+(∀z:O,d z=(δ z:O))∧(∀z,Valued.v (d z)=Valued.v z)∧(∀b:K,d (algebraMap K T b:L)=algebraMap K T b)∧(∀z,μ (f z)=f (d z))∧(∀(b:Gal(C/L))z,μ (b z)=b (μ z))∧
+(∀t:Gal(C/L),t∈zpowers σ)∧Surjective κ∧
+∀(a:C≃+*C)(l:k₀),(a=μ∧l=k∨a=σ.toRingEquiv∧l=1)→(∀z,Valued.v (a z)=Valued.v z)∧∃s:E≃+*E,(∀z,s (g z)=g (a z))∧∀b c:Gal(E/C),(∀z,s (b z)=c (s z))→(κ c).toAdd=l*(κ b).toAdd
+))) := ⟨_, rfl⟩
+
+set_option maxHeartbeats 4000000 in
+theorem GEOM : ∃ B : Prop, B = (set_option maxHeartbeats 4000000 in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Set hiding inclusion in open _root_.MeasureTheory _root_.Complex _root_.NumberField _root_.IsDedekindDomain _root_.IntermediateField _root_.IsLocalRing _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in (
+∀n:ℕ,0<n→∀M:PeriodPair,M.ω₁=((∫x in Ioi (n:ℝ),(Real.sqrt (x^3-(n:ℝ)^2*x))⁻¹):ℝ)→M.ω₂=I*M.ω₁→
+(∃P:(⟨0,0,0,-(n:ℚ)^2,0⟩:WeierstrassCurve ℚ).toAffine.Point,¬IsOfFinAddOrder P)→
+∀p:ℕ,p.Prime→p%4=1→¬p∣2*n→∀q:GaussianInt,q.norm.natAbs=p→
+let K:=ℚ⟮I⟯;let Ω:=algebraicClosure K ℂ;let A(r:ℕ):=(let s:=M.ω₁/(q:ℂ)^r;(adjoin K {M.weierstrassP s,M.derivWeierstrassP s/2}).comap Ω.val)
+∀[NumberField (A 1)](w:HeightOneSpectrum (𝓞 (A 1)))(z:𝓞 (A 1)),z∈w.asIdeal→(((z:A 1):Ω):ℂ)=(q:ℂ)→
+OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.CA.choose n p q A w
+)) := ⟨_, rfl⟩
+
+set_option maxHeartbeats 4000000 in
+theorem S4 : ∃ B : Prop, B = (set_option maxHeartbeats 4000000 in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Algebra (ofId) in open _root_.Set hiding inclusion in open _root_.Complex _root_.MeasureTheory _root_.NumberField _root_.IsDedekindDomain _root_.IsLocalRing _root_.IntermediateField _root_.WeierstrassCurve _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in open _root_.Module _root_.Function _root_.Subgroup in open _root_.Set hiding inclusion in open _root_.MeasureTheory _root_.Complex _root_.NumberField _root_.IsDedekindDomain _root_.IntermediateField _root_.IsLocalRing _root_.WeierstrassCurve.Affine in open scoped _root_.Classical _root_.NumberField in open _root_.Complex in (
+  (
+∀(D:Type)[Field D][NumberField D](w:HeightOneSpectrum (𝓞 D))(k:ℕ),
+  let O:=w.adicCompletionIntegers D;let L:=w.adicCompletion D
+  ∀[DecidableEq L](U:WeierstrassCurve O)(W:WeierstrassCurve L)[W.IsElliptic],
+  U.map (algebraMap O L)=W → ∀(x y:L)(h:W.toAffine.Nonsingular x y)(t:O)(δ:O≃+*O),
+  1<Valued.v x → (t:L)= -x/y → maximalIdeal O=Ideal.span {t} →
+  let par (P:W.toAffine.Point):L:=match P with | .zero=>0 | .some a b _=> -a/b
+  ((δ t:O):L)=par (k•(Point.some x y h)) → δ t-k*t∈maximalIdeal O^2
+) ∧
+  (
+∀(T D:Type)[Field T][Field D][NumberField T][NumberField D][Algebra T D][IsAbelianGalois T D]
+  (w:HeightOneSpectrum (𝓞 T))(v:HeightOneSpectrum (𝓞 D)),v.asIdeal.LiesOver w.asIdeal→
+  let L:=w.adicCompletion T;let C:=v.adicCompletion D
+  ∀f:L→+*C,Continuous f→(∀z:T,f (z:L)=(algebraMap T D z:C))→letI:=f.toAlgebra
+  FiniteDimensional L C∧IsAbelianGalois L C∧((∀s≠v,¬s.asIdeal.LiesOver w.asIdeal)→∀z:D,Algebra.norm L (z:C)=(Algebra.norm T z:L))
+))) := ⟨_, rfl⟩
+
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St
+
+namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.B4
+
+lemma alg_unique {K D N : Type} [Field K] [Field D] [Field N] [Algebra K D] [Algebra D N]
+    (c : Algebra K N) (hc : @IsScalarTower K D N _ _ c.toSMul)
+    (al : Algebra K N) (hal : @IsScalarTower K D N _ _ al.toSMul) : al = c := by
+  apply Algebra.algebra_ext
+  intro r
+  exact (@IsScalarTower.algebraMap_apply K D N _ _ _ _ _ al hal r).trans
+    (@IsScalarTower.algebraMap_apply K D N _ _ _ _ _ c hc r).symm
+
+lemma order_dec {F : Type} [Field F] (V : WeierstrassCurve.Affine F) (d1 d2 : DecidableEq F) (Z : V.Point) (m : ℕ)
+    (h : (letI := d1; addOrderOf Z) = m) : (letI := d2; addOrderOf Z) = m := by
+  obtain rfl : d1 = d2 := Subsingleton.elim _ _
+  exact h
+
+end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.B4
 
 namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1
 section
@@ -357,34 +578,12 @@ set_option maxHeartbeats 4000000 in
 open Complex
 
 set_option maxHeartbeats 56000000 in
-theorem deriveGaussianGeometricWitness : (
-∀n:ℕ,0<n→∀M:PeriodPair,M.ω₁=((∫x in Ioi (n:ℝ),(Real.sqrt (x^3-(n:ℝ)^2*x))⁻¹):ℝ)→M.ω₂=I*M.ω₁→
-(∃P:(⟨0,0,0,-(n:ℚ)^2,0⟩:WeierstrassCurve ℚ).toAffine.Point,¬IsOfFinAddOrder P)→
-∀p:ℕ,p.Prime→p%4=1→¬p∣2*n→∀q:GaussianInt,q.norm.natAbs=p→
-let K:=ℚ⟮I⟯;let Ω:=algebraicClosure K ℂ;let A(r:ℕ):=(let s:=M.ω₁/(q:ℂ)^r;(adjoin K {M.weierstrassP s,M.derivWeierstrassP s/2}).comap Ω.val);let T:=A 1
-∀[NumberField T](w:HeightOneSpectrum (𝓞 T))(z:𝓞 T),z∈w.asIdeal→(((z:T):Ω):ℂ)=(q:ℂ)→
-∃(r:ℕ)(h:T≤A (r+1)),let D:=A (r+1);letI:Algebra T D:=(inclusion h).toAlgebra
-∃hD:NumberField D,letI:=hD
-∃(v:HeightOneSpectrum (𝓞 D))(N:IntermediateField D Ω)(hN:NumberField N),letI:=hN
-IsAbelianGalois D N∧finrank D N∣p^(r+1)∧
-∃i:𝓞 D,i^2= -1∧(∀j≠v,(q.re:𝓞 D)+(q.im:𝓞 D)*i∉j.asIdeal)∧
-let W:WeierstrassCurve D:=⟨0,0,0,-(n:D)^2,0⟩;let V:=(W.baseChange N).toAffine;let a:=q^(r+1)
-(∃(x y:N)(h:V.Nonsingular x y)(l:V.Nonsingular (-x) ((algebraMap D N i)*y))(P:(W.baseChange D).toAffine.Point),adjoin D {x,y}=⊤∧a.re•(.some x y h)+a.im•(.some (-x) _ l)=Point.baseChange (W':=W.toAffine) D N P)∧
-let C:=v.adicCompletion D;let L:=w.adicCompletion T;let O:=w.adicCompletionIntegers T
-∀j:HeightOneSpectrum (𝓞 N),j.asIdeal.LiesOver v.asIdeal→
-let E:=j.adicCompletion N;∃(f:L→+*C)(g:C→+*E),letI:=f.toAlgebra;letI:=g.toAlgebra
-Continuous g∧(∀z:D,g (z:C)=(algebraMap D N z:E))∧(∀z:D,Algebra.norm L (z:C)=(Algebra.norm T z:L))∧
-FiniteDimensional L C∧IsAbelianGalois L C∧FiniteDimensional C E∧IsAbelianGalois C E∧
-let m:=maximalIdeal O;let k₀:=ZMod p
-∃(τ:O)(δ:O≃+*O)(d:L≃+*L)(μ:C≃+*C)(σ:Gal(C/L))(k:ℕ)(κ:Gal(E/C)→*Multiplicative k₀),m=Ideal.span {τ}∧δ τ-k*τ∈m^2∧orderOf (k:k₀)=p-1∧
-(∀z:O,d z=(δ z:O))∧(∀z,Valued.v (d z)=Valued.v z)∧(∀b:K,d (algebraMap K T b:L)=algebraMap K T b)∧(∀z,μ (f z)=f (d z))∧(∀(b:Gal(C/L))z,μ (b z)=b (μ z))∧
-(∀t:Gal(C/L),t∈zpowers σ)∧Surjective κ∧
-∀(a:C≃+*C)(l:k₀),(a=μ∧l=k∨a=σ.toRingEquiv∧l=1)→(∀z,Valued.v (a z)=Valued.v z)∧∃s:E≃+*E,(∀z,s (g z)=g (a z))∧∀b c:Gal(E/C),(∀z,s (b z)=c (s z))→(κ c).toAdd=l*(κ b).toAdd
-) → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1.H4 := by
+theorem deriveGaussianGeometricWitness : OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.GEOM.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1.H4 := by
   intro sx1 sx2
   replace sx2 := OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mp sx2
   revert sx1 sx2
   intro geom lift
+  replace geom := OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.GEOM.choose_spec.mp geom
   intro n hn M h₁ h₂ hP
   refine ⟨0,fun p _ hp hsplit good q hq hT w z hz he=>?_⟩
   let K:=ℚ⟮I⟯
@@ -393,6 +592,7 @@ let m:=maximalIdeal O;let k₀:=ZMod p
   let T:=A 1
   letI:NumberField T:=hT
   have obt_1 := geom n hn M h₁ h₂ hP p hp hsplit good q hq w z hz he
+  rw [OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.CA.choose_spec] at obt_1
   obtain ⟨r,h,hD,v,N,hN,ab,deg,i,hi,hu,⟨x,y,hxy,l,P,gen,gauss⟩,hl⟩ := obt_1
   let D:=A (r+1)
   letI:Algebra T D:=(inclusion h).toAlgebra
@@ -572,70 +772,27 @@ let m:=maximalIdeal O;let k₀:=ZMod p
     exact ⟨va,S,congrFun hS,fun b c rest=>action b c (funext rest)⟩
 
 set_option maxHeartbeats 176000000 in
-theorem step (scalars:OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose)(tangent:(
-∀(D:Type)[Field D][NumberField D](w:HeightOneSpectrum (𝓞 D))(k:ℕ),
-  let O:=w.adicCompletionIntegers D;let L:=w.adicCompletion D
-  ∀[DecidableEq L](U:WeierstrassCurve O)(W:WeierstrassCurve L)[W.IsElliptic],
-  U.map (algebraMap O L)=W → ∀(x y:L)(h:W.toAffine.Nonsingular x y)(t:O)(δ:O≃+*O),
-  1<Valued.v x → (t:L)= -x/y → maximalIdeal O=Ideal.span {t} →
-  let par (P:W.toAffine.Point):L:=match P with | .zero=>0 | .some a b _=> -a/b
-  ((δ t:O):L)=par (k•(Point.some x y h)) → δ t-k*t∈maximalIdeal O^2
-))(norm:(
-∀(T D:Type)[Field T][Field D][NumberField T][NumberField D][Algebra T D][IsAbelianGalois T D]
-  (w:HeightOneSpectrum (𝓞 T))(v:HeightOneSpectrum (𝓞 D)),v.asIdeal.LiesOver w.asIdeal→
-  let L:=w.adicCompletion T;let C:=v.adicCompletion D
-  ∀f:L→+*C,Continuous f→(∀z:T,f (z:L)=(algebraMap T D z:C))→letI:=f.toAlgebra
-  FiniteDimensional L C∧IsAbelianGalois L C∧((∀s≠v,¬s.asIdeal.LiesOver w.asIdeal)→∀z:D,Algebra.norm L (z:C)=(Algebra.norm T z:L))
-))
+theorem step (scalars:OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.H4)(pair:OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose)
     {n p:ℕ}(hn:0<n)(hp:p.Prime)(split:p%4=1)(q:GaussianInt)(hq:q.norm.natAbs=p) [hk:NumberField ℚ⟮I⟯]
     (A:ℕ→IntermediateField ℚ⟮I⟯ (algebraicClosure ℚ⟮I⟯ ℂ)) [hT:NumberField (A 1)]
-    (w:HeightOneSpectrum (𝓞 (A 1))) (source:(by exact (let K:=ℚ⟮I⟯;let Ω:=algebraicClosure K ℂ;let T:=A 1
-let W (B:Type)[Field B]:WeierstrassCurve B:=⟨0,0,0,-(n:B)^2,0⟩
-∃(i:K)(a:HeightOneSpectrum (𝓞 K)),(i:ℂ)=I∧(∀s≠w,¬s.asIdeal.LiesOver a.asIdeal)∧
-let cm (B F:Type)[Field B][Field F][Algebra B F](i:B)(m:ℕ)(a:GaussianInt)(x y:F):=let V:=((W B).baseChange F).toAffine;let pt:=@Point.some F _ V;fun P:V.Point=>∃h l,let Z:=pt x y h;(m=0∨addOrderOf Z=m)∧a.re•Z+a.im•pt (-x) (algebraMap B F i*y) l=P
-∃x y:T,cm K T i p q x y 0∧
-(let O:=w.adicCompletionIntegers T;let L:=w.adicCompletion T;∃τ:O,(τ:L)=(-x/y:T)∧maximalIdeal O=Ideal.span {τ}∧1<Valued.v (x:L))∧
-∃(r:ℕ)(h:T≤A (r+1)),let D:=A (r+1);letI:Algebra T D:=(inclusion h).toAlgebra
-∃hD:NumberField D,letI:=hD
-∃(v:HeightOneSpectrum (𝓞 D))(N:IntermediateField D Ω)(hN:NumberField N),letI:=hN
-∃al:Algebra K N,letI:=al;∃t:IsScalarTower K K N,letI:=t;IsScalarTower K D N∧IsAbelianGalois K D∧IsGalois K N∧IsAbelianGalois D N∧
-(∀s≠v,¬s.asIdeal.LiesOver a.asIdeal)∧
-let m:=r+1;
-finrank K D=(p^m).totient∧finrank D N∣p^m∧
-∃iD:𝓞 D,(iD:D)=algebraMap K D i∧(∀s≠v,(q.re:𝓞 D)+(q.im:𝓞 D)*iD∉s.asIdeal)∧
-(∃s t:D,adjoin K {s,t}=⊤∧cm K D i (p^m) (q^m) s t 0)∧
-(∃(u b:N)(P:((W K).baseChange K).toAffine.Point),adjoin D {u,b}=⊤∧cm K N i 0 (q^m) u b (Point.map (ofId K N) P)∧∃Q:((W D).baseChange D).toAffine.Point,cm D N (iD:D) 0 (q^m) u b (Point.map (ofId D N) Q))∧
-∀j:HeightOneSpectrum (𝓞 N),j.asIdeal.LiesOver v.asIdeal→let k:=a.adicCompletion K;let E:=j.adicCompletion N
-∀g:k→+*E,Continuous g→(∀z:K,g (z:k)=(algebraMap K N z:E))→letI:=g.toAlgebra;¬IsAbelianGalois k E
-))) : (by exact (let K:=ℚ⟮I⟯;let Ω:=algebraicClosure K ℂ;let T:=A 1
-∃(r:ℕ)(h:T≤A (r+1)),let D:=A (r+1);letI:Algebra T D:=(inclusion h).toAlgebra
-∃hD:NumberField D,letI:=hD
-∃(v:HeightOneSpectrum (𝓞 D))(N:IntermediateField D Ω)(hN:NumberField N),letI:=hN
-IsAbelianGalois D N∧finrank D N∣p^(r+1)∧
-∃i:𝓞 D,i^2= -1∧(∀j≠v,(q.re:𝓞 D)+(q.im:𝓞 D)*i∉j.asIdeal)∧
-let W:WeierstrassCurve D:=⟨0,0,0,-(n:D)^2,0⟩;let V:=(W.baseChange N).toAffine;let a:=q^(r+1)
-(∃(x y:N)(h:V.Nonsingular x y)(l:V.Nonsingular (-x) ((algebraMap D N i)*y))(P:(W.baseChange D).toAffine.Point),adjoin D {x,y}=⊤∧a.re•(.some x y h)+a.im•(.some (-x) _ l)=Point.baseChange (W':=W.toAffine) D N P)∧
-let C:=v.adicCompletion D;let L:=w.adicCompletion T;let O:=w.adicCompletionIntegers T
-∀j:HeightOneSpectrum (𝓞 N),j.asIdeal.LiesOver v.asIdeal→
-let E:=j.adicCompletion N;∃(f:L→+*C)(g:C→+*E),letI:=f.toAlgebra;letI:=g.toAlgebra
-Continuous g∧(∀z:D,g (z:C)=(algebraMap D N z:E))∧(∀z:D,Algebra.norm L (z:C)=(Algebra.norm T z:L))∧
-FiniteDimensional L C∧IsAbelianGalois L C∧FiniteDimensional C E∧IsAbelianGalois C E∧
-let m:=maximalIdeal O;let k₀:=ZMod p
-∃(τ:O)(δ:O≃+*O)(d:L≃+*L)(μ:C≃+*C)(σ:Gal(C/L))(k:ℕ)(κ:Gal(E/C)→*Multiplicative k₀),m=Ideal.span {τ}∧δ τ-k*τ∈m^2∧orderOf (k:k₀)=p-1∧
-(∀z:O,d z=(δ z:O))∧(∀z,Valued.v (d z)=Valued.v z)∧(∀b:K,d (algebraMap K T b:L)=algebraMap K T b)∧(∀z,μ (f z)=f (d z))∧(∀(b:Gal(C/L))z,μ (b z)=b (μ z))∧
-(∀t:Gal(C/L),t∈zpowers σ)∧Surjective κ∧
-∀(a:C≃+*C)(l:k₀),(a=μ∧l=k∨a=σ.toRingEquiv∧l=1)→(∀z,Valued.v (a z)=Valued.v z)∧∃s:E≃+*E,(∀z,s (g z)=g (a z))∧∀b c:Gal(E/C),(∀z,s (b z)=c (s z))→(κ c).toAdd=l*(κ b).toAdd)) := by
-  replace scalars := OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp scalars
+    (w:HeightOneSpectrum (𝓞 (A 1))) (source:OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.SA.choose n p q A w) : OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.CA.choose n p q A w := by
+  have tangent := (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp pair).1
+  have norm := (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp pair).2
+  rw [OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.SA.choose_spec] at source
+  rw [OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.CA.choose_spec]
   let K:=ℚ⟮I⟯
   let Ω:=algebraicClosure K ℂ
   let T:=A 1
-  obtain ⟨i,a,hi,hw,x,y,hZ,⟨τ,ht,span,hx⟩,r,h,hD,v,N,hN,al,t,st,abD,galN,abN,hv,degD,degN,iD,eiD,unit,⟨s,b,gs,hS⟩,⟨u,c,P,gu,hQ,Q,hQ'⟩,nonab⟩:=source
+  have key := fun (D:IntermediateField K Ω) (N:IntermediateField D Ω) => OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.B4.alg_unique (K:=K) (D:=D) (N:=N) inferInstance inferInstance
+  obtain ⟨i,a,hi,hw,x,y,hZ,⟨τ,ht,span,hx⟩,r,h,hD,v,N,hN,al,rest⟩:=source
   let D:=A (r+1)
   letI alg:Algebra T D:=(inclusion h).toAlgebra
   letI modTD:Module T D:=@Algebra.toModule T D _ _ alg
   letI:NumberField D:=hD
   letI:NumberField N:=hN
-  letI:Algebra K N:=al
+  have eal := key (A (r+1)) N al rest.choose_spec.1
+  subst eal
+  obtain ⟨t,st,abD,galN,abN,hv,degD,degN,iD,eiD,unit,⟨s,b,gs,hS⟩,⟨u,c,P,gu,hQ,Q,hQ'⟩,nonab⟩ := rest
   letI:IsScalarTower K K N:=t
   letI:IsScalarTower K D N:=st
   letI:SMul T D:=alg.toSMul
@@ -655,7 +812,7 @@ let m:=maximalIdeal O;let k₀:=ZMod p
   refine ⟨r,h,hD,v,N,hN,abN,degN,iD,idSquare,unit,⟨u,c,hq₁,hq₂,Q,gu,transport (Classical.decEq N) (inferInstance:DecidableEq N) _ _ _ _ sqQ⟩,?_⟩
   refine fun j hj=>?_
   have obt_10 :=
-    scalars n p (r+1) q hn hp (by omega) (Nat.succ_ne_zero r) hq T D h N abD galN abN a w v j hw hv hj i hi x y s b u c P hZ hS hQ gs gu degD (nonab j hj)
+    (scalars n p (r+1) q hn hp (by omega) hq D T abD i hi s b P hS).2 (Nat.succ_ne_zero r) h N galN abN a w v j hw hv hj x y u c hZ hQ gs gu degD (nonab j hj)
   obtain ⟨f,g,cg,eg,cf,ef,d,μ,σ,k,κ,ord,⟨kh,par⟩,vd,fix,res,com,zpow,surj,actions⟩ := obt_10
   refine finish (K:=K) tangent norm w v j vw unique hj n p hn x y τ ht span hx ?_
   refine ⟨f,g,cg,eg,cf,ef,d,μ,σ,k,κ,ord,⟨kh,par.trans ?_⟩,vd,fix,res,com,zpow,surj,actions⟩
@@ -663,36 +820,10 @@ let m:=maximalIdeal O;let k₀:=ZMod p
   all_goals first | rfl | (split <;> rename_i e₂ <;> cases coincide e₁ e₂ <;> rfl)
 
 set_option maxHeartbeats 96000000 in
-theorem deriveGaussianLiftTower : OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose → (
-∀n:ℕ,0<n→∀M:PeriodPair,M.ω₁=((∫x in Ioi (n:ℝ),(Real.sqrt (x^3-(n:ℝ)^2*x))⁻¹):ℝ)→M.ω₂=I*M.ω₁→
-(∃P:(⟨0,0,0,-(n:ℚ)^2,0⟩:WeierstrassCurve ℚ).toAffine.Point,¬IsOfFinAddOrder P)→
-∀p:ℕ,p.Prime→p%4=1→¬p∣2*n→∀q:GaussianInt,q.norm.natAbs=p→
-let K:=ℚ⟮I⟯;let Ω:=algebraicClosure K ℂ;let A(r:ℕ):=(let s:=M.ω₁/(q:ℂ)^r;(adjoin K {M.weierstrassP s,M.derivWeierstrassP s/2}).comap Ω.val);let T:=A 1
-∀[NumberField T](w:HeightOneSpectrum (𝓞 T))(z:𝓞 T),z∈w.asIdeal→(((z:T):Ω):ℂ)=(q:ℂ)→
-∃(r:ℕ)(h:T≤A (r+1)),let D:=A (r+1);letI:Algebra T D:=(inclusion h).toAlgebra
-∃hD:NumberField D,letI:=hD
-∃(v:HeightOneSpectrum (𝓞 D))(N:IntermediateField D Ω)(hN:NumberField N),letI:=hN
-IsAbelianGalois D N∧finrank D N∣p^(r+1)∧
-∃i:𝓞 D,i^2= -1∧(∀j≠v,(q.re:𝓞 D)+(q.im:𝓞 D)*i∉j.asIdeal)∧
-let W:WeierstrassCurve D:=⟨0,0,0,-(n:D)^2,0⟩;let V:=(W.baseChange N).toAffine;let a:=q^(r+1)
-(∃(x y:N)(h:V.Nonsingular x y)(l:V.Nonsingular (-x) ((algebraMap D N i)*y))(P:(W.baseChange D).toAffine.Point),adjoin D {x,y}=⊤∧a.re•(.some x y h)+a.im•(.some (-x) _ l)=Point.baseChange (W':=W.toAffine) D N P)∧
-let C:=v.adicCompletion D;let L:=w.adicCompletion T;let O:=w.adicCompletionIntegers T
-∀j:HeightOneSpectrum (𝓞 N),j.asIdeal.LiesOver v.asIdeal→
-let E:=j.adicCompletion N;∃(f:L→+*C)(g:C→+*E),letI:=f.toAlgebra;letI:=g.toAlgebra
-Continuous g∧(∀z:D,g (z:C)=(algebraMap D N z:E))∧(∀z:D,Algebra.norm L (z:C)=(Algebra.norm T z:L))∧
-FiniteDimensional L C∧IsAbelianGalois L C∧FiniteDimensional C E∧IsAbelianGalois C E∧
-let m:=maximalIdeal O;let k₀:=ZMod p
-∃(τ:O)(δ:O≃+*O)(d:L≃+*L)(μ:C≃+*C)(σ:Gal(C/L))(k:ℕ)(κ:Gal(E/C)→*Multiplicative k₀),m=Ideal.span {τ}∧δ τ-k*τ∈m^2∧orderOf (k:k₀)=p-1∧
-(∀z:O,d z=(δ z:O))∧(∀z,Valued.v (d z)=Valued.v z)∧(∀b:K,d (algebraMap K T b:L)=algebraMap K T b)∧(∀z,μ (f z)=f (d z))∧(∀(b:Gal(C/L))z,μ (b z)=b (μ z))∧
-(∀t:Gal(C/L),t∈zpowers σ)∧Surjective κ∧
-∀(a:C≃+*C)(l:k₀),(a=μ∧l=k∨a=σ.toRingEquiv∧l=1)→(∀z,Valued.v (a z)=Valued.v z)∧∃s:E≃+*E,(∀z,s (g z)=g (a z))∧∀b c:Gal(E/C),(∀z,s (b z)=c (s z))→(κ c).toAdd=l*(κ b).toAdd
-) := by
-  intro sx1 sx2 sx3
-  replace sx1 := OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mp sx1
-  replace sx2 := OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp sx2
-  replace sx3 := OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp sx3
-  revert sx1 sx2 sx3
+theorem deriveGaussianLiftTower : OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.GEOM.choose := by
   intro tower scalars pair
+  replace tower := OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mp tower
+  refine OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.GEOM.choose_spec.mpr ?_
   refine fun n hn M h₁ h₂ hP p hp split good q hq hT w z hz he=>?_
   let K:=ℚ⟮I⟯
   let Ω:=algebraicClosure K ℂ
@@ -702,7 +833,10 @@ let m:=maximalIdeal O;let k₀:=ZMod p
   have obt_11 := tower n hn M h₁ h₂ hP p hp split good q hq
   obtain ⟨hK,choose⟩ := obt_11
   letI:NumberField K:=hK
-  exact step (by first | exact scalars | exact OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mpr scalars) pair.1 pair.2 hn hp split q hq A w (choose w z hz he)
+  have src : OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.SA.choose n p q A w := by
+    rw [OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.SA.choose_spec]
+    exact choose w z hz he
+  exact step scalars pair hn hp split q hq A w src
 end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.I1
 
 end
@@ -710,40 +844,8 @@ end
 namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1
 section
 set_option maxHeartbeats 6400000 in
-theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 : OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1.H4 := by
-  first
-    | exact fun sx1 sx2 sx3 sx4 => ((fun v1 v2 v3 v4 =>
-            (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.deriveGaussianGeometricWitness (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.I1.deriveGaussianLiftTower v1 v2 v3) v4)) sx1 sx2 sx3 sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun v1 v2 v3 v4 =>
-            (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.deriveGaussianGeometricWitness (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.I1.deriveGaussianLiftTower v1 v2 v3) v4)) sx1 sx2 sx3 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mp sx4))
-    | exact fun sx1 sx2 sx3 sx4 => ((fun v1 v2 v3 v4 =>
-            (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.deriveGaussianGeometricWitness (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.I1.deriveGaussianLiftTower v1 v2 v3) v4)) sx1 sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp sx3) sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun v1 v2 v3 v4 =>
-            (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.deriveGaussianGeometricWitness (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.I1.deriveGaussianLiftTower v1 v2 v3) v4)) sx1 sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp sx3) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mp sx4))
-    | exact fun sx1 sx2 sx3 sx4 => ((fun v1 v2 v3 v4 =>
-            (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.deriveGaussianGeometricWitness (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.I1.deriveGaussianLiftTower v1 v2 v3) v4)) sx1 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp sx2) sx3 sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun v1 v2 v3 v4 =>
-            (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.deriveGaussianGeometricWitness (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.I1.deriveGaussianLiftTower v1 v2 v3) v4)) sx1 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp sx2) sx3 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mp sx4))
-    | exact fun sx1 sx2 sx3 sx4 => ((fun v1 v2 v3 v4 =>
-            (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.deriveGaussianGeometricWitness (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.I1.deriveGaussianLiftTower v1 v2 v3) v4)) sx1 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp sx2) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp sx3) sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun v1 v2 v3 v4 =>
-            (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.deriveGaussianGeometricWitness (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.I1.deriveGaussianLiftTower v1 v2 v3) v4)) sx1 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp sx2) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp sx3) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mp sx4))
-    | exact fun sx1 sx2 sx3 sx4 => ((fun v1 v2 v3 v4 =>
-            (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.deriveGaussianGeometricWitness (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.I1.deriveGaussianLiftTower v1 v2 v3) v4)) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mp sx1) sx2 sx3 sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun v1 v2 v3 v4 =>
-            (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.deriveGaussianGeometricWitness (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.I1.deriveGaussianLiftTower v1 v2 v3) v4)) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mp sx1) sx2 sx3 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mp sx4))
-    | exact fun sx1 sx2 sx3 sx4 => ((fun v1 v2 v3 v4 =>
-            (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.deriveGaussianGeometricWitness (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.I1.deriveGaussianLiftTower v1 v2 v3) v4)) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mp sx1) sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp sx3) sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun v1 v2 v3 v4 =>
-            (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.deriveGaussianGeometricWitness (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.I1.deriveGaussianLiftTower v1 v2 v3) v4)) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mp sx1) sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp sx3) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mp sx4))
-    | exact fun sx1 sx2 sx3 sx4 => ((fun v1 v2 v3 v4 =>
-            (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.deriveGaussianGeometricWitness (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.I1.deriveGaussianLiftTower v1 v2 v3) v4)) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mp sx1) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp sx2) sx3 sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun v1 v2 v3 v4 =>
-            (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.deriveGaussianGeometricWitness (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.I1.deriveGaussianLiftTower v1 v2 v3) v4)) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mp sx1) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp sx2) sx3 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mp sx4))
-    | exact fun sx1 sx2 sx3 sx4 => ((fun v1 v2 v3 v4 =>
-            (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.deriveGaussianGeometricWitness (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.I1.deriveGaussianLiftTower v1 v2 v3) v4)) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mp sx1) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp sx2) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp sx3) sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun v1 v2 v3 v4 =>
-            (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.deriveGaussianGeometricWitness (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.I1.deriveGaussianLiftTower v1 v2 v3) v4)) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mp sx1) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp sx2) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp sx3) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mp sx4))
+theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 : OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1.H4 :=
+  fun v1 v2 v3 v4 => OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.deriveGaussianGeometricWitness (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1.I1.deriveGaussianLiftTower v1 v2 v3) v4
 
 end
 end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1
@@ -751,257 +853,30 @@ end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1
 namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1
 
 set_option maxHeartbeats 16000000 in
-theorem glue : OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1.H4 := by
-  first
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 sx3 sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 sx3 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mp sx4))
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp sx3) sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp sx3) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mp sx4))
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3 h4) sx1 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp sx2) sx3 sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3 h4) sx1 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp sx2) sx3 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mp sx4))
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3 h4) sx1 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp sx2) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp sx3) sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3 h4) sx1 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp sx2) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp sx3) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mp sx4))
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mp sx1) sx2 sx3 sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mp sx1) sx2 sx3 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mp sx4))
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mp sx1) sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp sx3) sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mp sx1) sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp sx3) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mp sx4))
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mp sx1) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp sx2) sx3 sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mp sx1) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp sx2) sx3 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mp sx4))
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mp sx1) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp sx2) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp sx3) sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mp sx1) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp sx2) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mp sx3) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mp sx4))
+theorem glue : OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1.H4 :=
+  fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1 h1 h2 h3 h4
 
 end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G1
 
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G2
-section
-open Set hiding inclusion
-open Module Function Complex NumberField IsDedekindDomain IsLocalRing IntermediateField MeasureTheory WeierstrassCurve WeierstrassCurve.Affine
-open scoped Classical NumberField
-
-section
-end
-
-
-section
-end
-
-
-section
-end
-
-
-section
-end
-
-theorem specified {K T:Type}[Field K][Field T][NumberField K][NumberField T][Algebra K T]
-    (v:HeightOneSpectrum (𝓞 K))(w:HeightOneSpectrum (𝓞 T))(z:𝓞 K)
-    (unique:∀b≠v,z∉b.asIdeal)(mem:algebraMap (𝓞 K) (𝓞 T) z∈w.asIdeal) : w.asIdeal.LiesOver v.asIdeal := by
-  let b:HeightOneSpectrum (𝓞 K):=⟨w.asIdeal.under (𝓞 K),inferInstance,
-    Ring.ne_bot_of_isMaximal_of_not_isField (M:=w.asIdeal.under (𝓞 K)) inferInstance (RingOfIntegers.not_isField K)⟩
-  have e:b=v:=by by_contra hh;exact unique b hh mem
-  exact ⟨congrArg HeightOneSpectrum.asIdeal e.symm⟩
-
-theorem changeOrder {F:Type}[Field F]{V:WeierstrassCurve F}(d e:DecidableEq F)(Z:V.toAffine.Point)(m:ℕ) :
-    (letI:=d;addOrderOf Z=m)→(letI:=e;addOrderOf Z=m) := by
-  cases Subsingleton.elim d e
-  exact id
-
-theorem changeRelation {F:Type}[Field F]{V:WeierstrassCurve F}(d e:DecidableEq F)(q:GaussianInt)(Z Y P:V.toAffine.Point) :
-    (letI:=d;q.re•Z+q.im•Y=P)→(letI:=e;q.re•Z+q.im•Y=P) := by
-  cases Subsingleton.elim d e
-  exact id
-
-theorem relationAtOne {F:Type}[Field F]{V:WeierstrassCurve F}[d:DecidableEq F](q:GaussianInt)(Z Y P:V.toAffine.Point) :
-    (q^(0+1)).re•Z+(q^(0+1)).im•Y=P→q.re•Z+q.im•Y=P := by
-  rw [show q^(0+1)=q from pow_one q]
-  exact id
-
-theorem changeMap {B F:Type}[Field B][Field F][Algebra B F][IsScalarTower B B F](V:WeierstrassCurve B)(P:(V.baseChange B).toAffine.Point)
-    (dB eB:DecidableEq B)(dF eF:DecidableEq F) :
-    (letI:=dB;letI:=dF;Point.map (W':=V.toAffine) (Algebra.ofId B F) P) =
-    (letI:=eB;letI:=eF;Point.map (W':=V.toAffine) (Algebra.ofId B F) P) := by
-  cases Subsingleton.elim dB eB
-  cases Subsingleton.elim dF eF
-  rfl
-
-set_option maxHeartbeats 1088000000 in
-theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 : OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.H2 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose := by
-  intro sx1 sx2 sx3 sx4
-  replace sx1 := OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mp sx1
-  replace sx3 := OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mp sx3
-  replace sx4 := OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx4
-  refine OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mpr ?_
-  revert sx4
-  revert sx3
-  revert sx2
-  revert sx1
-  intro primitive ordinary depth lift
-  refine fun n hn M m₁ m₂ nt p hp split good q hq=>?_
-  let K:=ℚ⟮I⟯
-  let Ω:=algebraicClosure K ℂ
-  let A(r:ℕ):=(let t:=M.ω₁/(q:ℂ)^r;(adjoin K {M.weierstrassP t,M.derivWeierstrassP t/2}).comap Ω.val)
-  let T:=A 1
-  let W (F:Type)[Field F]:WeierstrassCurve F:=⟨0,0,0,-(n:F)^2,0⟩
-  have obt_1 := ordinary n p hp hn split good M m₁ m₂ q hq
-    (primitive n p hp hn (by have := hp.two_le;omega) split good q hq)
-  obtain ⟨hK,i,a,z,hi,za,ez,ua,layers⟩ := obt_1
-  letI:NumberField K:=hK
-  have obt_2 := depth n p hn hp split good q hq i hi a z za ez nt
-  obtain ⟨P,pne,B,nonab⟩ := obt_2
-  refine ⟨hK,?_⟩
-  refine fun w zT zw eT=>?_
-  have mapz:algebraMap (𝓞 K) (𝓞 T) z=zT:=by
-    apply Subtype.ext
-    apply T.val.injective
-    apply (algebraicClosure K ℂ).val.injective
-    change (algebraMap K ℂ) (z:K)=(((zT:T):Ω):ℂ)
-    rw [ez,eT,GaussianInt.toComplex_def]
-    simp only [map_add,map_mul,map_intCast]
-    rw [show algebraMap K ℂ i=I from hi]
-  have wa:=specified a w z ua (by rwa [mapz])
-  have obt_3 := layers 0
-  obtain ⟨_,hT',_,_,w',iT,eiT,_,uw,_,x,y,h,lh,g,order,kill,τ,ht,span,hx⟩ := obt_3
-  obtain rfl:w=w':=by by_contra ne;exact uw w ne wa
-  refine ⟨i,a,hi,uw,x,y,?_,⟨τ,ht,span,hx⟩,?_⟩
-  · dsimp only
-    rw [←eiT]
-    refine ⟨h,lh,Or.inr ?_,?_⟩
-    · apply changeOrder (V:=(W K).baseChange T) (inferInstance:DecidableEq T) (Classical.decEq T) (Point.some x y h) p
-      exact order.trans (pow_one p)
-    · apply changeRelation (V:=(W K).baseChange T) (inferInstance:DecidableEq T) (Classical.decEq T) q (Point.some x y h) (Point.some (-x) _ lh) 0
-      exact relationAtOne (V:=(W K).baseChange T) (d:=inferInstance) q _ _ _ kill
-  let r:=B+1
-  let D:=A r
-  have obt_4 := layers B
-  obtain ⟨le,hD,ab,deg,v,iD,eiD,va,uv,away,s,t,hs,ls,gen,ord,ks,_⟩ := obt_4
-  letI alg:Algebra T D:=(inclusion le).toAlgebra
-  letI:NumberField D:=hD
-  letI:IsAbelianGalois K D:=ab
-  have cm0 (F:Type)[Field F][Algebra K F](j:F)(u b:F)(h':((W K).baseChange F).toAffine.Nonsingular u b)(l':((W K).baseChange F).toAffine.Nonsingular (-u) (j*b))
-      (e:j=algebraMap K F i)(kill:(q^r).re•Point.some u b h'+(q^r).im•Point.some (-u) _ l'=0):
-      ∃(H:((W K).baseChange F).toAffine.Nonsingular u b)(L:((W K).baseChange F).toAffine.Nonsingular (-u) (algebraMap K F i*b)),(q^r).re•Point.some u b H+(q^r).im•Point.some (-u) _ L=0:=by
-    subst j
-    exact ⟨h',l',kill⟩
-  have ks' := changeRelation (V:=(W K).baseChange D) (inferInstance:DecidableEq D) (Classical.decEq D) (q^r) (Point.some s t hs) (Point.some (-s) _ ls) 0 ks
-  have ord' := changeOrder (V:=(W K).baseChange D) (inferInstance:DecidableEq D) (Classical.decEq D) (Point.some s t hs) (p^r) ord
-  have killed:=cm0 D iD s t hs ls eiD ks'
-  have obt_5 := lift n p r hn hp (by omega) q hq D ab i hi s t hs killed ord P pne
-  obtain ⟨N,hN,al,st,tower,gal,rel,nd,u,b,gn,⟨hu,lu,ku⟩,Q,⟨hq',lq,kq⟩⟩ := obt_5
-  letI:NumberField N:=hN
-  letI:Algebra K N:=al
-  letI:IsScalarTower K K N:=st
-  letI:IsScalarTower K D N:=tower
-  letI:IsGalois K N:=gal
-  refine ⟨B,le,hD,v,N,hN,al,st,tower,ab,gal,rel,uv,deg,nd,iD,eiD,away,?_,?_,?_⟩
-  · refine ⟨s,t,gen,?_⟩
-    dsimp only
-    rw [←eiD]
-    exact ⟨hs,ls,Or.inr ord',ks'⟩
-  · refine ⟨u,b,P,gn,⟨hu,lu,Or.inl rfl,ku⟩,Q,?_⟩
-    dsimp only
-    rw [eiD]
-    exact ⟨hq',lq,Or.inl rfl,kq⟩
-  · refine fun j hj=>?_
-    letI:=hj
-    letI:=va
-    apply nonab r (Nat.lt_succ_self B) N j (Ideal.LiesOver.trans j.asIdeal v.asIdeal a.asIdeal) u b hu lu
-    exact ku.trans (changeMap (W K) P (inferInstance:DecidableEq K) (inferInstance:DecidableEq K) (inferInstance:DecidableEq N) (Classical.decEq N))
-
-end
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G2
-
-namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G2
-
-set_option maxHeartbeats 16000000 in
-theorem glue : OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.H2 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose := by
-  first
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 sx3 sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 sx3 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx4))
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mp sx3) sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mp sx3) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx4))
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mp sx1) sx2 sx3 sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mp sx1) sx2 sx3 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx4))
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mp sx1) sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mp sx3) sx4)
-    | exact fun sx1 sx2 sx3 sx4 => ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mp sx1) sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mp sx3) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx4))
-    | exact fun sx1 sx2 sx3 sx4 => (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mpr ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 sx3 sx4))
-    | exact fun sx1 sx2 sx3 sx4 => (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mpr ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 sx3 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx4)))
-    | exact fun sx1 sx2 sx3 sx4 => (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mpr ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mp sx3) sx4))
-    | exact fun sx1 sx2 sx3 sx4 => (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mpr ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) sx1 sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mp sx3) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx4)))
-    | exact fun sx1 sx2 sx3 sx4 => (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mpr ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mp sx1) sx2 sx3 sx4))
-    | exact fun sx1 sx2 sx3 sx4 => (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mpr ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mp sx1) sx2 sx3 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx4)))
-    | exact fun sx1 sx2 sx3 sx4 => (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mpr ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mp sx1) sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mp sx3) sx4))
-    | exact fun sx1 sx2 sx3 sx4 => (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S3.choose_spec.mpr ((fun h1 h2 h3 h4 => step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 h1 h2 h3 h4) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mp sx1) sx2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mp sx3) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx4)))
-
-end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.G2
-
 namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.B4
 
-lemma alg_unique {K D N : Type} [Field K] [Field D] [Field N] [Algebra K D] [Algebra D N]
-    (c : Algebra K N) (hc : @IsScalarTower K D N _ _ c.toSMul)
-    (al : Algebra K N) (hal : @IsScalarTower K D N _ _ al.toSMul) : al = c := by
-  apply Algebra.algebra_ext
-  intro r
-  exact (@IsScalarTower.algebraMap_apply K D N _ _ _ _ _ al hal r).trans
-    (@IsScalarTower.algebraMap_apply K D N _ _ _ _ _ c hc r).symm
-
-lemma order_dec {F : Type} [Field F] (V : WeierstrassCurve.Affine F) (d1 d2 : DecidableEq F) (Z : V.Point) (m : ℕ)
-    (h : (letI := d1; addOrderOf Z) = m) : (letI := d2; addOrderOf Z) = m := by
-  obtain rfl : d1 = d2 := Subsingleton.elim _ _
-  exact h
-
 set_option synthInstance.maxHeartbeats 2000000 in
 set_option maxHeartbeats 64000000 in
-theorem provider : OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose → H4 := by
-  intro sx1 sx2
-  replace sx1 := OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mp sx1
-  replace sx2 := OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mp sx2
-  revert sx1 sx2
-  intro h1 h2 n p r q hn hp hp2 hq K Ω _ D T _ hD i hi W cm s t P hst
-  refine ⟨?_, ?_⟩
-  · intro hP
-    obtain ⟨h, l, hord, heq⟩ := hst
-    have hord' := hord.resolve_left (pow_ne_zero r hp.ne_zero)
-    have key := fun N : IntermediateField D Ω => alg_unique (K := K) (D := D) (N := N) inferInstance inferInstance
-    have obg_1 :=
-      h1 n p r hn hp hp2 q hq D hD i hi s t h ⟨h, l, heq⟩ (order_dec _ _ _ _ _ hord') P hP
-    obtain ⟨N, hN, al, tt, tw, hG, hAb, hfin, u, b, hub, hcm, Q, hQ⟩ := obg_1
-    obtain rfl := key N al tw
-    refine ⟨N, hN, hG, hAb, hfin, u, b, hub, ?_, ?_⟩
-    · obtain ⟨h', l', e⟩ := hcm
-      exact ⟨h', l', Or.inl rfl, e⟩
-    · obtain ⟨h', l', e⟩ := hQ
-      cases Q with
-      | zero => exact ⟨0, h', l', Or.inl rfl, e⟩
-      | some x y hx => exact ⟨.some x y hx, h', l', Or.inl rfl, e⟩
-  · intro hr h _ N _ hKN hDN H a w v j ha hv hj k L C E x y u b hx hu hst' hub hfin hg
-    exact h2 n p r q hn hp hp2 hr hq T D h N hD hKN hDN a w v j ha hv hj i hi x y s t u b P hx hst hu
-      hst' hub hfin hg
-
-set_option synthInstance.maxHeartbeats 2000000 in
-set_option maxHeartbeats 64000000 in
-theorem consumer : H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose ∧ OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose := by
-  rw [OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec, OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec]
+theorem consumer : H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose := by
+  rw [OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec]
   intro hT
-  refine ⟨?_, ?_⟩
-  · intro n p r hn hp hp2 q hq K Ω _ D _ hD i hi W cm s t k hcm hord P hP
-    obtain ⟨h, l, e⟩ := hcm
-    have obg_2 :=
-      (hT n p r q hn hp hp2 hq D D hD i hi s t P ⟨h, l, Or.inr (order_dec _ _ _ _ _ hord), e⟩).1 hP
-    obtain ⟨N, hN, hG, hAb, hfin, u, b, hub, hc1, Q, hc2⟩ := obg_2
-    refine ⟨N, hN, inferInstance, inferInstance, inferInstance, hG, hAb, hfin, u, b, hub, ?_, ?_⟩
-    · obtain ⟨h', l', -, e'⟩ := hc1
-      exact ⟨h', l', e'⟩
-    · obtain ⟨h', l', -, e'⟩ := hc2
-      cases Q with
-      | zero => exact ⟨0, h', l', e'⟩
-      | some x y hx => exact ⟨.some x y hx, h', l', e'⟩
-  · intro n p r q hn hp hp2 hr hq K Ω _ T D h _ _ N _
-    have key := alg_unique (K := K) (D := D) (N := N) inferInstance inferInstance
-    intro al tw tt
-    obtain rfl := key al tw
-    intro hD hKN hDN a w v j ha hv hj k L C E W i hi cm x y s t u b P hx hst hu hst' hub hfin hg
-    exact (hT n p r q hn hp hp2 hq D T hD i hi s t P hst).2 hr h N hKN hDN a w v j ha hv hj x y u b hx hu
-      hst' hub hfin hg
+  intro n p r hn hp hp2 q hq K Ω _ D _ hD i hi W cm s t k hcm hord P hP
+  obtain ⟨h, l, e⟩ := hcm
+  have obg_2 :=
+    (hT n p r q hn hp hp2 hq D D hD i hi s t P ⟨h, l, Or.inr (order_dec _ _ _ _ _ hord), e⟩).1 hP
+  obtain ⟨N, hN, hG, hAb, hfin, u, b, hub, hc1, Q, hc2⟩ := obg_2
+  refine ⟨N, hN, inferInstance, inferInstance, inferInstance, hG, hAb, hfin, u, b, hub, ?_, ?_⟩
+  · obtain ⟨h', l', -, e'⟩ := hc1
+    exact ⟨h', l', e'⟩
+  · obtain ⟨h', l', -, e'⟩ := hc2
+    cases Q with
+    | zero => exact ⟨0, h', l', e'⟩
+    | some x y hx => exact ⟨.some x y hx, h', l', e'⟩
 end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.B4
 
 namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1
@@ -1009,6 +884,6 @@ namespace OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1
 set_option maxHeartbeats 4000000 in
 theorem main : H1 → H2 → H3 → H4 → OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1.H4 :=
   fun h1 h2 h3 h4 =>
-    (G1.glue (G2.glue (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mpr h1.1) h2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mpr h3.1) (B4.consumer h4).1) (B4.consumer h4).2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mpr h1.2) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mpr h3.2))
+    (G1.glue (G2.glue (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S5.choose_spec.mpr h1.1) h2 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S6.choose_spec.mpr h3.1) (B4.consumer h4)) h4 (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S4.choose_spec.mpr h1.2) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S1.choose_spec.mpr h3.2))
 
 end OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1

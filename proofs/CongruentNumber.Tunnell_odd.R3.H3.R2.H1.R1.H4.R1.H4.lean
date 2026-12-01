@@ -6591,5 +6591,32 @@ zpowers σ=⊤∧Surjective κ∧
 ∀(a:C≃+*C)(l:k₀),(a=μ∧l=k∨a=σ.toRingEquiv∧l=1)→(∀z,Valued.v (a z)=Valued.v z)∧∃s:E≃+*E,(s∘g=g∘a)∧∀b c:Gal(E/C),(s∘b=c∘s)→(κ c).toAdd=l*(κ b).toAdd
 ))) := TunnellUpperScalarReceiver.result
 
-theorem OMA.solution : OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.H4 :=
-  OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.B4.provider (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S7.choose_spec.mpr OMA.sol1) (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.St.S2.choose_spec.mpr OMA.sol2)
+set_option synthInstance.maxHeartbeats 2000000 in
+set_option maxHeartbeats 64000000 in
+theorem OMA.solution : OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.H4 := by
+  have h1 := @OMA.sol1
+  have h2 := @OMA.sol2
+  intro n p r q hn hp hp2 hq K Ω _ D T _ hD i hi W cm s t P hst
+  refine ⟨?_, ?_⟩
+  · intro hP
+    obtain ⟨h, l, hord, heq⟩ := hst
+    have hord' := hord.resolve_left (pow_ne_zero r hp.ne_zero)
+    have key := fun N : IntermediateField D Ω => OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.B4.alg_unique (K := K) (D := D) (N := N) inferInstance inferInstance
+    have obg_1 :=
+      h1 n p r hn hp hp2 q hq D hD i hi s t h ⟨h, l, heq⟩ (OMA.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H1_R1_H4_R1.B4.order_dec _ _ _ _ _ hord') P hP
+    obtain ⟨N, hN, al, tt, tw, hG, hAb, hfin, u, b, hub, hcm, Q, hQ⟩ := obg_1
+    obtain rfl := key N al tw
+    refine ⟨N, hN, hG, hAb, hfin, u, b, hub, ?_, ?_⟩
+    · obtain ⟨h', l', e⟩ := hcm
+      exact ⟨h', l', Or.inl rfl, e⟩
+    · obtain ⟨h', l', e⟩ := hQ
+      cases Q with
+      | zero => exact ⟨0, h', l', Or.inl rfl, e⟩
+      | some x y hx => exact ⟨.some x y hx, h', l', Or.inl rfl, e⟩
+  · intro hr h _ N _ hKN hDN H a w v j ha hv hj k L C E x y u b hx hu hst' hub hfin hg
+    have obg_3 := h2 n p r q hn hp hp2 hr hq T D h N hD hKN hDN a w v j ha hv hj i hi x y s t u b P hx hst hu
+      hst' hub hfin hg
+    obtain ⟨f, g, cg, eg, cf, ef, d, μ, σ, k', κ, ord, ⟨kh, par⟩, rest⟩ := obg_3
+    refine ⟨f, g, cg, eg, cf, ef, d, μ, σ, k', κ, ord, ⟨kh, par.trans ?_⟩, rest⟩
+    split <;> rename_i e₁ <;> split <;> rename_i e₂
+    all_goals first | rfl | (cases e₁.symm.trans e₂; rfl) | (cases e₁.symm.trans e₂)
