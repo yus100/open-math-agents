@@ -209,9 +209,12 @@ theorem deriveAuxiliarySplitPrimes : (
   let A:=AdeleRing (𝓞 D) D
   let J(F:Finset V):=Subgroup.closure {a:Aˣ | ∀ v:V,v∉F → a.val.2 v∈v.adicCompletionIntegers D ∧ (a⁻¹).val.2 v∈v.adicCompletionIntegers D}
   let j:=Units.map (algebraMap D A).toMonoidHom
-  obtain ⟨B,hun,hpB,hB⟩:=seed D E hp hmu
-  obtain ⟨S,T,hBS,hspl,hd,hcard,hpow⟩:=separate D E hp hmu B
-  obtain ⟨hs,hu⟩:=principal D p hp.pos S T
+  have obg_1 := seed D E hp hmu
+  obtain ⟨B,hun,hpB,hB⟩ := obg_1
+  have obg_2 := separate D E hp hmu B
+  obtain ⟨S,T,hBS,hspl,hd,hcard,hpow⟩ := obg_2
+  have obg_3 := principal D p hp.pos S T
+  obtain ⟨hs,hu⟩ := obg_3
   have inclusion:B⊆S∪T:=hBS.trans Finset.subset_union_left
   have mono:J B≤J (S∪T):=Subgroup.closure_mono fun a ha w hw=>ha w (fun h=>hw (inclusion h))
   refine ⟨S,T,hspl,fun v hv=>hun v (fun h=>hv (inclusion h)),hd,hcard,fun v hv=>hBS (hpB v hv),?_,hs,hu hpow⟩
@@ -287,7 +290,8 @@ theorem deriveLocalUnitApproximation : (
   intro D _ _ E _ _
   dsimp only
   intro hp hmu B
-  obtain ⟨S,T,hBS,split,hd,hc,hs,hJ,sur⟩:=choose D E hp hmu B
+  have obg_4 := choose D E hp hmu B
+  obtain ⟨S,T,hBS,split,hd,hc,hs,hJ,sur⟩ := obg_4
   exact ⟨S,T,hBS,split,hd,hc,detect D (Module.finrank D E) hp hmu S T hd ⟨hs,hJ⟩ sur⟩
 
 end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R1_H3_R1_H2_R1
@@ -350,7 +354,8 @@ theorem deriveCyclicRadicalLocalization : (
   intro select count D _ _ E _ _
   dsimp only
   intro hp hmu B
-  obtain ⟨S,T,bs,split,disj,card,prime,classes,roots⟩:=select D E hp hmu B
+  have obg_5 := select D E hp hmu B
+  obtain ⟨S,T,bs,split,disj,card,prime,classes,roots⟩ := obg_5
   exact ⟨S,T,bs,split,disj,card,prime,classes,count D E hp hmu S T disj card prime roots⟩
 
 end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R1_H3_R1_H2_R1_H1_R1
@@ -412,13 +417,15 @@ theorem deriveKummerLocalRootDetection : (
   intro build norms lower D _ _ p hp hmu
   dsimp only
   intro S T disj hS approx x hi hf
-  obtain ⟨M,dim,gal,cyc,⟨z,hz⟩,loc⟩:=build D p hp hmu S T hS.1 x hi hf
+  have obg_6 := build D p hp hmu S T hS.1 x hi hf
+  obtain ⟨M,dim,gal,cyc,⟨z,hz⟩,loc⟩ := obg_6
   letI := dim
   letI := gal
   letI := cyc
   letI : NumberField M:=NumberField.of_module_finite D M
   have one:=lower D M (norms D M p hp.pos S T disj hS.2 approx loc)
-  obtain ⟨y,hy⟩ := (Algebra.finrank_eq_one_iff_bijective_algebraMap.mp one).surjective z
+  have obg_7 := (Algebra.finrank_eq_one_iff_bijective_algebraMap.mp one).surjective z
+  obtain ⟨y,hy⟩ := obg_7
   have pow:y^p=x.val.val:=(algebraMap D M).injective (by rw [map_pow,hy,hz])
   have nz:y≠0:=by rintro rfl;rw [zero_pow hp.ne_zero] at pow;exact x.val.ne_zero pow.symm
   let u:=Units.mk0 y nz

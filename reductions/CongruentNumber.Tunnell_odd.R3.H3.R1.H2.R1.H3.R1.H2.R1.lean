@@ -372,7 +372,8 @@ theorem deriveCompletionNormWitness : (
   let M (H J : S) := (U J).subgroupOf (U H)
   let P := {z : S × S // (U z.1).FiniteIndex ∧ z.2 ≤ z.1 ∧ (M z.1 z.2).Normal ∧ Finite (U z.1 ⧸ M z.1 z.2)}
   letI (z : P) : (M z.val.1 z.val.2).Normal := z.property.2.2.1
-  obtain ⟨d,v,hd,ds,vi,vd,vr⟩ := values F p
+  have obg_1 := values F p
+  obtain ⟨d,v,hd,ds,vi,vd,vr⟩ := obg_1
   let cf (z : P) [ft : Fintype (U z.val.1 ⧸ M z.val.1 z.val.2)] [cc : IsCyclic (U z.val.1 ⧸ M z.val.1 z.val.2)] :=
     letI : (U z.val.1).FiniteIndex := z.property.1
     tate F p z.val.1 z.val.2 z.property.2.1
@@ -381,7 +382,8 @@ theorem deriveCompletionNormWitness : (
     · rintro ⟨a,b,hb,ha⟩
       exact (vr H z).mp ⟨a,⟨b,hb⟩,ha⟩
     · intro hz
-      obtain ⟨a,⟨b,hb⟩,ha⟩ := (vr H z).mpr hz
+      have obg_2 := (vr H z).mpr hz
+      obtain ⟨a,⟨b,hb⟩,ha⟩ := obg_2
       exact ⟨a,b,hb,ha⟩) cf
   obtain ⟨r,hr,hi⟩ := normed
   exact test k d v hd ds vi vd (fun H _ z => by
@@ -389,7 +391,8 @@ theorem deriveCompletionNormWitness : (
     · rintro ⟨a,b,hb,ha⟩
       exact (vr H z).mp ⟨a,⟨b,hb⟩,ha⟩
     · intro hz
-      obtain ⟨a,⟨b,hb⟩,ha⟩ := (vr H z).mpr hz
+      have obg_3 := (vr H z).mpr hz
+      obtain ⟨a,⟨b,hb⟩,ha⟩ := obg_3
       exact ⟨a,b,hb,ha⟩) cf r hr hi x L
 
 end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H2_R1_H2_R1_H1_R1

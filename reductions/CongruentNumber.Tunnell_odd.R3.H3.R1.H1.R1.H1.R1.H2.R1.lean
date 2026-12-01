@@ -232,8 +232,10 @@ theorem deriveNormalizerReciprocityIndex : (
   letI : Module ℤ A.V := A.hV2
   let B := fun K : ClosedSubgroup G => (Representation.invariants (A.ρ.comp (U K).subtype)).toAddSubgroup
   let Q := U H ⧸ (U J).subgroupOf (U H)
-  obtain ⟨W,hW,dvd⟩ := bound G A cf H J hJ
-  obtain ⟨j,hj,conj⟩ := injective G A d v hd hs vi vd vr cf H J hJ W hW
+  have obg_1 := bound G A cf H J hJ
+  obtain ⟨W,hW,dvd⟩ := obg_1
+  have obg_2 := injective G A d v hd hs vi vd vr cf H J hJ W hW
+  obtain ⟨j,hj,conj⟩ := obg_2
   have hp : 0 < Nat.card Q := Nat.card_pos
   haveI : Finite (B H ⧸ W) := Nat.finite_of_card_ne_zero (ne_zero_of_dvd_ne_zero hp.ne' dvd)
   have hle : Nat.card (B H ⧸ W) ≤ Nat.card (Additive Q) := Nat.le_of_dvd hp dvd
@@ -432,7 +434,8 @@ theorem deriveNormalizedFrobeniusReciprocity : (
     · rintro ⟨a,b,ha,he⟩
       exact (vr H z).mp ⟨a,⟨b,ha⟩,he⟩
     · intro hz
-      obtain ⟨a,⟨b,ha⟩,he⟩ := (vr H z).mpr hz
+      have obg_3 := (vr H z).mpr hz
+      obtain ⟨a,⟨b,ha⟩,he⟩ := obg_3
       exact ⟨a,b,ha,he⟩
   let ev := evaluation (ProfiniteGrp.of G) A d v cd ds vi vd hn cf
   let normed (p : P) := ev (H p) (J p) p.property.2.1 (W p) (mem p)

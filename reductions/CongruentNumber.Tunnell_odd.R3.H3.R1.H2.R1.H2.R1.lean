@@ -247,7 +247,8 @@ theorem induced_quotient {X B:Type} [CommGroup X] [AddCommGroup B]
     apply le_antisymm
     · apply (AddSubgroup.closure_le _).mpr
       intro a ha
-      obtain ⟨x,hx⟩:=si (Multiplicative.ofAdd a)
+      have obg_1 := si (Multiplicative.ofAdd a)
+      obtain ⟨x,hx⟩ := obg_1
       refine ⟨x,(det x).mp ?_,hx⟩
       rw [hx]; exact ha
     · rintro a ⟨x,hx,hxa⟩
@@ -265,8 +266,10 @@ theorem induced_quotient {X B:Type} [CommGroup X] [AddCommGroup B]
     · exact fun hx => ⟨x,hx,rfl⟩
   have surj : Function.Surjective Q := by
     intro z
-    obtain ⟨b,hb⟩:=QuotientAddGroup.mk'_surjective W z.toAdd
-    obtain ⟨x,hx⟩:=si (Multiplicative.ofAdd b)
+    have obg_2 := QuotientAddGroup.mk'_surjective W z.toAdd
+    obtain ⟨b,hb⟩ := obg_2
+    have obg_3 := si (Multiplicative.ofAdd b)
+    obtain ⟨x,hx⟩ := obg_3
     exact ⟨x,by change Multiplicative.ofAdd ((QuotientAddGroup.mk' W) (i x).toAdd)=z; rw [hx]; exact congrArg Multiplicative.ofAdd hb⟩
   exact ⟨(QuotientGroup.quotientMulEquivOfEq ker.symm).trans (QuotientGroup.quotientKerEquivOfSurjective Q surj)⟩
 
@@ -343,21 +346,26 @@ theorem from_law (geometry:(
   let jD:=e.comp (IsScalarTower.toAlgHom ℚ D L)
   let H:=fix jD
   let J:=fix e
-  obtain ⟨idx,below,normal,⟨galois⟩⟩:=geometry.1 D L e
+  have obg_4 := geometry.1 D L e
+  obtain ⟨idx,below,normal,⟨galois⟩⟩ := obg_4
   letI : (U H).FiniteIndex := idx
   letI : (M H J).Normal := normal
   letI : Fintype (U H ⧸ M H J) := Fintype.ofEquiv Gal(L/D) galois.symm.toEquiv
   letI : IsMulCommutative (U H ⧸ M H J) := ⟨⟨fun a b => galois.injective (by rw [map_mul,map_mul,mul_comm])⟩⟩
-  obtain ⟨iD,siD,_,normD⟩:=model D jD
+  have obg_5 := model D jD
+  obtain ⟨iD,siD,_,normD⟩ := obg_5
   have nd (x:Rˣ) : N H J (iD x).toAdd.val ↔ x∈P L := normD L e (fun _ => rfl) x
-  obtain ⟨⟨iso⟩,detect⟩:=law H J below
-  obtain ⟨first⟩:=induced_quotient iD siD (P L) (fun a:B H=>N H J a.val) nd
+  have obg_6 := law H J below
+  obtain ⟨⟨iso⟩,detect⟩ := obg_6
+  have obg_7 := induced_quotient iD siD (P L) (fun a:B H=>N H J a.val) nd
+  obtain ⟨first⟩ := obg_7
   let f:=first.trans (iso.toMultiplicative.trans galois)
   refine ⟨⟨f⟩,(Nat.card_congr f.toEquiv).trans (IsGalois.card_aut_eq_finrank D L),?_⟩
   intro E F h
   ext x
   let sub (X:IntermediateField D L):= e.comp (X.val.restrictScalars ℚ)
-  obtain ⟨t,wt⟩:=detect (iD x).toAdd
+  have obg_8 := detect (iD x).toAdd
+  obtain ⟨t,wt⟩ := obg_8
   have base_mem : t.val∈J ↔ x∈P L := (wt J le_rfl below).trans (nd x)
   have sub_mem (X:IntermediateField D L) : t.val∈fix (sub X) ↔ x∈P X := by
     let u:=sub X
@@ -479,7 +487,8 @@ theorem deriveGlobalCompatibleNorms : (
   let G:=Gal(Ω/ℚ)
   letI : IsGalois ℚ Ω := @IsSepClosure.isGalois ℚ _ Ω _ ((separableClosure ℚ (AlgebraicClosure ℚ)).algebra)
     (separableClosure.isSepClosure ℚ (AlgebraicClosure ℚ))
-  obtain ⟨A,tate,model⟩:=realization classes
+  have obg_9 := realization classes
+  obtain ⟨A,tate,model⟩ := obg_9
   letI : Module ℤ A.V:=A.hV2
   let S:=ClosedSubgroup G
   let U:=fun H:S => H.toSubgroup
@@ -504,16 +513,19 @@ theorem deriveGlobalCompatibleNorms : (
         (∀ x:ℚ,e (algebraMap ℚ F x)=j x) → ∀ z:AQˣ,
         N T (fix e) (i z).toAdd.val ↔ z∈principal.range ⊔ (Units.map (Algebra.norm AQ (S:=AQ⊗[ℚ]F))).range := by
     rw [←ht]
-    obtain ⟨ii,sii,kii,nii⟩:=model ℚ j
+    have obg_10 := model ℚ j
+    obtain ⟨ii,sii,kii,nii⟩ := obg_10
     refine ⟨ii,sii,kii,?_⟩
     intro F _ _ e h x
     exact nii F e h x
   obtain ⟨i,si,ki,ni⟩:=base
-  obtain ⟨w,hw⟩:=descend i si v (by rw [ki]; rintro _ ⟨x,rfl⟩; exact kill x)
+  have obg_11 := descend i si v (by rw [ki]; rintro _ ⟨x,rfl⟩; exact kill x)
+  obtain ⟨w,hw⟩ := obg_11
   let val:B T →+ Z:=AddMonoidHom.toMultiplicative.symm w
   have onto : Function.Surjective val := by
     intro z
-    obtain ⟨x,hx⟩:=sv (Multiplicative.ofAdd z)
+    have obg_12 := sv (Multiplicative.ofAdd z)
+    obtain ⟨x,hx⟩ := obg_12
     exact ⟨(i x).toAdd, (hw x).trans hx⟩
   have hn (H:S) [(U H).FiniteIndex] (z:Z) :
       (∃ a:B T,N T H a ∧ val a=z) ↔ ∃ a:B T, ((U H).map d).index • val a=z := by
@@ -556,20 +568,24 @@ theorem deriveGlobalCompatibleNorms : (
       rw [show K=P.map v from eq.symm]
       constructor
       · rintro ⟨a,ha,hz⟩
-        obtain ⟨x,hx⟩:=si (Multiplicative.ofAdd a)
+        have obg_13 := si (Multiplicative.ofAdd a)
+        obtain ⟨x,hx⟩ := obg_13
         exact ⟨x,(nd x).mp (hx.symm ▸ ha),(hw x).symm.trans ((congrArg w hx).trans (congrArg Multiplicative.ofAdd hz))⟩
       · rintro ⟨x,hp,hx⟩
         exact ⟨(i x).toAdd,(nd x).mpr hp,(hw x).trans hx⟩
     rw [mem,arithmetic.2 K]
     constructor
     · rintro ⟨x,hx⟩
-      obtain ⟨a,ha⟩:=onto x.toAdd
+      have obg_14 := onto x.toAdd
+      obtain ⟨a,ha⟩ := obg_14
       exact ⟨a,by rw [ha]; exact hx⟩
     · rintro ⟨a,ha⟩
       exact ⟨Multiplicative.ofAdd (val a),ha⟩
   have law:=core (ProfiniteGrp.of G) A d val cd sd (fun n=>onto n) (fun n x hx => by
-    obtain ⟨y,hy⟩:=arithmetic.1 n (val x) hx
-    obtain ⟨b,hb⟩:=onto y
+    have obg_15 := arithmetic.1 n (val x) hx
+    obtain ⟨y,hy⟩ := obg_15
+    have obg_16 := onto y
+    obtain ⟨b,hb⟩ := obg_16
     exact ⟨b,hb ▸ hy⟩) hn tate
   exact from_law geometry A law model
 

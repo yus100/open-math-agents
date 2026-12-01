@@ -129,10 +129,12 @@ theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 :
   let A(r:ℕ):=(let t:=M.ω₁/(q:ℂ)^r;(adjoin K {M.weierstrassP t,M.derivWeierstrassP t/2}).comap Ω.val)
   let T:=A 1
   let W (F:Type)[Field F]:WeierstrassCurve F:=⟨0,0,0,-(n:F)^2,0⟩
-  obtain ⟨hK,i,a,z,hi,za,ez,ua,layers⟩:=ordinary n p hp hn split good M m₁ m₂ q hq
+  have obt_1 := ordinary n p hp hn split good M m₁ m₂ q hq
     (primitive n p hp hn (by have := hp.two_le;omega) split good q hq)
+  obtain ⟨hK,i,a,z,hi,za,ez,ua,layers⟩ := obt_1
   letI:NumberField K:=hK
-  obtain ⟨P,pne,B,nonab⟩:=depth n p hn hp split good q hq i hi a z za ez nt
+  have obt_2 := depth n p hn hp split good q hq i hi a z za ez nt
+  obtain ⟨P,pne,B,nonab⟩ := obt_2
   refine ⟨hK,?_⟩
   refine fun w zT zw eT=>?_
   have mapz:algebraMap (𝓞 K) (𝓞 T) z=zT:=by
@@ -144,7 +146,8 @@ theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 :
     simp only [map_add,map_mul,map_intCast]
     rw [show algebraMap K ℂ i=I from hi]
   have wa:=specified a w z ua (by rwa [mapz])
-  obtain ⟨_,hT',_,_,w',iT,eiT,_,uw,_,x,y,h,lh,g,order,kill,τ,ht,span,hx⟩:=layers 0
+  have obt_3 := layers 0
+  obtain ⟨_,hT',_,_,w',iT,eiT,_,uw,_,x,y,h,lh,g,order,kill,τ,ht,span,hx⟩ := obt_3
   obtain rfl:w=w':=by by_contra ne;exact uw w ne wa
   refine ⟨i,a,hi,uw,x,y,?_,⟨τ,ht,span,hx⟩,?_⟩
   · dsimp only
@@ -156,7 +159,8 @@ theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 :
       exact relationAtOne (V:=(W K).baseChange T) (d:=inferInstance) q _ _ _ kill
   let r:=B+1
   let D:=A r
-  obtain ⟨le,hD,ab,deg,v,iD,eiD,va,uv,away,s,t,hs,ls,gen,ord,ks,_⟩:=layers B
+  have obt_4 := layers B
+  obtain ⟨le,hD,ab,deg,v,iD,eiD,va,uv,away,s,t,hs,ls,gen,ord,ks,_⟩ := obt_4
   letI alg:Algebra T D:=(inclusion le).toAlgebra
   letI:NumberField D:=hD
   letI:IsAbelianGalois K D:=ab
@@ -168,7 +172,8 @@ theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1 :
   have ks' := changeRelation (V:=(W K).baseChange D) (inferInstance:DecidableEq D) (Classical.decEq D) (q^r) (Point.some s t hs) (Point.some (-s) _ ls) 0 ks
   have ord' := changeOrder (V:=(W K).baseChange D) (inferInstance:DecidableEq D) (Classical.decEq D) (Point.some s t hs) (p^r) ord
   have killed:=cm0 D iD s t hs ls eiD ks'
-  obtain ⟨N,hN,al,st,tower,gal,rel,nd,u,b,gn,⟨hu,lu,ku⟩,Q,⟨hq',lq,kq⟩⟩:=lift n p r hn hp (by omega) q hq D ab i hi s t hs killed ord P pne
+  have obt_5 := lift n p r hn hp (by omega) q hq D ab i hi s t hs killed ord P pne
+  obtain ⟨N,hN,al,st,tower,gal,rel,nd,u,b,gn,⟨hu,lu,ku⟩,Q,⟨hq',lq,kq⟩⟩ := obt_5
   letI:NumberField N:=hN
   letI:Algebra K N:=al
   letI:IsScalarTower K K N:=st

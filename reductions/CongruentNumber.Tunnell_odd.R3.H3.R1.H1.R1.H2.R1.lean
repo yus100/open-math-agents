@@ -65,7 +65,8 @@ private theorem descend {A B k:Type*} [AddCommGroup A] [AddCommGroup B] [Field k
     ∃ β:B→+k,Function.Surjective β ∧ (∀ x,β (N x)=α x) ∧ ∀ x,β (D x)=q*β x := by
   have same (x y:A) (h:N x=N y) : α x=α y := by
     have hh : N (x-y)=0 := by rw [map_sub,h,sub_self]
-    obtain ⟨t,ht⟩ := h90 _ hh
+    have obt_1 := h90 _ hh
+    obtain ⟨t,ht⟩ := obt_1
     apply sub_eq_zero.mp
     rw [←map_sub,ht,map_sub,hs,sub_self]
   let l (x:B) := (hrange x).choose
@@ -85,7 +86,8 @@ private theorem descend {A B k:Type*} [AddCommGroup A] [AddCommGroup B] [Field k
     change α (l (N x))/(q-1)=α x
     rw [h,map_sub,hd,div_eq_iff hn]; ring
   refine ⟨β,fun x => ?_,hb,fun x => ?_⟩
-  · obtain ⟨y,hy⟩ := ha x
+  · have obt_2 := ha x
+    obtain ⟨y,hy⟩ := obt_2
     exact ⟨N y,(hb y).trans hy⟩
   · have h : α (l (D x))=α (d (l x)) := same _ _ (by rw [hl,hN,hl,map_sub])
     change α (l (D x))/(q-1)=q*(α (l x)/(q-1))
@@ -96,7 +98,8 @@ lemma norm_hilbert90 {F L : Type} [Field F] [Field L] [Algebra F L] [FiniteDimen
     (x : Lˣ) (hx : Units.map (Algebra.norm F : L→*F) x=1) :
     ∃ y : Lˣ, x=y / Units.map σ.toMonoidHom y := by
   have hnorm : Algebra.norm F (x:L) = 1 := congrArg Units.val hx
-  obtain ⟨y,hy⟩ := groupCohomology.exists_div_of_norm_eq_one hσ hnorm
+  have obt_3 := groupCohomology.exists_div_of_norm_eq_one hσ hnorm
+  obtain ⟨y,hy⟩ := obt_3
   refine ⟨y,Units.ext ?_⟩
   rw [Units.val_div_eq_div_val,Units.coe_map]
   change (x:L)=(y:L)/σ (y:L)
@@ -156,7 +159,8 @@ theorem obtain_character
     have e:R (Units.map d.toMonoidHom x.toMul)=R x.toMul:=by
       apply AlgEquiv.ext
       intro z
-      obtain ⟨z,rfl⟩:=μ.surjective z
+      have obt_4 := μ.surjective z
+      obtain ⟨z,rfl⟩ := obt_4
       exact (equiv x.toMul z).symm.trans (comm _ _)
     have h:Units.map d.toMonoidHom x.toMul/x.toMul∈R.ker:=by
       apply MonoidHom.mem_ker.mpr
@@ -164,16 +168,19 @@ theorem obtain_character
     rw [hR] at h
     exact h
   have ha:Function.Surjective α:=surj.comp onto
-  obtain ⟨β,hβ,nβ,dβ⟩:=descend Nc.toAdditive Ds Dμ Dd k hk hn
+  have obt_5 := descend Nc.toAdditive Ds Dμ Dd k hk hn
     (fun x hx=>norm_hilbert90 σ gen x.toMul hx) nr α ha
     (fun x=>by
       change (κ (S (Units.map σ.toRingEquiv.toMonoidHom x.toMul))).toAdd=(κ (S x.toMul)).toAdd
       rw [eigen σ.toRingEquiv 1 (Or.inr ⟨rfl,rfl⟩),one_mul])
     (fun x=>eigen μ k (Or.inl ⟨rfl,rfl⟩) x.toMul)
+  obtain ⟨β,hβ,nβ,dβ⟩ := obt_5
   let χ:=β.comp F.toAdditive
   refine ⟨χ,?_,?_,?_⟩
-  · obtain ⟨x,hx⟩:=hβ 1
-    obtain ⟨t,ht⟩:=integral_displacement w d hv x.toMul
+  · have obt_6 := hβ 1
+    obtain ⟨x,hx⟩ := obt_6
+    have obt_7 := integral_displacement w d hv x.toMul
+    obtain ⟨t,ht⟩ := obt_7
     refine ⟨t,?_⟩
     change β (Additive.ofMul (F t))≠0
     rw [show F t=Units.map d.toMonoidHom x.toMul/x.toMul from ht]
@@ -238,7 +245,8 @@ let m:=maximalIdeal O;let k₀:=ZMod p
 
   rintro ⟨j,hj,g',cg',coe',y,hy⟩
 
-  obtain ⟨f,g,cg,coe,norm,fd₁,ab₁,fd₂,ab₂,τ,δ,d,μ,σ,k,κ,span,tangent,ord,hd,hv,ground,restrict,comm,gen,onto,actions⟩:=localData j hj
+  have obt_8 := localData j hj
+  obtain ⟨f,g,cg,coe,norm,fd₁,ab₁,fd₂,ab₂,τ,δ,d,μ,σ,k,κ,span,tangent,ord,hd,hv,ground,restrict,comm,gen,onto,actions⟩ := obt_8
 
   let E:=j.adicCompletion N
 
@@ -263,9 +271,11 @@ let m:=maximalIdeal O;let k₀:=ZMod p
 
   letI:Fact p.Prime:=⟨hp⟩
 
-  obtain ⟨R,_,hR,fr⟩:=law T w C
+  have obt_9 := law T w C
+  obtain ⟨R,_,hR,fr⟩ := obt_9
 
-  obtain ⟨S,hS,ker,fs⟩:=law D v E
+  have obt_10 := law D v E
+  obtain ⟨S,hS,ker,fs⟩ := obt_10
 
   have hne:(k:ZMod p)≠1:=by
     intro e
@@ -285,11 +295,13 @@ let m:=maximalIdeal O;let k₀:=ZMod p
     change d ((u₀:O):L)=((u₀:O):L)
     rw [hu₀,ground]
 
-  obtain ⟨χ,hnz,eig,kill⟩:=obtain_character w v j f g R S hR hS ker δ d μ σ k κ hne hd hv restrict comm (fr d μ hv restrict)
+  have obt_11 := obtain_character w v j f g R S hR hS ker δ d μ σ k κ hne hd hv restrict comm (fr d μ hv restrict)
     gen onto (fun a l ha x=>by
-      obtain ⟨val,s,restr,cov⟩:=actions a l ha
+      have obg_1 := actions a l ha
+      obtain ⟨val,s,restr,cov⟩ := obg_1
       exact cov _ _ (fs a s val restr x)) (Units.mk0 y yn) u₀' u u₀ hfix
     (show ((u:O):L)=Algebra.norm L (Algebra.norm C y) by rw [hy,norm]; exact hu) rfl
+  obtain ⟨χ,hnz,eig,kill⟩ := obt_11
 
   exact ⟨τ,δ,k,χ,span,tangent,ord,hnz,eig,kill⟩
 
@@ -361,8 +373,10 @@ theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1 : H1 → H2 �
   letI:IsAlgClosure K Ω:=algebraicClosure.isAlgClosure K ℂ
   letI:IsAlgClosed Ω:=IsAlgClosure.isAlgClosed K
   letI:Algebra.IsAlgebraic ℚ Ω:=Algebra.IsAlgebraic.trans ℚ K Ω
-  obtain ⟨B,hB⟩:=geom n hn M h₁ h₂ nontorsion
-  obtain ⟨J,hJ⟩:=away Ω K n hn
+  have obt_12 := geom n hn M h₁ h₂ nontorsion
+  obtain ⟨B,hB⟩ := obt_12
+  have obt_13 := away Ω K n hn
+  obtain ⟨J,hJ⟩ := obt_13
   refine ⟨max B J,?_⟩
   intro p hlarge hp hsplit hgood q hq
   intro K' Ω' A T hT

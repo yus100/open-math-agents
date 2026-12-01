@@ -113,13 +113,14 @@ theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H
   let K : ClosedSubgroup G := ⟨d.ker,isClosed_singleton.preimage hd⟩
   let I := H ⊓ K
   let L := J ⊓ K
-  obtain ⟨r,hr⟩ := lift G A d v hd ds vi vd vr H J hj W hW (by
+  have obg_1 := lift G A d v hd ds vi vd vr H J hj W hW (by
     intro s t x y z hx hy hz
     obtain ⟨f,g,u,w,df,dg,uu,uw,star,eq⟩ :=
       correction G A d v hd ds vi vd vr H J hj I L rfl rfl s t x.val y.val z.val hx hy hz
     obtain ⟨b,hb⟩ := descent G A d v hd ds vi vd vr cf H J I L hj rfl rfl f g u w df dg uu uw star
     have hxyz : x+y-z ∈ W := (hW _).mpr ⟨b,hb.trans eq⟩
     simpa only [neg_sub,sub_add_eq_sub_sub] using W.neg_mem hxyz)
+  obtain ⟨r,hr⟩ := obg_1
   refine ⟨r,?_⟩
   intro s n F b a x de sh tb va th
   exact hr s x ⟨n,F,b,a,de,sh,tb,va,th⟩

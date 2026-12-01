@@ -333,10 +333,12 @@ theorem deriveSupportedIdeleHerbrand : (
   let C := Tˣ ⧸ I
   let q := QuotientGroup.mk' I
   let a (s:G) := Units.mapEquiv (Algebra.TensorProduct.congr (AlgEquiv.refl (R:=A) (A₁:=A)) s).toMulEquiv
-  obtain ⟨c,compat,idx⟩ := classes D N g gen
+  have obg_1 := classes D N g gen
+  obtain ⟨c,compat,idx⟩ := obg_1
   letI : MulDistribMulAction G C := c
-  obtain ⟨S,stable,u,ua,z,pinf,pfin,J,group,action,i,j,hi,hj,hinj,hsur,hker,j0,j1,jprod⟩ :=
+  have obg_2 :=
     geo D N g gen c compat
+  obtain ⟨S,stable,u,ua,z,pinf,pfin,J,group,action,i,j,hi,hj,hinj,hsur,hker,j0,j1,jprod⟩ := obg_2
   letI : CommGroup J := group
   letI : MulDistribMulAction G J := action
   let U := (S:Set (HeightOneSpectrum (𝓞 N))).unit N
@@ -344,7 +346,8 @@ theorem deriveSupportedIdeleHerbrand : (
   let X := InfinitePlace N ⊕ ↥S
   letI : MulAction G X := z
   letI : Fintype (MulAction.orbitRel.Quotient G X) := Fintype.ofFinite _
-  obtain ⟨z',pinf',pfin',nu,bu,hnu,hbu,hu,ku,units⟩ := cut S g gen stable
+  have obg_3 := cut S g gen stable
+  obtain ⟨z',pinf',pfin',nu,bu,hnu,hbu,hu,ku,units⟩ := obg_3
   have ez : z'=z := by
     apply MulAction.ext
     funext s x
@@ -380,7 +383,8 @@ theorem deriveSupportedIdeleHerbrand : (
   change h U*Nat.card G=k U*m at units
   change h J=k J*m at jprod
   change 0<k J at j1
-  obtain ⟨c0,c1,bal⟩ := exactSeq G U J C g gen i j hi hj hinj hsur hker hu ku j0 j1
+  have obg_4 := exactSeq G U J C g gen i j hi hj hinj hsur hker hu ku j0 j1
+  obtain ⟨c0,c1,bal⟩ := obg_4
   change h J*k U*k C=k J*h U*h C at bal
   have hc : h C=Nat.card G*k C := by
     apply Nat.eq_of_mul_eq_mul_left (Nat.mul_pos j1 hu)
@@ -402,7 +406,8 @@ theorem deriveSupportedIdeleHerbrand : (
     · rintro ⟨z,hz,rfl⟩
       exact (nn_eq z).symm.trans hz
     · intro hw
-      obtain ⟨z,rfl⟩ := QuotientGroup.mk'_surjective I w
+      have obg_5 := QuotientGroup.mk'_surjective I w
+      obtain ⟨z,rfl⟩ := obg_5
       exact ⟨z,(nn_eq z).trans hw,rfl⟩
   have rb : bb.range=(cob C).range := by
     ext w
@@ -410,7 +415,8 @@ theorem deriveSupportedIdeleHerbrand : (
     · rintro ⟨z,rfl⟩
       exact ⟨q z,(bb_eq z).symm⟩
     · rintro ⟨w,rfl⟩
-      obtain ⟨z,rfl⟩ := QuotientGroup.mk'_surjective I w
+      have obg_6 := QuotientGroup.mk'_surjective I w
+      obtain ⟨z,rfl⟩ := obg_6
       exact ⟨z,bb_eq z⟩
   change 0<bb.range.relIndex (nn.ker.map q) ∧ _=Module.finrank D N*bb.range.relIndex (nn.ker.map q)
   rw [rb,kn,←idx,←IsGalois.card_aut_eq_finrank]
@@ -523,8 +529,10 @@ theorem deriveSupportedClassLocalFactors : (
   let q:=QuotientGroup.mk' l.range
   let a(s:G):=Units.mapEquiv (Algebra.TensorProduct.congr (AlgEquiv.refl (R:=A) (A₁:=A)) s).toMulEquiv
   letI : MulDistribMulAction G C:=c
-  obtain ⟨R,S,J,above,ram,integral,hJ,hl,principal,stable,u,ua⟩ := support D N g gen
-  obtain ⟨z,zinf,zfin,β,βa,h,k,e⟩:= factors D N g gen R S J above ram integral
+  have obg_7 := support D N g gen
+  obtain ⟨R,S,J,above,ram,integral,hJ,hl,principal,stable,u,ua⟩ := obg_7
+  have obg_8 := factors D N g gen R S J above ram integral
+  obtain ⟨z,zinf,zfin,β,βa,h,k,e⟩ := obg_8
   let U:=(S:Set (HeightOneSpectrum (𝓞 N))).unit N
   letI : MulDistribMulAction G U:=u
   letI : MulDistribMulAction G J:=β
@@ -548,9 +556,11 @@ theorem deriveSupportedClassLocalFactors : (
   · intro x y e
     exact Subtype.ext (hl (congrArg Subtype.val e))
   · intro x
-    obtain ⟨y,rfl⟩:=QuotientGroup.mk'_surjective l.range x
+    have obg_9 := QuotientGroup.mk'_surjective l.range x
+    obtain ⟨y,rfl⟩ := obg_9
     have hy : y∈J⊔l.range:=by rw [hJ]; trivial
-    obtain ⟨t,ht,b,hb,rfl⟩:=Subgroup.mem_sup.mp hy
+    have obg_10 := Subgroup.mem_sup.mp hy
+    obtain ⟨t,ht,b,hb,rfl⟩ := obg_10
     refine ⟨⟨t,ht⟩,?_⟩
     change q t=q (t*b)
     have hq:q b=1:= (QuotientGroup.eq_one_iff b).2 hb

@@ -155,7 +155,8 @@ private theorem norm_images {G Z : Type*} [Group G] [CommGroup Z]
   have hm : 0 < m := Nat.mul_pos he (Nat.pos_of_ne_zero Subgroup.FiniteIndex.index_ne_zero)
   apply same_subgroup (Q := (powMonoidHom m : Z →* Z).range) _ _ (levels m hm)
   · rintro _ ⟨x,rfl⟩
-    obtain ⟨a,rfl⟩ := hv x
+    have obg_1 := hv x
+    obtain ⟨a,rfl⟩ := obg_1
     refine ⟨Units.map (algebraMap A (A ⊗[ℚ] F)).toMonoidHom (a ^ H.index),?_⟩
     change v _ = (v a) ^ m
     rw [← map_pow]
@@ -164,7 +165,8 @@ private theorem norm_images {G Z : Type*} [Group G] [CommGroup Z]
     change Algebra.norm A (algebraMap A (A ⊗[ℚ] F) (a.val ^ H.index)) = a.val ^ m
     rw [Algebra.norm_algebraMap, Module.finrank_baseChange, ← pow_mul, Nat.mul_comm]
   · rintro _ ⟨x,rfl⟩
-    obtain ⟨t,ht⟩ := H.index_map_dvd hd
+    have obg_2 := H.index_map_dvd hd
+    obtain ⟨t,ht⟩ := obg_2
     have hin := (H.map d).pow_mem ((H.map d).pow_index_mem x) (t * e)
     change x ^ m ∈ H.map d
     rw [← pow_mul] at hin
@@ -450,7 +452,8 @@ theorem deriveRationalIdelicPrimeRange : (
   change (v.comp N).range.map ev = S
   apply le_antisymm
   · rintro _ ⟨_,⟨b,rfl⟩,rfl⟩
-    obtain ⟨t,⟨r,hr⟩,hg⟩ := adjust F m b
+    have obg_3 := adjust F m b
+    obtain ⟨t,⟨r,hr⟩,hg⟩ := obg_3
     have eq : v (N b) = v (N t) := by
       apply div_eq_one.mp
       rw [←map_div,show N b / N t = _ from hr.symm,kill]
@@ -463,18 +466,22 @@ theorem deriveRationalIdelicPrimeRange : (
     rw [hu']
     apply upper F m p hc
     apply (Set.ext_iff.mp (orders F p) _).mp
-    obtain ⟨x,hx⟩ := (proj F p).1 t
+    have obg_4 := (proj F p).1 t
+    obtain ⟨x,hx⟩ := obg_4
     exact ⟨x,congrArg (fun b => -WithZero.log (Valued.v b)) hx.symm⟩
   · change Subgroup.closure _ ≤ _
     rw [Subgroup.closure_le]
     rintro a ⟨w,ha⟩
-    obtain ⟨p,hp,hw,heq⟩ := lower F m w a ha
+    have obg_5 := lower F m w a ha
+    obtain ⟨p,hp,hw,heq⟩ := obg_5
     let n := w.asIdeal.inertiaDeg (𝓞 ℚ)
     have hn : (n:ℤ) ∈ AddSubgroup.closure {k:ℤ | ∃ s:HeightOneSpectrum (𝓞 F),
         s.asIdeal.LiesOver p.asIdeal ∧ k = (s.asIdeal.inertiaDeg (𝓞 ℚ):ℤ)} :=
       AddSubgroup.subset_closure ⟨w,hw,rfl⟩
-    obtain ⟨x,hx⟩ := (Set.ext_iff.mp (orders F p) (n:ℤ)).mpr hn
-    obtain ⟨y,real,away,here⟩ := (proj F p).2 x
+    have obg_6 := (Set.ext_iff.mp (orders F p) (n:ℤ)).mpr hn
+    obtain ⟨x,hx⟩ := obg_6
+    have obg_7 := (proj F p).2 x
+    obtain ⟨y,real,away,here⟩ := obg_7
     refine ⟨v (N y),⟨y,rfl⟩,Units.ext ?_⟩
     exact (point m p n (N y) real away hp (by rw [here]; exact hx)).trans heq.symm
 

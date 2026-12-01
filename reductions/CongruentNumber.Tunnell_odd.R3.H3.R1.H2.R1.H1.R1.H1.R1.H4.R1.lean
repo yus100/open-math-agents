@@ -179,8 +179,10 @@ theorem deriveSupportedNormLocalDegrees : (
   intro supported places D N _ _ _ _ _ _ _ g gen
   dsimp only
   intro R S J above ram actual
-  obtain ⟨j,ha,hb,hp⟩:=places D N g gen R S above
-  obtain ⟨β,he,hm,hz⟩:=supported D N g gen R J ram actual
+  have obg_1 := places D N g gen R S above
+  obtain ⟨j,ha,hb,hp⟩ := obg_1
+  have obg_2 := supported D N g gen R J ram actual
+  obtain ⟨β,he,hm,hz⟩ := obg_2
   refine ⟨j,ha,hb,β,he,?_,?_,?_⟩
   · rw [hz,hp]
     apply Finset.prod_pos

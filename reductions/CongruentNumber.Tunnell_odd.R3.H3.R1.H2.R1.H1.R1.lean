@@ -253,10 +253,12 @@ theorem norm_data (base : (
     ext x
     constructor
     · rintro ⟨y,rfl⟩
-      obtain ⟨z,rfl⟩ := U.surjective y
+      have obg_1 := U.surjective y
+      obtain ⟨z,rfl⟩ := obg_1
       exact ⟨_,(normU z).symm⟩
     · rintro ⟨y,rfl⟩
-      obtain ⟨z,rfl⟩ := (flat).surjective y
+      have obg_2 := (flat).surjective y
+      obtain ⟨z,rfl⟩ := obg_2
       exact ⟨_,normU z⟩
   let j := u.toMonoidHom.comp (Units.map (algebraMap ((AdeleRing (𝓞 K) K)) (((AdeleRing (𝓞 K) K) ⊗[K] M))).toMonoidHom)
   refine ⟨j,f,?_,hr,hB,hfg⟩
@@ -273,7 +275,8 @@ theorem norm_tower (base : (
   letI : Algebra M T:=Algebra.TensorProduct.rightAlgebra
   Nonempty (T≃ₐ[M]AdeleRing (𝓞 M) M)
 )) : ((Units.map (algebraMap K (AdeleRing (𝓞 K) K)).toMonoidHom).range ⊔ (Units.map (Algebra.norm (AdeleRing (𝓞 K) K) (S:=(AdeleRing (𝓞 K) K) ⊗[K] L))).range).index ∣ ((Units.map (algebraMap M (AdeleRing (𝓞 M) M)).toMonoidHom).range ⊔ (Units.map (Algebra.norm (AdeleRing (𝓞 M) M) (S:=(AdeleRing (𝓞 M) M) ⊗[M] L))).range).index * ((Units.map (algebraMap K (AdeleRing (𝓞 K) K)).toMonoidHom).range ⊔ (Units.map (Algebra.norm (AdeleRing (𝓞 K) K) (S:=(AdeleRing (𝓞 K) K) ⊗[K] M))).range).index := by
-  obtain ⟨_,f,_,hr,hB,hfg⟩ := norm_data K M L base
+  have obg_3 := norm_data K M L base
+  obtain ⟨_,f,_,hr,hB,hfg⟩ := obg_3
   simpa only [hr,hfg] using tower_dvd f ((Units.map (Algebra.norm (AdeleRing (𝓞 M) M) (S:=(AdeleRing (𝓞 M) M) ⊗[M] L)))) ((Units.map (algebraMap K (AdeleRing (𝓞 K) K)).toMonoidHom)).range ((Units.map (algebraMap M (AdeleRing (𝓞 M) M)).toMonoidHom)).range hB
 
 end Tower
@@ -297,8 +300,10 @@ theorem coprime_index (base : (
     [FiniteDimensional L N] [FiniteDimensional M N] (hc:(Module.finrank K M).Coprime (Module.finrank K L)) :
     ((Units.map (algebraMap K (AdeleRing (𝓞 K) K)).toMonoidHom).range ⊔ (Units.map (Algebra.norm (AdeleRing (𝓞 K) K) (S:=(AdeleRing (𝓞 K) K) ⊗[K] L))).range).index ∣ ((Units.map (algebraMap M (AdeleRing (𝓞 M) M)).toMonoidHom).range ⊔ (Units.map (Algebra.norm (AdeleRing (𝓞 M) M) (S:=(AdeleRing (𝓞 M) M) ⊗[M] N))).range).index := by
   letI : Nontrivial ((AdeleRing (𝓞 K) K)) := (AdeleRing.algebraMap_injective (R:=𝓞 K) (K:=K)).nontrivial
-  obtain ⟨j,f,hpow,_,hf,hfg⟩ := norm_data K M N base
-  obtain ⟨_,f',_,hr',_,he'⟩ := norm_data K L N base
+  have obg_4 := norm_data K M N base
+  obtain ⟨j,f,hpow,_,hf,hfg⟩ := obg_4
+  have obg_5 := norm_data K L N base
+  obtain ⟨_,f',_,hr',_,he'⟩ := obg_5
   have hm : (((Units.map (algebraMap M (AdeleRing (𝓞 M) M)).toMonoidHom).range ⊔ (Units.map (Algebra.norm (AdeleRing (𝓞 M) M) (S:=(AdeleRing (𝓞 M) M) ⊗[M] N))).range)).map f ≤ ((Units.map (algebraMap K (AdeleRing (𝓞 K) K)).toMonoidHom).range ⊔ (Units.map (Algebra.norm (AdeleRing (𝓞 K) K) (S:=(AdeleRing (𝓞 K) K) ⊗[K] N))).range) := by
     rw [Subgroup.map_sup,show ((Units.map (Algebra.norm (AdeleRing (𝓞 M) M) (S:=(AdeleRing (𝓞 M) M) ⊗[M] N)))).range.map f=(f.comp ((Units.map (Algebra.norm (AdeleRing (𝓞 M) M) (S:=(AdeleRing (𝓞 M) M) ⊗[M] N))))).range from MonoidHom.map_range _ _,hfg]
     exact sup_le_sup_right hf _
@@ -343,9 +348,10 @@ theorem cyclotomicField_finrank_le_totient
     CyclotomicField.isCyclotomicExtension m F
   let : FiniteDimensional F C :=
     IsCyclotomicExtension.finiteDimensional {m} F C
-  obtain ⟨ζ, hζ⟩ :=
+  have obg_6 :=
     (CyclotomicField.isCyclotomicExtension m F).exists_isPrimitiveRoot
       (Set.mem_singleton m) hm.ne'
+  obtain ⟨ζ, hζ⟩ := obg_6
   have hgen : Algebra.adjoin F ({ζ} : Set C) = ⊤ :=
     IsCyclotomicExtension.adjoin_primitive_root_eq_top hζ
   have htop :
@@ -471,7 +477,8 @@ theorem prime_degree (base : (
     apply Nat.le_antisymm
     · rw [Nat.card_eq_fintype_card];exact AlgEquiv.card_le
     · rw [hd,←IsGalois.card_aut_eq_finrank K L]; exact Nat.card_le_card_of_injective au hi)
-  obtain ⟨ζ,hζ⟩ := (CyclotomicField.isCyclotomicExtension p K).exists_isPrimitiveRoot (Set.mem_singleton p) hp.ne_zero
+  have obg_7 := (CyclotomicField.isCyclotomicExtension p K).exists_isPrimitiveRoot (Set.mem_singleton p) hp.ne_zero
+  obtain ⟨ζ,hζ⟩ := obg_7
   have hm : (primitiveRoots (Module.finrank M N) M).Nonempty := by
     rw [hd,hdegree]
     exact ⟨ζ,(mem_primitiveRoots hp.pos).2 hζ⟩
@@ -497,8 +504,10 @@ theorem degree_dvd (base : (
   | h n ih =>
     by_cases h1 : Module.finrank K L = 1
     · rw [degree_one K L h1];exact one_dvd _
-    obtain ⟨p,hp,hpdiv⟩ := Nat.exists_prime_and_dvd h1
-    obtain ⟨g,hgen⟩ := IsCyclic.exists_generator (α:=Gal(L/K))
+    have obg_8 := Nat.exists_prime_and_dvd h1
+    obtain ⟨p,hp,hpdiv⟩ := obg_8
+    have obg_9 := IsCyclic.exists_generator (α:=Gal(L/K))
+    obtain ⟨g,hgen⟩ := obg_9
     let H := Subgroup.zpowers (g^p)
     let M := IntermediateField.fixedField H
     letI : H.Normal := inferInstance
@@ -578,14 +587,17 @@ theorem deriveCyclicClassFormation : (
     intro D N _ _ _ _ _ _ _ _
     dsimp only
     intro top
-    obtain ⟨g,hg⟩:=IsCyclic.exists_generator (α:=Gal(N/D))
-    obtain ⟨pos,eq⟩:=first D N g hg
+    have obg_10 := IsCyclic.exists_generator (α:=Gal(N/D))
+    obtain ⟨g,hg⟩ := obg_10
+    have obg_11 := first D N g hg
+    obtain ⟨pos,eq⟩ := obg_11
     dsimp only at eq
     rw [top,Subgroup.index_top] at eq
     exact le_antisymm ((Nat.le_mul_of_pos_right _ pos).trans_eq eq.symm) Module.finrank_pos
   have second := degree_bound base (kummer lower)
   intro D N _ _ _ _ _ _ _ g gen
-  obtain ⟨hk,he⟩ := first D N g gen
+  have obg_12 := first D N g gen
+  obtain ⟨hk,he⟩ := obg_12
   have hle := second D N g gen
   let A:=AdeleRing (𝓞 D) D
   let T:=A⊗[D]N
@@ -609,7 +621,8 @@ theorem deriveCyclicClassFormation : (
     change q ((∏ s:Gal(N/D), (a s).toMonoidHom) z) = 1
     rw [MonoidHom.finsetProd_apply,map_prod]
     exact hz
-  obtain ⟨y,hy⟩ := (Subgroup.relIndex_eq_one.mp hkone) (show q z ∈ n.ker.map q from ⟨z,zker,rfl⟩)
+  have obg_13 := (Subgroup.relIndex_eq_one.mp hkone) (show q z ∈ n.ker.map q from ⟨z,zker,rfl⟩)
+  obtain ⟨y,hy⟩ := obg_13
   exact ⟨y,hy⟩
 
 end
@@ -696,7 +709,8 @@ theorem deriveKummerPrimeNorm : (
   have hd : Module.finrank D N=Module.finrank D E := e.toLinearEquiv.finrank_eq
   have hpE : (Module.finrank D E).Prime := hd ▸ hp
   have hmuE : (primitiveRoots (Module.finrank D E) D).Nonempty := hd ▸ hmu
-  obtain ⟨S,T,hs,hu,hi⟩ := aux D E hpE hmuE
+  have obg_14 := aux D E hpE hmuE
+  obtain ⟨S,T,hs,hu,hi⟩ := obg_14
   have hn := norms D E hpE hmuE S T hs hu
   let A:=AdeleRing (𝓞 D) D
   let normN:=Units.map (Algebra.norm A (S:=A⊗[D]N))
@@ -705,7 +719,8 @@ theorem deriveKummerPrimeNorm : (
   let u := Units.mapEquiv j.toMulEquiv
   have hr : normE.range ≤ normN.range := by
     rintro _ ⟨y,rfl⟩
-    obtain ⟨z,rfl⟩ := u.surjective y
+    have obg_15 := u.surjective y
+    obtain ⟨z,rfl⟩ := obg_15
     refine ⟨z,Units.ext ?_⟩
     exact (Algebra.norm_eq_of_algEquiv j z.val).symm
   rw [hd,←hi]
@@ -818,7 +833,8 @@ theorem deriveKummerSUnitPowerIndex : (
   let A:=AdeleRing (𝓞 D) D
   let V:=HeightOneSpectrum (𝓞 D)
   let j:=Units.map (algebraMap D A).toMonoidHom
-  obtain ⟨S,T,hS,hU,hd,hc,hpS,hlarge,him,hpow⟩:=aux D N hp hmu
+  have obg_16 := aux D N hp hmu
+  obtain ⟨S,T,hS,hU,hd,hc,hpS,hlarge,him,hpow⟩ := obg_16
   refine ⟨S,T,hS,hU,?_⟩
   let J:=Subgroup.closure {a:Aˣ | ∀ v:V,v∉S∪T → a.val.2 v∈v.adicCompletionIntegers D ∧ (a⁻¹).val.2 v∈v.adicCompletionIntegers D}
   let U:=Subgroup.closure {a:Aˣ | (∀ w:InfinitePlace D,∃ y:w.Completion,y^p=a.val.1 w) ∧ (∀ v∈S,∃ y:v.adicCompletion D,y^p=a.val.2 v) ∧ ∀ v:V,v∉S∪T → a.val.2 v∈v.adicCompletionIntegers D ∧ (a⁻¹).val.2 v∈v.adicCompletionIntegers D}

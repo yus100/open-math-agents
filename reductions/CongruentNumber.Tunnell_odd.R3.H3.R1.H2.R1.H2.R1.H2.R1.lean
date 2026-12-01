@@ -159,7 +159,8 @@ theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1_H2_R1 : H1 → H2 �
     · rintro ⟨a,b,ha,he⟩
       exact (vr H z).mp ⟨a,⟨b,ha⟩,he⟩
     · intro hz
-      obtain ⟨a,⟨b,ha⟩,he⟩ := (vr H z).mpr hz
+      have obg_1 := (vr H z).mpr hz
+      obtain ⟨a,⟨b,ha⟩,he⟩ := obg_1
       exact ⟨a,b,ha,he⟩
   let ev := evaluation G A d v cd ds vi vd hn cf
   let normed (p : P) := ev (H p) (J p) p.property.2.1 (W p) (mem p)

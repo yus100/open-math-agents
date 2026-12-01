@@ -196,13 +196,15 @@ private theorem fromLocalCompletions : (∀ (F : Type) [Field F] [NumberField F]
   ∀(d:L≃+*L)(s:Y≃+*Y),(∀z,Valued.v (d z)=Valued.v z) → (∀z:L,s (algebraMap L Y z)=algebraMap L Y (d z)) →
   ∀(u:Lˣ)(z:Y),s (f u z)=f (Units.map d.toMonoidHom u) (s z)) := by
   intro base relative index F _ _ w L Y _ _ _ _
-  obtain ⟨p, i, _, hfinite, fixed⟩ := base F w
+  have obg_1 := base F w
+  obtain ⟨p, i, _, hfinite, fixed⟩ := obg_1
   let k := p.adicCompletion ℚ
   let : Algebra k L := i.toAlgebra
   have : FiniteDimensional k L := hfinite
   let : Algebra k Y := ((algebraMap L Y).comp i).toAlgebra
   let : IsScalarTower k L Y := .of_algebraMap_eq' rfl
-  obtain ⟨f, hf, hk, naturality⟩ := relative index p L Y
+  have obg_2 := relative index p L Y
+  obtain ⟨f, hf, hk, naturality⟩ := obg_2
   refine ⟨f, hf, hk, ?_⟩
   intro d s hd hs u z
   let d' : Gal(L/k) := { d with commutes' := fixed d hd }
@@ -276,7 +278,8 @@ private theorem fromAbstract : H2 → (∀ (p : HeightOneSpectrum (𝓞 ℚ)), l
       (∀ z : L, s (algebraMap L Y z) = algebraMap L Y (d z)) →
       ∀ (u : Lˣ) (z : Y), s (f u z) = f (Units.map d.toMonoidHom u) (s z)) := by
   intro core values tate field index p
-  obtain ⟨d,v,hd,sd,vi,divides,norms⟩ := values p
+  have obg_3 := values p
+  obtain ⟨d,v,hd,sd,vi,divides,norms⟩ := obg_3
   exact field p (core _ _ d v hd sd vi divides norms (tate index p))
 
 set_option maxHeartbeats 1600000 in

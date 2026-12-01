@@ -78,15 +78,18 @@ theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1 : st_H2_R1_H2_R1_H2_R1_H2
   revert x1
   intro character residue
   refine fun n hn M h₁ h₂ P hP => ?_
-  obtain ⟨B,hB⟩:=character n hn M h₁ h₂ P hP
+  have obt_1 := character n hn M h₁ h₂ P hP
+  obtain ⟨B,hB⟩ := obt_1
   refine ⟨B,?_⟩
   refine fun p hp hb hm hg q hq hT w z hz he => ?_
-  obtain ⟨ρ,powers⟩:=residue n hn M h₁ h₂ p hp hm hg q hq hT w z hz he
+  have obt_2 := residue n hn M h₁ h₂ p hp hm hg q hq hT w z hz he
+  obtain ⟨ρ,powers⟩ := obt_2
   have data:=hB p hp hb hm hg q hq hT w z hz he
   obtain ⟨r,le,hd,v,N,field,hN,g,fd,ab,hC,hu,detect⟩:=data
   refine ⟨r,le,hd,v,N,field,hN,g,fd,ab,hC,hu,?_⟩
   refine fun x b u u₀ h h₀ norm => ?_
-  obtain ⟨τ,δ,k,χ,m,tangent,ord,nonzero,eigen,kernel⟩:=detect x b u u₀ h h₀ norm
+  have obt_3 := detect x b u u₀ h h₀ norm
+  obtain ⟨τ,δ,k,χ,m,tangent,ord,nonzero,eigen,kernel⟩ := obt_3
   exact ⟨τ,δ,k,χ,ρ,powers τ m,m,tangent,ord,nonzero,eigen,kernel⟩
 
 end
@@ -150,9 +153,11 @@ theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1 : H1 → H2 → st_
   intro reciprocity geom
   refine fun n hn M h₁ h₂ P hP => ?_
   have hper:M.ω₂=I*M.ω₁:=h₂.trans (congrArg (fun z:ℂ=>I*z) h₁).symm
-  obtain ⟨B,choose⟩:=geom reciprocity n hn M h₁ hper ⟨P,hP⟩
+  have obt_4 := geom reciprocity n hn M h₁ hper ⟨P,hP⟩
+  obtain ⟨B,choose⟩ := obt_4
   refine ⟨B,fun p hp hB hs hg q hq hT w z hz he=>?_⟩
-  obtain ⟨r,h,hD,v,N,hN,ab,un,detect⟩:=choose p hB hp hs hg q hq hT w z hz he
+  have obt_5 := choose p hB hp hs hg q hq hT w z hz he
+  obtain ⟨r,h,hD,v,N,hN,ab,un,detect⟩ := obt_5
   let K:=ℚ⟮I⟯
   let Ω:=algebraicClosure K ℂ
   let A(r:ℕ):=(let t:=M.ω₁/(q:ℂ)^r;(adjoin K {M.weierstrassP t,M.derivWeierstrassP t/2}).comap Ω.val)
@@ -218,7 +223,8 @@ theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1 : H3 → H4 → st_
   revert x1
   intro first lifting
   refine fun n hn M h₁ h₂ p hp hm good q hq hT w z hz he => ?_
-  obtain ⟨hensel,ρ,s,u,hs,hu,hr⟩:=first n hn M h₁ h₂ p hp hm good q hq hT w z hz he
+  have obt_6 := first n hn M h₁ h₂ p hp hm good q hq hT w z hz he
+  obtain ⟨hensel,ρ,s,u,hs,hu,hr⟩ := obt_6
   letI:=hensel
   exact ⟨ρ,lifting _ p hp ρ s u hs hu hr⟩
 

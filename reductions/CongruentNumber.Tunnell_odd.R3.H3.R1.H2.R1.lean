@@ -122,13 +122,15 @@ private theorem fromProduct : H1 → ((∀(D N:Type)[Field D][NumberField D][Fie
   intro classes build
   obtain product := build classes
   intro D N _ _ _ _ _ _ _ complex
-  obtain ⟨σ,hprod,hnorm⟩ := product D N complex
+  have obg_1 := product D N complex
+  obtain ⟨σ,hprod,hnorm⟩ := obg_1
   let x (u:(𝓞 D)ˣ) := Units.map (algebraMap (𝓞 D) D).toMonoidHom u
   let loc (v:HeightOneSpectrum (𝓞 D)) (u:(𝓞 D)ˣ) :=
     Units.map (algebraMap D (v.adicCompletion D)).toMonoidHom (x u)
   refine ⟨fun v u => σ v (loc v u),fun u => hprod (x u),?_⟩
   intro v
-  obtain ⟨t,ht,f,hf,hc,hk⟩ := hnorm v
+  have obg_2 := hnorm v
+  obtain ⟨t,ht,f,hf,hc,hk⟩ := obg_2
   exact ⟨t,ht,f,hf,hc,fun u=>hk (loc v u)⟩
 
 private theorem product : H2 → H3 → (
@@ -161,7 +163,8 @@ private theorem product : H2 → H3 → (
   have localKer := makeKernel (fun D N _ _ _ _ _ _ _ => (group.1 D N).2) group.2
   classical
   intro D N _ _ _ _ _ _ _ hc
-  obtain ⟨e⟩ := (group.1 D N).1
+  have obg_3 := (group.1 D N).1
+  obtain ⟨e⟩ := obg_3
   let A := AdeleRing (𝓞 D) D
   let P := (Units.map (algebraMap D A).toMonoidHom).range ⊔ (Units.map (Algebra.norm A (S:=A ⊗[D] N))).range
   let q := QuotientGroup.mk' P
@@ -182,10 +185,12 @@ private theorem product : H2 → H3 → (
     change (∏ᶠ v,E (a v))=1
     rw [← MulEquiv.map_finprod E a,show (∏ᶠ v,a v)=1 from h,map_one]
   · intro v
-    obtain ⟨t,ht,f,hf,hc',hk⟩:=localKer D N v
+    have obg_4 := localKer D N v
+    obtain ⟨t,ht,f,hf,hc',hk⟩ := obg_4
     refine ⟨t,ht,f,hf,hc',?_⟩
     intro x
-    obtain ⟨h1,h2,h3⟩:=supp v x
+    have obg_5 := supp v x
+    obtain ⟨h1,h2,h3⟩ := obg_5
     change e (q (j v x))=1 ↔ _
     exact (map_eq_one_iff e e.injective).trans ((QuotientGroup.eq_one_iff _).trans (hk x (j v x) h1 h2 h3))
 

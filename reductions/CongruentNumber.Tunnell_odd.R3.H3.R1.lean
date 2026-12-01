@@ -177,7 +177,8 @@ theorem step_H2_R1_H2_R1_H2_R1 : (
   refine fun n hn h8 hlarge P hInf r hv => ?_
   by_contra hr
   have hpos:=TunnellCoates.realPeriod_pos (show (0:ℝ)<n by exact_mod_cast hn)
-  obtain ⟨M,h₁,h₂⟩:=square_period _ hpos.ne'
+  have obg_1 := square_period _ hpos.ne'
+  obtain ⟨M,h₁,h₂⟩ := obg_1
   exact hP n hn M h₁ h₂ h8 hlarge P hInf (hG n hn M h₁ h₂ r hr hv)
 
 end
@@ -255,8 +256,10 @@ theorem step_H2_R1_H2_R1_H2_R1_H2_R1 : H3 → (
   revert x1
   intro production exclusion
   refine fun n hn M h₁ h₂ hmod hlarge P hP ⟨c,hc,hder⟩ => ?_
-  obtain ⟨B,hB⟩:=exclusion n hn M h₁ h₂ P hP
-  obtain ⟨p,hp,hb,_,hs,hg,q,hq,witness⟩:=production n hn M h₁ h₂ hmod hlarge c hc hder B
+  have obg_2 := exclusion n hn M h₁ h₂ P hP
+  obtain ⟨B,hB⟩ := obg_2
+  have obg_3 := production n hn M h₁ h₂ hmod hlarge c hc hder B
+  obtain ⟨p,hp,hb,_,hs,hg,q,hq,witness⟩ := obg_3
   exact hB p hp hb hs hg q hq witness
 
 end
@@ -339,13 +342,16 @@ theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1 : st_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1
   revert x1
   intro geometric reciprocity
   refine fun n hn M h₁ h₂ P hP => ?_
-  obtain ⟨B,hB⟩:=geometric n hn M h₁ h₂ P hP
+  have obt_1 := geometric n hn M h₁ h₂ P hP
+  obtain ⟨B,hB⟩ := obt_1
   refine ⟨B,?_⟩
   intro p hp hb hm hg q hq witness
   obtain ⟨hT,w,z,hz,he,a,b,⟨u,u₀,hu,h₀,hspan⟩,upper⟩:=witness
-  obtain ⟨r,h,hd,v,N,hfield,hN,g,fd,ab,complex,unramified,obstruct⟩:=
+  have obt_2 :=
     hB p hp hb hm hg q hq hT w z hz he
-  obtain ⟨h',x,hx⟩:=upper r
+  obtain ⟨r,h,hd,v,N,hfield,hN,g,fd,ab,complex,unramified,obstruct⟩ := obt_2
+  have obt_3 := upper r
+  obtain ⟨h',x,hx⟩ := obt_3
   exact obstruct x b u u₀ (hx ▸ hu) h₀ hspan (@reciprocity _ N _ hd hfield hN g fd ab v complex unramified x)
 
 end
@@ -411,15 +417,18 @@ theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1 : H1 → (
   revert x1
   intro geometry detection
   refine fun n hn M h₁ h₂ P hP => ?_
-  obtain ⟨B,hB⟩:=geometry n hn M h₁ h₂ P hP
+  have obt_4 := geometry n hn M h₁ h₂ P hP
+  obtain ⟨B,hB⟩ := obt_4
   refine ⟨B,?_⟩
   intro p hp hb hmod good q hq
   dsimp only
   intro hT w z hz he
-  obtain ⟨r,le,hd,v,N,field,hN,g,fd,ab,hC,hu,detect⟩:=hB p hp hb hmod good q hq hT w z hz he
+  have obt_5 := hB p hp hb hmod good q hq hT w z hz he
+  obtain ⟨r,le,hd,v,N,field,hN,g,fd,ab,hC,hu,detect⟩ := obt_5
   refine ⟨r,le,hd,v,N,field,hN,g,fd,ab,hC,hu,?_⟩
   intro x b u u₀ h h₀ hspan localNorm
-  obtain ⟨τ,δ,k,χ,ρ,power,uniformizer,tangent,ord,nonzero,eigen,kernel⟩:=detect x b u u₀ h h₀ localNorm
+  have obt_6 := detect x b u u₀ h h₀ localNorm
+  obtain ⟨τ,δ,k,χ,ρ,power,uniformizer,tangent,ord,nonzero,eigen,kernel⟩ := obt_6
   exact detection _ p hp (by omega) τ δ k χ ρ power uniformizer tangent ord nonzero eigen u u₀ hspan kernel
 
 end
@@ -464,11 +473,14 @@ theorem step_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1 : (
   revert x2
   revert x1
   intro symbols units D N _ _ _ _ _ _ _ v complex unramified x
-  obtain ⟨σ, product, kernel⟩ := symbols D N complex
+  have obt_7 := symbols D N complex
+  obtain ⟨σ, product, kernel⟩ := obt_7
   have outside (s : HeightOneSpectrum (𝓞 D)) (hs : s ≠ v) : σ s x = 1 := by
-    obtain ⟨t, ht, f, hf, hc, norm⟩ := kernel s
+    have obt_8 := kernel s
+    obtain ⟨t, ht, f, hf, hc, norm⟩ := obt_8
     exact (norm x).2 (units D N s t ht (unramified s hs t ht) f hf hc x)
-  obtain ⟨t, ht, f, hf, hc, norm⟩ := kernel v
+  have obt_9 := kernel v
+  obtain ⟨t, ht, f, hf, hc, norm⟩ := obt_9
   refine ⟨t, ht, f, hf, hc, (norm x).1 ?_⟩
   exact (finprod_eq_single (fun s => σ s x) v outside).symm.trans (product x)
 

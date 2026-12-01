@@ -205,14 +205,16 @@ let m:=maximalIdeal O;let k₀:=ZMod p
   let A(r:ℕ):=(let s:=M.ω₁/(q:ℂ)^r;(adjoin K {M.weierstrassP s,M.derivWeierstrassP s/2}).comap Ω.val)
   let T:=A 1
   letI:NumberField T:=hT
-  obtain ⟨r,h,hD,v,N,hN,ab,deg,i,hi,hu,⟨x,y,hxy,l,P,gen,gauss⟩,hl⟩:=geom n hn M h₁ h₂ hP p hp hsplit good q hq w z hz he
+  have obt_1 := geom n hn M h₁ h₂ hP p hp hsplit good q hq w z hz he
+  obtain ⟨r,h,hD,v,N,hN,ab,deg,i,hi,hu,⟨x,y,hxy,l,P,gen,gauss⟩,hl⟩ := obt_1
   let D:=A (r+1)
   letI:Algebra T D:=(inclusion h).toAlgebra
   letI:NumberField D:=hD
   letI:NumberField N:=hN
   letI:IsAbelianGalois D N:=ab
   letI:FiniteDimensional D N:=Module.Finite.of_restrictScalars_finite ℚ D N
-  obtain ⟨⟨P',hm⟩,unram⟩:=lift D N n p (r+1) q i hp good hq hi x y hxy l P gen gauss
+  have obt_2 := lift D N n p (r+1) q i hp good hq hi x y hxy l P gen gauss
+  obtain ⟨⟨P',hm⟩,unram⟩ := obt_2
   exact ⟨r,h,hD,v,N,hN,ab,fun j hne hp' t ht=>unram j t hp' (hu j hne) ht,⟨x,y,hxy,P',gen,hm⟩,deg,hl⟩
 
 end
@@ -251,17 +253,20 @@ set_option maxHeartbeats 6000000 in
 
 theorem above {K L:Type}[Field K][Field L][NumberField K][NumberField L][Algebra K L]
     (v:HeightOneSpectrum (𝓞 K)) : ∃w:HeightOneSpectrum (𝓞 L),w.asIdeal.LiesOver v.asIdeal := by
-  obtain ⟨q,hq,h⟩:=Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S:=𝓞 L) v.asIdeal
+  have obt_3 := Ideal.exists_maximal_ideal_liesOver_of_isIntegral (S:=𝓞 L) v.asIdeal
+  obtain ⟨q,hq,h⟩ := obt_3
   exact ⟨⟨q,hq.isPrime,Ring.ne_bot_of_isMaximal_of_not_isField hq (RingOfIntegers.not_isField L)⟩,h⟩
 theorem between {K T D:Type}[Field K][Field T][Field D][NumberField K][NumberField T][NumberField D]
     [Algebra K T][Algebra K D][Algebra T D][IsScalarTower K T D] (a:HeightOneSpectrum (𝓞 K))
     (w:HeightOneSpectrum (𝓞 T))(v:HeightOneSpectrum (𝓞 D))
     (hw:∀s≠w,¬s.asIdeal.LiesOver a.asIdeal)(hv:∀s≠v,¬s.asIdeal.LiesOver a.asIdeal) :
     w.asIdeal.LiesOver a.asIdeal∧v.asIdeal.LiesOver w.asIdeal∧(∀s≠v,¬s.asIdeal.LiesOver w.asIdeal) := by
-  obtain ⟨b,hb⟩:=above (L:=T) a
+  have obt_4 := above (L:=T) a
+  obtain ⟨b,hb⟩ := obt_4
   obtain rfl:b=w:=by by_contra hh;exact hw b hh hb
   letI:=hb
-  obtain ⟨c,hc⟩:=above (L:=D) b
+  have obt_5 := above (L:=D) b
+  obtain ⟨c,hc⟩ := obt_5
   letI:=hc
   have hca:=Ideal.LiesOver.trans c.asIdeal b.asIdeal a.asIdeal
   obtain rfl:c=v:=by by_contra hh;exact hv c hh hca
@@ -360,8 +365,10 @@ let m:=maximalIdeal O;let k₀:=ZMod p
   let E:=j.adicCompletion N
   letI:Algebra L C:=f.toAlgebra
   letI:Algebra C E:=g.toAlgebra
-  obtain ⟨ft,ab₁,hnorm⟩:=norm T D w v vw f cf ef
-  obtain ⟨fn,ab₂,_⟩:=norm D N v j hj g cg eg
+  have obt_6 := norm T D w v vw f cf ef
+  obtain ⟨ft,ab₁,hnorm⟩ := obt_6
+  have obt_7 := norm D N v j hj g cg eg
+  obtain ⟨fn,ab₂,_⟩ := obt_7
   obtain ⟨kh,par⟩:=param
   obtain ⟨δ,ds,dr⟩:=detects tangent w n k hn x y d vd τ ht span hx (by
     refine ⟨kh,par.trans ?_⟩
@@ -373,7 +380,8 @@ let m:=maximalIdeal O;let k₀:=ZMod p
   · intro t
     rw [zpow] <;> trivial
   · intro b l ch
-    obtain ⟨va,S,hS,action⟩:=actions b l ch
+    have obt_8 := actions b l ch
+    obtain ⟨va,S,hS,action⟩ := obt_8
     exact ⟨va,S,congrFun hS,fun b c rest=>action b c (funext rest)⟩
 
 set_option maxHeartbeats 11000000 in
@@ -448,7 +456,8 @@ let m:=maximalIdeal O;let k₀:=ZMod p
   letI:IsGalois K N:=galN
   letI:IsAbelianGalois D N:=abN
   letI:IsAbelianGalois T D:=IsAbelianGalois.tower_top K T D
-  obtain ⟨wa,vw,unique⟩:=between a w v hw hv
+  have obt_9 := between a w v hw hv
+  obtain ⟨wa,vw,unique⟩ := obt_9
   have hiSquare:i^2= -1:=K.val.injective (by change (i:ℂ)^2= -1;rw [hi,Complex.I_sq])
   have idSquare:iD^2= -1:=by
     apply Subtype.ext
@@ -457,8 +466,9 @@ let m:=maximalIdeal O;let k₀:=ZMod p
   obtain ⟨hq₁,hq₂,_,sqQ⟩:=hQ'
   refine ⟨r,h,hD,v,N,hN,abN,degN,iD,idSquare,unit,⟨u,c,hq₁,hq₂,Q,gu,transport (Classical.decEq N) (inferInstance:DecidableEq N) _ _ _ _ sqQ⟩,?_⟩
   refine fun j hj=>?_
-  obtain ⟨f,g,cg,eg,cf,ef,d,μ,σ,k,κ,ord,⟨kh,par⟩,vd,fix,res,com,zpow,surj,actions⟩:=
+  have obt_10 :=
     scalars n p (r+1) q hn hp (by omega) (Nat.succ_ne_zero r) hq T D h N abD galN abN a w v j hw hv hj i hi x y s b u c P hZ hS hQ gs gu degD (nonab j hj)
+  obtain ⟨f,g,cg,eg,cf,ef,d,μ,σ,k,κ,ord,⟨kh,par⟩,vd,fix,res,com,zpow,surj,actions⟩ := obt_10
   refine finish (K:=K) tangent norm w v j vw unique hj n p hn x y τ ht span hx ?_
   refine ⟨f,g,cg,eg,cf,ef,d,μ,σ,k,κ,ord,⟨kh,par.trans ?_⟩,vd,fix,res,com,zpow,surj,actions⟩
   split <;> rename_i e₁
@@ -496,7 +506,8 @@ let m:=maximalIdeal O;let k₀:=ZMod p
   let A(r:ℕ):=(let s:=M.ω₁/(q:ℂ)^r;(adjoin K {M.weierstrassP s,M.derivWeierstrassP s/2}).comap Ω.val)
   let T:=A 1
   letI:NumberField T:=hT
-  obtain ⟨hK,choose⟩:=tower n hn M h₁ h₂ hP p hp split good q hq
+  have obt_11 := tower n hn M h₁ h₂ hP p hp split good q hq
+  obtain ⟨hK,choose⟩ := obt_11
   letI:NumberField K:=hK
   exact step scalars pair.1 pair.2 hn hp split q hq A w (choose w z hz he)
 end OMA.R_CongruentNumber_Tunnell_odd_R3_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H1_R1_H1_R1
