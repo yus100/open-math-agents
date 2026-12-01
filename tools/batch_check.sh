@@ -48,17 +48,12 @@ prepare() {  # $1 work dir, $2 PR, $3 merge commit
   if ! printf '%s' "$F" | grep -Eq "^(proofs|reductions|statements)/[A-Za-z0-9_.'-]+\.lean$" || { [ "$ST" != "A" ] && ! { [ "$ST" = "M" ] && printf '%s' "$F" | grep -q '^proofs/'; }; }; then
     echo '{"verdict":"rejected","reason":"the one change must be a new file proofs/<id>.lean, reductions/<id>.R<n>.lean or statements/<id>.lean (letters, digits, _ . - only), or a shorter version of a proofs/<id>.lean already on main"}' > "$W/verdict.json"; return 0
   fi
-  # The tree the check sees: main as it is now (hard links, read-only in the sandbox) plus the submitted file.
-  if ! cp -al "$WS/tools" "$WS/data" "$WS/reductions" "$WS/statements" "$W/root/"; then
-    echo '{"verdict":"fault","reason":"could not prepare the trusted checker tree"}' > "$W/verdict.json"; return 0
-  fi
-  mkdir -p "$W/root/$(dirname "$F")"; rm -f "$W/root/$F"
-  git -C "$WS" show "$M:$F" > "$W/root/$F" 2>/dev/null || { echo '{"verdict":"fault","reason":"could not read the submitted file"}' > "$W/verdict.json"; return 0; }
+  git -C "$WS" show "$M:$F" > "$W/submission.lean" 2>/dev/null || { echo '{"verdict":"fault","reason":"could not read the submitted file"}' > "$W/verdict.json"; return 0; }
   # Already on main? (shortest-proof rule for a proof; anything else is turned away)
   if git -C "$WS" cat-file -e "HEAD:$F" 2>/dev/null; then
     if printf '%s' "$F" | grep -q '^proofs/'; then
       git -C "$WS" show "HEAD:$F" > "$W/old.lean"
-      local RES NEW OLD; read -r RES NEW OLD < <(python3 -I "$WS/tools/prooflen.py" "$W/old.lean" "$W/root/$F")
+      local RES NEW OLD; read -r RES NEW OLD < <(python3 -I "$WS/tools/prooflen.py" "$W/old.lean" "$W/submission.lean")
       if [ "$RES" != shorter ]; then
         FILE="$F" NEW="$NEW" OLD="$OLD" OUTF="$W/verdict.json" python3 -I -c 'import json,os; json.dump({"verdict":"rejected","reason":"already proved: "+os.environ["FILE"]+" is on main. A new proof replaces it only if it is at least 5% and 20 characters shorter, comments and spaces not counted (yours: "+os.environ["NEW"]+", current: "+os.environ["OLD"]+"); otherwise take another problem"},open(os.environ["OUTF"],"w"))'
         return 0
@@ -68,16 +63,42 @@ prepare() {  # $1 work dir, $2 PR, $3 merge commit
       return 0
     fi
   fi
+  # Stage current main only for submissions that need the sandbox. Unlink the
+  # destination before adding the submitted blob so the trusted tree stays intact.
+  if ! { cp -al "$WS/tools" "$WS/data" "$WS/reductions" "$WS/statements" "$W/root/" &&
+         mkdir -p "$W/root/$(dirname "$F")" && rm -f "$W/root/$F" &&
+         mv "$W/submission.lean" "$W/root/$F"; }; then
+    echo '{"verdict":"fault","reason":"could not prepare the trusted checker tree"}' > "$W/verdict.json"; return 0
+  fi
   printf '%s' "$F" > "$W/file"
   return 1
 }
 
-# sandbox: lint, compile and audit (tools/check.sh) in bubblewrap. formal-conjectures gets a fresh writable copy
-# (sources and prebuilt libraries); Mathlib and the toolchain are bound read-only. Writes $W/verdict.json.
+# Sandbox lint, compilation and axiom audit. The checker copies the read-only
+# formal-conjectures template into its private project only after lint passes.
+# Mathlib and the toolchain are always read-only.
 sandbox() {  # $1 work dir
   local W="$1" F FW RC; F=$(cat "$W/file"); FW="$W/up"; mkdir -p "$FW/.lake/packages"
-  (cd "$OMA_FC" && tar --exclude=./.lake -cf - .) | tar -xf - -C "$FW"
-  cp -a "$OMA_FC/.lake/build" "$FW/.lake/build"
+  local TEMPLATE_ARGS=() source name
+  # A running worker refreshes its checker from main. Keep the old setup
+  # available if a refresh installs a checker that predates deferred copying.
+  if grep -Fq OMA_FC_TEMPLATE "$W/root/tools/check.sh"; then
+    TEMPLATE_ARGS=(--ro-bind "$OMA_FC" /work/fc-template --setenv OMA_FC_TEMPLATE /work/fc-template)
+    if grep -Fq OMA_FC_SHARED_SOURCES "$W/root/tools/check.sh"; then
+      TEMPLATE_ARGS+=(--setenv OMA_FC_SHARED_SOURCES 1)
+      for source in "$OMA_FC"/* "$OMA_FC"/.[!.]* "$OMA_FC"/..?*; do
+        [[ -d "$source" && ! -L "$source" ]] || continue
+        name="${source##*/}"
+        case "$name" in .lake|OMAReductions|OMAStatements) continue ;; esac
+        TEMPLATE_ARGS+=(--ro-bind "$source" "$OMA_FC/$name")
+      done
+    fi
+  elif ! { (cd "$OMA_FC" && tar --exclude=./.lake -cf - .) | tar -xf - -C "$FW" &&
+           cp -a "$OMA_FC/.lake/build" "$FW/.lake/build"; }; then
+    echo '{"verdict":"fault","reason":"could not prepare the formal-conjectures project"}' > "$W/verdict.json"
+    rm -rf "$FW"
+    return 0
+  fi
   # Memory cap per check (a cgroup through systemd-run, where sudo allows it): one heavy proof is killed alone instead
   # of the whole runner (shards died with "The runner has received a shutdown signal", exit 143). Exit 137 = the cap.
   local CAP=()
@@ -99,6 +120,7 @@ sandbox() {  # $1 work dir
     --ro-bind /etc /etc --proc /proc --dev /dev --tmpfs /tmp \
     --ro-bind "$ELAN_HOME" "$ELAN_HOME" \
     --bind "$FW" "$OMA_FC" --ro-bind "$OMA_FC/.lake/packages" "$OMA_FC/.lake/packages" \
+    "${TEMPLATE_ARGS[@]}" \
     --ro-bind "$W/root" /work/root --bind "$W/out" /work/out --chdir /work/root \
     --setenv PATH "$ELAN_HOME/bin:/usr/bin:/bin" --setenv HOME /tmp --setenv LANG C.UTF-8 \
     --setenv ELAN_HOME "$ELAN_HOME" --setenv OMA_FC "$OMA_FC" \
@@ -179,13 +201,16 @@ PY
   log "#$PR ${H:0:10}: $V $(printf '%s' "$OUT" | python3 -I -c 'import json,sys;print(json.load(sys.stdin)["reason"][:120])')"
 }
 
-# did this check fail in a way that sharing the runner could have caused? (then it is checked again alone)
-contended() {  # $1 work dir
+# Retry explicit resource failures alone, or ambiguous failures when another
+# check could have competed for the runner.
+needs_solo_retry() {  # $1 work dir, $2 whether another check overlapped
   python3 -I -c 'import json,sys
 try: d = json.load(open(sys.argv[1]))
 except Exception: sys.exit(1)
 r = d.get("reason") or ""
-sys.exit(0 if d.get("verdict") in ("rejected", "fault") and (r.startswith("does not compile") or r.startswith("timeout") or r.startswith("compiler reported errors") or r.startswith("checker produced no verdict") or r.startswith("could not build")) else 1)' "$1/verdict.json"
+resource = r.startswith(("timeout:", "checker produced no verdict: out of memory"))
+ambiguous = r.startswith(("does not compile", "compiler reported errors", "checker produced no verdict", "could not build"))
+sys.exit(0 if d.get("verdict") in ("rejected", "fault") and (resource or (sys.argv[2] == "1" and ambiguous)) else 1)' "$1/verdict.json" "$2"
 }
 
 # ---- what to check next ----------------------------------------------------------------------------------------------
@@ -214,9 +239,14 @@ past_deadline() {
 # The workflow may already have loaded these routes. Read the same trusted
 # census once for any additional shards enabled in this worker version.
 load_worker_routes() {
-  local routes="${BATCH_CENSUS:-/mnt/oma/census}/routes.tsv"
+  local census="${BATCH_CENSUS:-/mnt/oma/census}" routes
+  routes="$census/routes.tsv"
   if uses_pinned_refs && [[ ! -e "$BC/other_routes.tsv" && -s "$routes" ]]; then
     python3 -I "$WS/tools/batch_routes.py" load "$routes" "$BC/other_routes.tsv" "$SHARD" "$SHARDS" || rm -f "$BC/other_routes.tsv"
+  fi
+  if uses_pinned_refs && [[ -s "$census/discovery.tsv" ]]; then
+    python3 -I "$WS/tools/batch_routes.py" load-exact "$census/discovery.tsv" "$BC/other_exact.tsv" "$SHARD" "$SHARDS" ||
+      rm -f "$BC/other_exact.tsv"
   fi
 }
 
@@ -225,19 +255,22 @@ load_worker_routes() {
 # chunk. describe() always checks what arrived against the original listing.
 fetch_batch_refs() {
   local offset spec
-  local -a refs=() chunk=() named=()
+  local -a refs=() chunk=() named=() filter=()
+  # The census derives routes from trees, with rename detection disabled.
+  # Leave fetching the submitted blobs to the worker that checks them.
+  if [[ $CMD == discover ]]; then filter=(--filter=blob:none); fi
   mapfile -t refs < <(awk '$1 ~ /^[0-9]+$/ && length($3) == 40 && $3 ~ /^[0-9a-f]+$/ {
     print "+" $3 ":refs/oma/m/" $1
   }' "$BC/missing.txt")
   for (( offset=0; offset<${#refs[@]}; offset+=400 )); do
     if past_deadline; then log "batch: deadline reached, $(( ${#refs[@]} - offset )) merge refs left unfetched"; return 0; fi
     chunk=("${refs[@]:offset:400}")
-    if git -C "$WS" fetch -q --no-tags --depth 2 origin "${chunk[@]}" 2>/dev/null; then continue; fi
+    if git -C "$WS" fetch -q --no-tags --depth 2 "${filter[@]}" origin "${chunk[@]}" 2>/dev/null; then continue; fi
     named=()
     for spec in "${chunk[@]}"; do
       named+=("+refs/pull/${spec##*/}/merge:${spec#*:}")
     done
-    printf '%s\n' "${named[@]}" | xargs -r -n 100 git -C "$WS" fetch -q --no-tags --depth 2 origin 2>/dev/null || true
+    printf '%s\n' "${named[@]}" | xargs -r -n 100 git -C "$WS" fetch -q --no-tags --depth 2 "${filter[@]}" origin 2>/dev/null || true
   done
 }
 
@@ -264,26 +297,32 @@ describe() {
   # pick() already skips these exact PR + head pairs. Exclude them before
   # every shard fetches their merge commits. Keep open.txt intact for
   # publication, and leave historical batch receipts to the recovery rules.
-  local reviewed="$BC/reviewed.tsv" other="$BC/other_routes.tsv" report=""
+  local reviewed="$BC/reviewed.tsv" other="$BC/other_routes.tsv" exact="$BC/other_exact.tsv" report=""
   # A route is usable only for the same merge and submitted head. Its owner
   # still fetches the ref and derives the full diff locally before selection.
-  if [[ -s "$other" && ! -e "$BC/routes.logged" ]]; then report=1; fi
+  if [[ ( -s "$other" || -s "$exact" ) && ! -e "$BC/routes.logged" ]]; then report=1; fi
   [[ -r "$reviewed" ]] || reviewed=/dev/null
   [[ -r "$other" ]] || other=/dev/null
+  [[ -r "$exact" ]] || exact=/dev/null
   awk -v report="$report" 'FILENAME == ARGV[1] || FILENAME == ARGV[2] {if (NF >= 2) answered[$1, $2] = 1; next}
        FILENAME == ARGV[3] {seen[$1] = 1; next}
        FILENAME == ARGV[4] {elsewhere[$1, $2] = 1; next}
+       FILENAME == ARGV[5] {routed[$1, $2, $3] = 1; next}
        !(($1, $2) in answered) && !($3 in seen) {
-         if (($3, $2) in elsewhere) skipped++; else print
+         if (($3, $2) in elsewhere || ($1, $2, $3) in routed) skipped++; else print
        }
        END {if (report) print "batch: left " skipped+0 " verified merge refs to their owning shards" > "/dev/stderr"}' \
-    "$reviewed" "$BC/rej.tsv" "$BC/meta.tsv" "$other" "$BC/open.txt" > "$BC/new.txt"
+    "$reviewed" "$BC/rej.tsv" "$BC/meta.tsv" "$other" "$exact" "$BC/open.txt" > "$BC/new.txt"
   if [[ -n "$report" ]]; then touch "$BC/routes.logged"; fi
+  describe_pending
+}
+
+describe_pending() {
   [ -s "$BC/new.txt" ] || return 0
   # merge commits not held yet (refs are compared, not objects: asking a partial clone for a missing object fetches it)
   git -C "$WS" for-each-ref --format='%(refname:lstrip=3) %(objectname)' refs/oma/m/ > "$BC/fetched.txt"
   awk 'FILENAME == ARGV[1] {f[$1] = $2; next} f[$1] != $3' "$BC/fetched.txt" "$BC/new.txt" > "$BC/missing.txt"
-  if uses_pinned_refs; then
+  if [[ $CMD == discover ]] || uses_pinned_refs; then
     fetch_batch_refs
   else
     local -a named=()
@@ -325,6 +364,37 @@ for m, h in parents.items():
     touch = any(re.match(r"(proofs|reductions|statements)/", x) for x in ps)
     print("\t".join([m, h, times[h], str(len(ps)), ps[0] if len(ps) == 1 else "", "1" if touch else "0"]))
 PY
+}
+
+read_open_refs() {
+  git -C "$WS" ls-remote origin 'refs/pull/*/head' 'refs/pull/*/merge' > "$BC/refs.txt" 2>/dev/null || return 1
+  awk '{split($2, a, "/"); if (a[4] == "head") h[a[3]] = $1; else m[a[3]] = $1} END {for (p in m) if (p in h) print p, h[p], m[p]}' \
+    "$BC/refs.txt" | sort -n > "$BC/open.txt"
+}
+
+# Make the expensive first pass once while the census reads individual runs.
+# Workers still use their own current ref listing and verify each local pick;
+# missing or stale routes leave the existing discovery path available.
+discover() {  # $1 historical routes, $2 answered heads, $3 previous discovery, $4 output
+  local historical="$1" done="$2" previous="$3" output="$4"
+  read_open_refs || return 1
+  python3 -I "$WS/tools/batch_routes.py" known "$historical" "$BC/known.tsv" || return 1
+  python3 -I "$WS/tools/batch_routes.py" filter-exact "$previous" "$BC/previous.tsv" "$BC/open.txt" || return 1
+  cat "$BC/previous.tsv" >> "$output" || return 1
+  awk 'FILENAME == ARGV[1] {known[$1, $2] = 1; next}
+       FILENAME == ARGV[2] {routed[$1, $2, $3] = 1; next}
+       FILENAME == ARGV[3] {answered[$1, $2] = 1; next}
+       !(($3, $2) in known) && !(($1, $2, $3) in routed) && !(($1, $2) in answered)' \
+    "$BC/known.tsv" "$BC/previous.tsv" "$done" "$BC/open.txt" > "$BC/pending.txt" || return 1
+  log "discovery: $(wc -l < "$BC/pending.txt") unknown revisions, $(wc -l < "$BC/previous.tsv") exact routes reused"
+  local -a refs
+  while ! past_deadline && mapfile -t -n 400 refs && (( ${#refs[@]} )); do
+    printf '%s\n' "${refs[@]}" > "$BC/new.txt"
+    : > "$BC/meta.tsv"
+    describe_pending
+    python3 -I "$WS/tools/batch_routes.py" publish-exact "$BC/new.txt" "$BC/meta.tsv" >> "$output"
+  done < "$BC/pending.txt"
+  log "discovery: $(wc -l < "$output") exact routes ready"
 }
 
 # pick(): the next pull request for this shard, or nothing
@@ -469,16 +539,18 @@ worker() {
   local receipt_refresh_at=0 degraded=0 probes_left=0
   if [[ -e "${BATCH_CENSUS:-/mnt/oma/census}/rejection-gaps.tsv" ]]; then
     degraded=1
-    # Four lookups per shard per wave bound the extra load on GitHub.
+    # Four lookups per shard per wave bound the extra load on GitHub. After them the shard goes on checking without a
+    # lookup (30 Nov: stopping there held each shard to 4 checks per wave while 502s left a gap in nearly every
+    # census); at worst it checks again a head check-proof already rejected, and the merger gives one verdict per head.
     if [[ -n "${GH_TOKEN:-}" && -n "${GITHUB_REPOSITORY:-}" ]]; then probes_left=4; fi
     : > "$BC/deferred.tsv"
-    log "batch: incomplete individual history; at most $probes_left exact-head lookups on this shard"
+    log "batch: incomplete individual history; exact-head lookups for the first $probes_left picks on this shard"
   fi
   if (( SHARDS == 64 && SHARD >= 40 && SHARD < 48 )); then
     receipt_refresh_at=$(( $(date -u +%s) + 900 ))
   fi
   local -a SOLO=()
-  local -A SHARED_EXTRA=()
+  local -A LANE_OVERLAP=() SHARED_EXTRA=()
   touch "$BC/meta.tsv" "$BC/rej.tsv"
   load_worker_routes
   log "worker: shard $SHARD of $SHARDS, $LANES lanes; $(wc -l < "$BC/done.tsv") heads answered by this checker and $(wc -l < "$BC/rej.tsv") rejected by check-proof are not checked again"
@@ -486,14 +558,14 @@ worker() {
   finish() {  # $1 lane: its check ended
     local L="$1" P H M W="$BC/w$1"; read -r P H M <<< "${LANE_ITEM[$1]}"
     if { [[ -n ${SHARED_EXTRA[$L]:-} ]] && ! jq -e '.verdict == "accepted"' "$W/verdict.json" >/dev/null 2>&1; } ||
-        { (( LANES > 1 )) && contended "$W"; }; then
+        { (( LANES > 1 )) && needs_solo_retry "$W" "${LANE_OVERLAP[$L]:-0}"; }; then
       SOLO+=("$P $H $M")
       log "#$P ${H:0:10}: checking again alone at the ordinary memory limit"
     else
       record "$W" "$P" "$M" "$H"
       log "#$P checked in $(( $(date -u +%s) - ${LANE_T0[$1]:-0} )) s"
     fi
-    unset "LANE_ITEM[$1]" "LANE_PID[$1]" "LANE_T0[$1]" "SHARED_EXTRA[$1]"
+    unset "LANE_ITEM[$1]" "LANE_PID[$1]" "LANE_T0[$1]" "LANE_OVERLAP[$1]" "SHARED_EXTRA[$1]"
   }
   while :; do
     # collect the lanes whose check ended
@@ -515,9 +587,6 @@ worker() {
       record "$BC/w0" "$P" "$M" "$H"; unset "LANE_ITEM[0]"
       log "#$P checked alone in $(( $(date -u +%s) - T0 )) s"; continue
     fi
-    if (( degraded && probes_left == 0 )); then
-      [ "$(busy)" = 0 ] && break; sleep 2; continue
-    fi
     local NOW limit=$LANES
     NOW=$(date -u +%s)
     occupied=$(busy)
@@ -533,11 +602,7 @@ worker() {
     # every 15 seconds
     if [ $(( NOW - LAST_REFS )) -ge 15 ]; then
       LAST_REFS=$NOW
-      if git -C "$WS" ls-remote origin 'refs/pull/*/head' 'refs/pull/*/merge' > "$BC/refs.txt" 2>/dev/null; then
-        awk '{split($2, a, "/"); if (a[4] == "head") h[a[3]] = $1; else m[a[3]] = $1} END {for (p in m) if (p in h) print p, h[p], m[p]}' \
-          "$BC/refs.txt" | sort -n > "$BC/open.txt"
-        describe
-      fi
+      if read_open_refs; then describe; fi
     fi
     local PICK P H M
     PICK=$(pick "$PICKS")
@@ -547,7 +612,9 @@ worker() {
     fi
     PICKS=$(( PICKS + 1 ))
     read -r P H M <<< "$PICK"
-    if (( degraded )); then
+    if (( degraded && probes_left == 0 )); then
+      if (( degraded == 1 )); then degraded=2; log "batch: exact-head lookups used up; checking without them"; fi
+    elif (( degraded )); then
       probes_left=$(( probes_left - 1 ))
       if ! gap_head_eligible "$P" "$H"; then
         printf '%s\t%s\n' "$P" "$H" >> "$BC/deferred.tsv"
@@ -566,6 +633,12 @@ worker() {
     if (( limit > LANES )) && ! extra_lane_ready "$(date -u +%s)"; then
       unset "LANE_ITEM[$L]" "LANE_T0[$L]"; continue
     fi
+    for active in "${!LANE_PID[@]}"; do
+      if kill -0 "${LANE_PID[$active]}" 2>/dev/null; then
+        LANE_OVERLAP[$active]=1
+        LANE_OVERLAP[$L]=1
+      fi
+    done
     if (( L == 3 && LANES == 2 )); then
       for active in "${!LANE_PID[@]}" "$L"; do SHARED_EXTRA[$active]=1; done
       log "#$P starting extra lane at 2G"
@@ -655,6 +728,7 @@ once() {  # $1 PR
 
 case "$CMD" in
   worker) worker ;;
+  discover) discover "$2" "$3" "$4" "$5" ;;
   once) once "${2:?pull request number}" ;;
   publish) publish ;;
   stop) stop ;;

@@ -60,6 +60,7 @@ jobs:
           REPO: ${{{{ github.repository }}}}
           OUT: ${{{{ runner.temp }}}}/bcensus
           MAX_SHARDS: "{MAX_SHARDS}"
+          CENSUS_DISCOVERY_BUDGET: "420"
         run: bash tools/batch_census.sh
       - uses: actions/upload-artifact@v4
         with:
@@ -121,6 +122,16 @@ jobs:
             /mnt/oma/fc/.lake
           key: lean-mnt-v1-${{{{ steps.fc.outputs.commit }}}}
           fail-on-cache-miss: true   # the prebuilt tree (warm-lean-cache.yml) or nothing: check-proof covers the gap
+      - uses: actions/cache/restore@v4
+        id: pinned_cache
+        continue-on-error: true
+        with:
+          path: /mnt/oma/fc-pinned-build
+          key: lean-pinned-v1-${{{{ runner.arch }}}}-${{{{ steps.fc.outputs.commit }}}}-${{{{ hashFiles('tools/lean_warm_modules.txt') }}}}
+      - name: Stage trusted pinned builds
+        if: steps.pinned_cache.outputs.cache-hit == 'true'
+        continue-on-error: true
+        run: cp -a /mnt/oma/fc-pinned-build/. "$OMA_FC/.lake/build/"
       - uses: actions/download-artifact@v4
         id: census_artifact
         continue-on-error: ${{{{ github.job == 'early' }}}}
