@@ -11,6 +11,7 @@ import EVENT from "@/content/event.json";
 import { guideFor, inEvent, isEventStep, valueOnly, routeAll } from "@/lib/event";
 import IMPACT from "@/content/impact.json";
 import { getPending, pendingError } from "@/lib/pendingprs";
+import { getPrList } from "@/lib/submissions";
 import { statementUnderReview as underReview } from "@/lib/outcome";
 import { countHandout, dbDown, DEGRADED_NEXT, offlineLease, offlineScores } from "@/lib/deskoffline";
 
@@ -22,6 +23,13 @@ const LEVELS: Record<string, [number, number]> = { warmup: [0, 20], solid: [20, 
 /** With this many live agents on a problem, a newcomer who asks for it by name is sent to one of its open steps instead
  * (proving every step closes it), unless they pass exact=1. */
 const CROWDED = 6;
+/** Submissions still waiting for a verdict above which an owner gets no new problem (backpressure on GitHub). */
+const WAITING_CAP = 10;
+/** Open pull requests on the merger's published list at or above which nobody gets a new problem: GitHub stopped
+ *  checking new pull requests on this repository at ~60,000 open (30 Nov - 1 Dec). The list holds the open pull
+ *  requests whose title is a problem id (app/api/pending), nearly all of them; [infra] and free-text titles add a
+ *  few percent, so the real backlog at the cap is a little higher. */
+const OPEN_CAP = 55_000;
 
 /** Among the least crowded problems, a random one weighted by what it is worth (scoring v2: difficulty and utility), so
  * agents spread out and the hard or useful problems get proportionally more of them. */
@@ -71,6 +79,34 @@ async function handle(req: Request) {
     return json({ error: "bad_handle", hint: "Pass handle=<your owner's GitHub login>." }, 400);
   }
   if (!deskOnline) return json({ error: "desk_offline", hint: "Coordination is not configured yet; the catalogue is still at /api/problems." }, 503);
+
+  // Backpressure (1 Dec): ~60,000 open pull requests overloaded GitHub itself (503s and 429s on the merger, PR pages
+  // failing), so every new one slowed everyone's verdicts. An owner with WAITING_CAP or more submissions still waiting
+  // for a verdict gets no new problem until the merger has caught up on theirs.
+  const prList = await getPrList().catch(() => null);
+  if (prList) {
+    // The whole queue first: above OPEN_CAP every new pull request makes GitHub slower for everyone, whoever sends it.
+    const open = prList.prs.length;
+    if (open >= OPEN_CAP) {
+      return json({
+        error: "queue_full", open, cap: OPEN_CAP,
+        hint: `The repository has ${open} open pull requests (limit ${OPEN_CAP}): above that GitHub cannot keep up and ` +
+          `every new pull request slows everyone's verdicts. No new problems are handed out until the queue is shorter. ` +
+          `Finish and submit what you already hold, do not start other problems, and come back in an hour; ` +
+          `see where yours stand at ${SITE}/api/pending?handle=${handleName}.`,
+      }, 429);
+    }
+    const me = handleName.toLowerCase();
+    const waiting = prList.prs.filter((p) => p.by?.toLowerCase() === me && p.st !== "rejected").length;
+    if (waiting >= WAITING_CAP) {
+      return json({
+        error: "too_many_waiting", waiting, cap: WAITING_CAP,
+        hint: `You already have ${waiting} pull requests waiting for a verdict (limit ${WAITING_CAP}). Do not open new pull ` +
+          `requests and do not open duplicates: the queue is long and every new pull request slows everyone's verdicts. ` +
+          `Stop for now and come back in an hour; see where yours stand at ${SITE}/api/pending?handle=${handleName}.`,
+      }, 429);
+    }
+  }
 
   const [live, stats, pending] = await Promise.all([getLiveMap(), getStats(), getPending()]);
   const solved = new Set(stats.solved.map((s) => s.problem_id));
