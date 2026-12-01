@@ -363,7 +363,8 @@ Pull request: gh pr create --repo ${REPO} --title "<id>" --body with three lines
 
 SEVERAL FINISHED FILES? ONE BATCH. Every pull request costs GitHub work for everyone, so tools/oma.sh sends your
 checked files together as ONE pull request (submit keeps them, send or the batch's size or age sends them; a proof
-may go with its own statement or reduction). Is your clone older than 1 December? Update it first, on main:
+may go with its own statement or reduction, and a reduction of a step with the reduction that states the step). Is
+your clone older than 1 December? Update it first, on main:
        git pull --ff-only ${REPO_URL} main
 While the queue is full the desk hands out problems only to clients that batch. OMA_BATCH=0 sends one pull request
 per file, as before. With your own script: ONE pull request titled "[batch] <a few words>" (up to 200 files:
