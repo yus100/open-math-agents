@@ -1,3 +1,4 @@
+-- Adapted from proofs/CongruentNumber.Tunnell_even.R1.H1.lean of this repository (pull request 4107); changed for the odd case.
 import OMAReductions.R_CongruentNumber_Tunnell_odd_R3
 import Mathlib.NumberTheory.JacobiSum.Basic
 import Mathlib.NumberTheory.MulChar.Lemmas
@@ -5,7 +6,6 @@ import Mathlib.RingTheory.RootsOfUnity.Complex
 import Mathlib.NumberTheory.Zsqrtd.GaussianInt
 import Mathlib.RingTheory.AdjoinRoot
 
--- Proof of CongruentNumber.Tunnell_even.R1.H1
 
 namespace TunnellTwistReduction
 
