@@ -119,9 +119,67 @@ def idx (d u : T3 Z4) : Fin 16 :=
     Nat.mod_lt _ (by decide)⟩
 def rd (s : Bool) : T3 Z4 := if s then (0,0,0) else (1,0,1)
 def ru (s : Bool) : T3 Z4 := if s then (1,1,1) else (2,1,2)
+abbrev MT (d : T3 Z4) : Prop := ∀ u : T3 Z4, adm d u → ∀ q : T4 Z4,
+    (Cz d u q ↔ Cz (rd (sgb d u)) (ru (sgb d u)) (act (gp (idx d u)) (gs (idx d u)) q))
+-- The sixteen parts of `main_table`. They are `def`s on purpose: the body of a `lemma` is elaborated as a
+-- background task, and then the memory of the kernel checks adds up from one part to the next.
 set_option maxRecDepth 100000 in
+def mt00 : ∀ c : Z4, MT (0,0,c) := by decide +kernel
+set_option maxRecDepth 100000 in
+def mt01 : ∀ c : Z4, MT (0,1,c) := by decide +kernel
+set_option maxRecDepth 100000 in
+def mt02 : ∀ c : Z4, MT (0,2,c) := by decide +kernel
+set_option maxRecDepth 100000 in
+def mt03 : ∀ c : Z4, MT (0,3,c) := by decide +kernel
+set_option maxRecDepth 100000 in
+def mt10 : ∀ c : Z4, MT (1,0,c) := by decide +kernel
+set_option maxRecDepth 100000 in
+def mt11 : ∀ c : Z4, MT (1,1,c) := by decide +kernel
+set_option maxRecDepth 100000 in
+def mt12 : ∀ c : Z4, MT (1,2,c) := by decide +kernel
+set_option maxRecDepth 100000 in
+def mt13 : ∀ c : Z4, MT (1,3,c) := by decide +kernel
+set_option maxRecDepth 100000 in
+def mt20 : ∀ c : Z4, MT (2,0,c) := by decide +kernel
+set_option maxRecDepth 100000 in
+def mt21 : ∀ c : Z4, MT (2,1,c) := by decide +kernel
+set_option maxRecDepth 100000 in
+def mt22 : ∀ c : Z4, MT (2,2,c) := by decide +kernel
+set_option maxRecDepth 100000 in
+def mt23 : ∀ c : Z4, MT (2,3,c) := by decide +kernel
+set_option maxRecDepth 100000 in
+def mt30 : ∀ c : Z4, MT (3,0,c) := by decide +kernel
+set_option maxRecDepth 100000 in
+def mt31 : ∀ c : Z4, MT (3,1,c) := by decide +kernel
+set_option maxRecDepth 100000 in
+def mt32 : ∀ c : Z4, MT (3,2,c) := by decide +kernel
+set_option maxRecDepth 100000 in
+def mt33 : ∀ c : Z4, MT (3,3,c) := by decide +kernel
+lemma z4_cases (a : Z4) : a=0 ∨ a=1 ∨ a=2 ∨ a=3 := by revert a; decide
 lemma main_table : ∀ d u : T3 Z4, adm d u → ∀ q : T4 Z4,
-    (Cz d u q ↔ Cz (rd (sgb d u)) (ru (sgb d u)) (act (gp (idx d u)) (gs (idx d u)) q)) := by decide +kernel
+    (Cz d u q ↔ Cz (rd (sgb d u)) (ru (sgb d u)) (act (gp (idx d u)) (gs (idx d u)) q)) := by
+  rintro ⟨a,b,c⟩
+  rcases z4_cases a with rfl|rfl|rfl|rfl
+  · rcases z4_cases b with rfl|rfl|rfl|rfl
+    · exact mt00 c
+    · exact mt01 c
+    · exact mt02 c
+    · exact mt03 c
+  · rcases z4_cases b with rfl|rfl|rfl|rfl
+    · exact mt10 c
+    · exact mt11 c
+    · exact mt12 c
+    · exact mt13 c
+  · rcases z4_cases b with rfl|rfl|rfl|rfl
+    · exact mt20 c
+    · exact mt21 c
+    · exact mt22 c
+    · exact mt23 c
+  · rcases z4_cases b with rfl|rfl|rfl|rfl
+    · exact mt30 c
+    · exact mt31 c
+    · exact mt32 c
+    · exact mt33 c
 set_option maxRecDepth 100000 in
 lemma neg_table : ∀ (s : Bool) (q : T4 Z4), Cz (rd s) (ru s) (-q) ↔ Cz (rd s) (ru s) q := by decide +kernel
 noncomputable def A (s : Bool) (m : ℕ) : ℕ := Nat.card {x : T4 ℤ // nsq x=(m:ℤ) ∧ Cz (rd s) (ru s) (c4 x)}
