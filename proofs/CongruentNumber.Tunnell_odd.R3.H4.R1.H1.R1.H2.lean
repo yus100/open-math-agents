@@ -5936,21 +5936,24 @@ namespace TunnellDyadicOne
 open TunnellHurwitzFour TunnellShell TunnellToricSign TunnellTwoProjectionTransport TunnellBrandtDoubleCoset Finset
 /- S1 -/
 def orderUnits : Finset H4 := univ.filter fun x => x.2.2.1=0 ∧ x.2.2.2=0 ∧ (x.1.val+x.2.1.val)%2=1
+-- Every `decide +kernel` table of this file is a `def` on purpose: the body of a `lemma` is elaborated as a
+-- background task, and then the memory of the kernel checks adds up from one table to the next. For the same
+-- reason `orbit_rep_aux` and `orbit_cl_aux` are cut into four parts each.
 set_option maxRecDepth 100000 in
-lemma order_card : orderUnits.card=8 := by decide +kernel
+def order_card : orderUnits.card=8 := by decide +kernel
 set_option maxRecDepth 100000 in
-lemma order_units : ∀ a∈orderUnits, a∈units := by decide +kernel
+def order_units : ∀ a∈orderUnits, a∈units := by decide +kernel
 set_option maxRecDepth 100000 in
-lemma order_nr : ∀ a∈orderUnits, nr a=1 := by decide +kernel
+def order_nr : ∀ a∈orderUnits, nr a=1 := by decide +kernel
 set_option maxRecDepth 100000 in
-lemma order_closed : ∀ a∈orderUnits, ∀ b∈orderUnits, prod a b∈orderUnits := by decide +kernel
+def order_closed : ∀ a∈orderUnits, ∀ b∈orderUnits, prod a b∈orderUnits := by decide +kernel
 set_option maxRecDepth 100000 in
-lemma order_inverse : ∀ a∈orderUnits, ∃ b∈orderUnits, prod a b=e ∧ prod b a=e := by decide +kernel
+def order_inverse : ∀ a∈orderUnits, ∃ b∈orderUnits, prod a b=e ∧ prod b a=e := by decide +kernel
 set_option maxRecDepth 100000 in
-lemma order_bar : ∀ a∈orderUnits, bar a∈orderUnits := by decide +kernel
+def order_bar : ∀ a∈orderUnits, bar a∈orderUnits := by decide +kernel
 lemma units_iff (s : H4) : s∈units ↔ (nr s).val%2=1 := by simp [units]
 set_option maxRecDepth 100000 in
-lemma order_iff_aux : ∀ t : H4, (nr t).val%2=1 → (t.2.2.1=0 ∧ t.2.2.2=0 ↔ t∈orderUnits) := by decide +kernel
+def order_iff_aux : ∀ t : H4, (nr t).val%2=1 → (t.2.2.1=0 ∧ t.2.2.2=0 ↔ t∈orderUnits) := by decide +kernel
 lemma order_iff : ∀ t∈units, (t.2.2.1=0 ∧ t.2.2.2=0 ↔ t∈orderUnits) := fun t ht => order_iff_aux t ((units_iff t).1 ht)
 lemma coset_action (u : H4) (hu : u∈orderUnits) (x : H4) :
     (prod (bar u) x∈orderUnits ↔ x∈orderUnits) ∧ (prod x u∈orderUnits ↔ x∈orderUnits) := by
@@ -5967,11 +5970,27 @@ lemma coset_action (u : H4) (hu : u∈orderUnits) (x : H4) :
 def crit {R : Type*} [CommRing R] (v q : H R) : H R := prod ((1,0,0,0)+v) (q+prod (prod v q) v)
 lemma linear_crit {R : Type*} [CommRing R] (s : H R) (a b c d : R) :
     crit s (a,b,c,d)=a • crit s (1,0,0,0)+b • crit s (0,1,0,0)+c • crit s (0,0,1,0)+d • crit s (0,0,0,1) := by
-  rcases s with ⟨s,t,u,v⟩
-  refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_))
-  all_goals dsimp [crit,prod]; ring
+  have hr (x y z : H R) : prod x (y+z)=prod x y+prod x z := by
+    rcases x with ⟨x1,x2,x3,x4⟩; rcases y with ⟨y1,y2,y3,y4⟩; rcases z with ⟨z1,z2,z3,z4⟩
+    refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)); all_goals dsimp [prod]; ring
+  have hl (x y z : H R) : prod (x+y) z=prod x z+prod y z := by
+    rcases x with ⟨x1,x2,x3,x4⟩; rcases y with ⟨y1,y2,y3,y4⟩; rcases z with ⟨z1,z2,z3,z4⟩
+    refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)); all_goals dsimp [prod]; ring
+  have sr (r : R) (x y : H R) : prod x (r • y)=r • prod x y := by
+    rcases x with ⟨x1,x2,x3,x4⟩; rcases y with ⟨y1,y2,y3,y4⟩
+    refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)); all_goals dsimp [prod]; ring
+  have sl (r : R) (x y : H R) : prod (r • x) y=r • prod x y := by
+    rcases x with ⟨x1,x2,x3,x4⟩; rcases y with ⟨y1,y2,y3,y4⟩
+    refine Prod.ext ?_ (Prod.ext ?_ (Prod.ext ?_ ?_)); all_goals dsimp [prod]; ring
+  have ca (p q : H R) : crit s (p+q)=crit s p+crit s q := by
+    unfold crit; rw [hr s,hl (prod s p),add_add_add_comm,hr]
+  have cs (r : R) (q : H R) : crit s (r • q)=r • crit s q := by
+    unfold crit; rw [sr,sl,←smul_add,sr]
+  have h : ((a,b,c,d) : H R)=a • (1,0,0,0)+b • (0,1,0,0)+c • (0,0,1,0)+d • (0,0,0,1) := by simp
+  conv_lhs => rw [h]
+  rw [ca,ca,ca,cs,cs,cs,cs]
 set_option maxRecDepth 100000 in
-lemma crit_table : ∀ x : Z8, x.val%2=1 → ∀ k l : ZMod 2,
+def crit_table : ∀ x : Z8, x.val%2=1 → ∀ k l : ZMod 2,
     let A := crit (TunnellRamifiedTwoTable.V x (4*(k.val:Z8)) (4*(l.val:Z8)))
     A (1,0,0,0)=0 ∧ A (0,1,0,0)=0 ∧ ∀ c d : Z8, (c • A (0,0,1,0)+d • A (0,0,0,1)=0 ↔
       TunnellRamifiedTwoTable.four c=0 ∧ TunnellRamifiedTwoTable.four d=0) := by decide +kernel
@@ -5986,24 +6005,54 @@ theorem kernel (q : H Z8) (x : Z8) (hx : x.val%2=1) (k l : ZMod 2) :
 def code : ℕ := 9473421217493707348619427415584657658776136174201174810887438067562336654426219916319581914958601457524558325077439572829294524618756336361169734797885440
 def cl (x : H4) : Fin 4 := ⟨code/4^(x.1.val+4*x.2.1.val+16*x.2.2.1.val+64*x.2.2.2.val)%4,Nat.mod_lt _ (by decide)⟩
 def rep (i : Fin 4) : H4 := ![(1,0,0,0),(1,0,2,0),(1,0,0,1),(0,0,1,1)] i
-lemma rep_cl : ∀ i, rep i∈units ∧ cl (rep i)=i := by decide +kernel
+def rep_cl : ∀ i, rep i∈units ∧ cl (rep i)=i := by decide +kernel
+abbrev orbitPart (s : H4) : Prop :=
+    (nr s).val%2=1 → ∃ a∈globalUnits, ∃ u∈orderUnits, prod (prod a (rep (cl s))) u=s
 set_option maxRecDepth 100000 in
-lemma orbit_rep_aux : ∀ s : H4, (nr s).val%2=1 → ∃ a∈globalUnits, ∃ u∈orderUnits, prod (prod a (rep (cl s))) u=s := by decide +kernel
+def orbit_rep_0 : ∀ t : Z4 × Z4 × Z4, orbitPart (0,t) := by decide +kernel
+set_option maxRecDepth 100000 in
+def orbit_rep_1 : ∀ t : Z4 × Z4 × Z4, orbitPart (1,t) := by decide +kernel
+set_option maxRecDepth 100000 in
+def orbit_rep_2 : ∀ t : Z4 × Z4 × Z4, orbitPart (2,t) := by decide +kernel
+set_option maxRecDepth 100000 in
+def orbit_rep_3 : ∀ t : Z4 × Z4 × Z4, orbitPart (3,t) := by decide +kernel
+lemma z4_cases (a : Z4) : a=0 ∨ a=1 ∨ a=2 ∨ a=3 := by revert a; decide
+lemma orbit_rep_aux : ∀ s : H4, (nr s).val%2=1 → ∃ a∈globalUnits, ∃ u∈orderUnits, prod (prod a (rep (cl s))) u=s := by
+  rintro ⟨a,t⟩
+  rcases z4_cases a with rfl|rfl|rfl|rfl
+  · exact orbit_rep_0 t
+  · exact orbit_rep_1 t
+  · exact orbit_rep_2 t
+  · exact orbit_rep_3 t
 lemma orbit_rep : ∀ s∈units, ∃ a∈globalUnits, ∃ u∈orderUnits, prod (prod a (rep (cl s))) u=s := fun s hs => orbit_rep_aux s ((units_iff s).1 hs)
+abbrev orbitClPart (i : Fin 4) : Prop := ∀ a∈globalUnits, ∀ u∈orderUnits,
+    (nr (prod (prod a (rep i)) u)).val%2=1 ∧ cl (prod (prod a (rep i)) u)=i
 set_option maxRecDepth 100000 in
+def orbit_cl_0 : orbitClPart 0 := by decide +kernel
+set_option maxRecDepth 100000 in
+def orbit_cl_1 : orbitClPart 1 := by decide +kernel
+set_option maxRecDepth 100000 in
+def orbit_cl_2 : orbitClPart 2 := by decide +kernel
+set_option maxRecDepth 100000 in
+def orbit_cl_3 : orbitClPart 3 := by decide +kernel
 lemma orbit_cl_aux : ∀ a∈globalUnits, ∀ u∈orderUnits, ∀ i,
-    (nr (prod (prod a (rep i)) u)).val%2=1 ∧ cl (prod (prod a (rep i)) u)=i := by decide +kernel
+    (nr (prod (prod a (rep i)) u)).val%2=1 ∧ cl (prod (prod a (rep i)) u)=i := fun a ha u hu i =>
+  match i with
+  | 0 => orbit_cl_0 a ha u hu
+  | 1 => orbit_cl_1 a ha u hu
+  | 2 => orbit_cl_2 a ha u hu
+  | 3 => orbit_cl_3 a ha u hu
 lemma orbit_cl : ∀ a∈globalUnits, ∀ u∈orderUnits, ∀ i,
     prod (prod a (rep i)) u∈units ∧ cl (prod (prod a (rep i)) u)=i := fun a ha u hu i => by
   rw [units_iff]
   exact orbit_cl_aux a ha u hu i
 set_option maxRecDepth 100000 in
-lemma cl_norm_aux : ∀ s : H4, (nr s).val%2=1 → (cl s=0 ∨ cl s=1 ↔ nr s=1) := by decide +kernel
+def cl_norm_aux : ∀ s : H4, (nr s).val%2=1 → (cl s=0 ∨ cl s=1 ↔ nr s=1) := by decide +kernel
 lemma cl_norm : ∀ s∈units, (cl s=0 ∨ cl s=1 ↔ nr s=1) := fun s hs => cl_norm_aux s ((units_iff s).1 hs)
 set_option maxRecDepth 100000 in
-lemma class_card : ∀ i, (units.filter fun s => cl s=i).card=48 := by decide +kernel
+def class_card : ∀ i, (units.filter fun s => cl s=i).card=48 := by decide +kernel
 set_option maxRecDepth 100000 in
-lemma stabilizer : ∀ i j, (globalUnits.filter fun a => prod (prod (bar (rep i)) a) (rep j)∈orderUnits).card=
+def stabilizer : ∀ i j, (globalUnits.filter fun a => prod (prod (bar (rep i)) a) (rep j)∈orderUnits).card=
     if i=j then 4 else 0 := by decide +kernel
 end TunnellDyadicOne
 end
@@ -6020,7 +6069,7 @@ def Phi (w : Vec Z8) : ℤ :=
 def Phi' (w : Vec Z8) : ℤ :=
   if w.2.1.val%4=2 ∧ w.2.2.val%4=2 then (if (w.2.1=w.2.2 ↔ w.1.val%4=3) then 1 else -1) else 0
 set_option maxRecDepth 100000 in
-lemma class_table_aux : ∀ q : H4, (nr q).val%2=1 → ∀ x : Z8, x.val%2=1 → ∀ k l : ZMod 2,
+def class_table_aux : ∀ q : H4, (nr q).val%2=1 → ∀ x : Z8, x.val%2=1 → ∀ k l : ZMod 2,
     let v : Vec Z8 := (x,4*(k.val:Z8),4*(l.val:Z8))
     let w := rotate (lift4 q) v
     w.1.val%2=1 → Phi w=phi (cl q)*Phi v ∧ Phi' w=phi' (cl q)*(Phi v*chi x) := by decide +kernel
@@ -6029,13 +6078,13 @@ lemma class_table : ∀ q∈units, ∀ x : Z8, x.val%2=1 → ∀ k l : ZMod 2,
     let w := rotate (lift4 q) v
     w.1.val%2=1 → Phi w=phi (cl q)*Phi v ∧ Phi' w=phi' (cl q)*(Phi v*chi x) := fun q hq => class_table_aux q ((units_iff q).1 hq)
 set_option maxRecDepth 100000 in
-lemma shift_table : ∀ (w : Vec Z8) (t : Z8), let w' : Vec Z8 := (w.1+4*t,w.2.1+4*t,w.2.2+4*t)
+def shift_table : ∀ (w : Vec Z8) (t : Z8), let w' : Vec Z8 := (w.1+4*t,w.2.1+4*t,w.2.2+4*t)
     w'.1.val%2=w.1.val%2 ∧ Phi w'=Phi w ∧ Phi' w'=Phi' w := by decide +kernel
 set_option maxRecDepth 100000 in
-lemma scale_table : ∀ t : Z8, t.val%2=1 → ∀ w : Vec Z8, w.1.val%2=1 → let w' : Vec Z8 := (t*w.1,t*w.2.1,t*w.2.2)
+def scale_table : ∀ t : Z8, t.val%2=1 → ∀ w : Vec Z8, w.1.val%2=1 → let w' : Vec Z8 := (t*w.1,t*w.2.1,t*w.2.2)
     w'.1.val%2=1 ∧ Phi w'=Phi w ∧ Phi' w'=chi t*Phi' w := by decide +kernel
 set_option maxRecDepth 100000 in
-lemma symm_table : ∀ w : Vec Z8, w.1.val%2=1 → Phi (w.1,-w.2.1,-w.2.2)=Phi w ∧ Phi (-w.1,w.2.1,-w.2.2)=Phi w ∧
+def symm_table : ∀ w : Vec Z8, w.1.val%2=1 → Phi (w.1,-w.2.1,-w.2.2)=Phi w ∧ Phi (-w.1,w.2.1,-w.2.2)=Phi w ∧
     Phi' (w.1,-w.2.1,-w.2.2)=Phi' w ∧ Phi' (-w.1,w.2.1,-w.2.2)=Phi' w ∧ Phi' (w.1,w.2.1,-w.2.2)= -Phi' w := by
   decide +kernel
 lemma base_table : ∀ x : Z8, x.val%2=1 → ∀ k l : ZMod 2, Phi (x,4*(k.val:Z8),4*(l.val:Z8))^2=1 := by decide
@@ -6121,7 +6170,7 @@ lemma r4_rot (q : H ℤ) (v : Triple) : r4 (rotate q v)=rotate (modFour q) (r4 v
   obtain ⟨x,y,z⟩ := v
   simp [r4,modFour,rotate]
 set_option maxRecDepth 100000 in
-lemma norm_table_aux : ∀ q : H4, (nr q).val%2=1 → ∀ v : Vec Z4, v.1.val%2=1 → (v.2.1=0 ∧ v.2.2=0 ∨ v.2.1=2 ∧ v.2.2=2) →
+def norm_table_aux : ∀ q : H4, (nr q).val%2=1 → ∀ v : Vec Z4, v.1.val%2=1 → (v.2.1=0 ∧ v.2.2=0 ∨ v.2.1=2 ∧ v.2.2=2) →
     (rotate q v).1.val%2=1 → (((rotate q v).2.1=0 ↔ v.2.1=0) ↔ nr q=1) := by decide +kernel
 lemma norm_table : ∀ q∈units, ∀ v : Vec Z4, v.1.val%2=1 → (v.2.1=0 ∧ v.2.2=0 ∨ v.2.1=2 ∧ v.2.2=2) →
     (rotate q v).1.val%2=1 → (((rotate q v).2.1=0 ↔ v.2.1=0) ↔ nr q=1) := fun q hq => norm_table_aux q ((units_iff q).1 hq)
@@ -6863,7 +6912,7 @@ lemma geom_raw {d m : ℕ} (h8 : d%8=1) (hm : Odd m) {v s t : Triple} (hv : v∈
   simp only [modFour_mul,red_bar] at e
   simp only [indicator,e]
 set_option maxRecDepth 100000 in
-lemma flip_table : ∀ w : Vec Z8, Phi' (w.1,w.2.1,-w.2.2)= -Phi' w ∧ Phi' (w.1,-w.2.1,-w.2.2)=Phi' w := by
+def flip_table : ∀ w : Vec Z8, Phi' (w.1,w.2.1,-w.2.2)= -Phi' w ∧ Phi' (w.1,-w.2.1,-w.2.2)=Phi' w := by
   decide +kernel
 lemma Phi'_flip (w : Triple) : Phi' (redVec (w.1,w.2.1,-w.2.2))= -Phi' (redVec w) ∧
     Phi' (redVec (w.1,-w.2.1,-w.2.2))=Phi' (redVec w) := by
