@@ -1,3 +1,5 @@
+-- Adapted from proofs/CongruentNumber.Tunnell_even.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.R1.H1.R1.H3.R1.H1.lean of this repository (pull request 44339); changed for the odd case.
+-- Adapted from proofs/CongruentNumber.Tunnell_even.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.R1.H1.R1.H1.R1.H4.R1.H4.lean of this repository (pull request 48282); changed for the odd case.
 import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H2_R1_H4_R1
 import Mathlib
 /-! Generation and descent of Kummer radicals. Includes declarations adapted from ClassFieldTheory, revision 2e6280f9d2579705a0cc6c76ec68c2b60f9c601a (https://github.com/n-yamaguchi-0729/ClassFieldTheory). -/

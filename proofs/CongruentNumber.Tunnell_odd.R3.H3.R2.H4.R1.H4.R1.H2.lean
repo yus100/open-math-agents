@@ -1,3 +1,4 @@
+-- Adapted from proofs/CongruentNumber.Tunnell_even.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.R1.H4.lean of this repository (pull request 32574); changed for the odd case.
 import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H4_R1_H4_R1
 import Mathlib
 /-! The integer-unit norm of an unramified local extension is surjective. The supporting local-field declarations are adapted from ClassFieldTheory, revision 2e6280f9d2579705a0cc6c76ec68c2b60f9c601a, https://github.com/n-yamaguchi-0729/ClassFieldTheory. Selected declarations are combined and imports replaced by their dependency declarations below. -/

@@ -1,5 +1,8 @@
+-- Adapted from proofs/CongruentNumber.Tunnell_even.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H2.R1.H1.R1.H2.R1.H3.lean of this repository (pull request 37149); changed for the odd case.
 import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H3_R2_H3_R1
 import Mathlib
+
+/-! The sections of this file marked ClassFieldTheory are adapted from ClassFieldTheory, https://github.com/n-yamaguchi-0729/ClassFieldTheory (the files of this tree that name a revision use 2e6280f9d2579705a0cc6c76ec68c2b60f9c601a), under the Apache License, Version 2.0, reproduced in this file. -/
 /-! The tensor idèle class representation and transfer norms. The local and cohomological calculations use ClassFieldTheory, commit 2e6280f9d2579705a0cc6c76ec68c2b60f9c601a. -/
 /-
                                  Apache License

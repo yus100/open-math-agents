@@ -1,3 +1,4 @@
+-- Adapted from reductions/CongruentNumber.Tunnell_even.R1.H3.R1.H2.R1.H1.R1.lean of this repository (pull request 7927); changed for the odd case.
 import OMAReductions.R_CongruentNumber_Tunnell_odd_R3_H4_R1_H2_R1
 import Mathlib
 
