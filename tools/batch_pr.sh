@@ -6,7 +6,10 @@
 #     rules, the shortest-proof rule, the trusted lint and the Lean check in the sandbox), as a commit of main plus that
 #     one file;
 #   - statements first, then reductions, then proofs, each phase on top of main plus the files of the batch already
-#     accepted, so a proof may travel with its own statement or reduction;
+#     accepted, so a proof may travel with its own statement or reduction; the reductions go by depth (the number of
+#     .R<n> in the id), one phase each, so the reduction of a step may travel with the reduction that states the step,
+#     and a whole tree in one batch; a file whose statement or reduction came in the same batch, was not accepted and
+#     is not on main is not checked: it is rejected with it (after a fault: a fault too, which does not close the batch);
 #   - every accepted file lands in ONE commit on main, with the pull request's head as second parent (GitHub marks the
 #     pull request merged); a file whose prerequisite changed on main meanwhile, or that someone else landed first, is
 #     left out;
@@ -114,12 +117,26 @@ AUTHOR=$(jq -r .user.login "$BC/pr.json"); TITLE=$(jq -r .title "$BC/pr.json")
 [[ $("${G[@]}" rev-parse refs/batch/head) == "$HEAD_SHA" ]] || die "the pull request's head moved while it was read" 3
 START=$("${G[@]}" rev-parse refs/batch/main)
 MB=$("${G[@]}" merge-base "$START" "$HEAD_SHA") || die "the pull request shares no history with main"
-declare -a PATHS=() STATUS=() KIND=() VERDICT=() REASON=() BLOB=()
+declare -a PATHS=() STATUS=() KIND=() VERDICT=() REASON=() BLOB=() PHASE=()
 while IFS= read -r -d '' st && IFS= read -r -d '' path; do
-  PATHS+=("$path"); STATUS+=("$st"); BLOB+=(""); KIND+=(""); VERDICT+=(""); REASON+=("")
+  PATHS+=("$path"); STATUS+=("$st"); BLOB+=(""); KIND+=(""); VERDICT+=(""); REASON+=(""); PHASE+=("")
 done < <("${G[@]}" diff --name-status --no-renames -z "$MB" "$HEAD_SHA")
 N=${#PATHS[@]}
 (( N > 0 || CREDIT_ONLY )) || die "#$PR changes no file" 3   # a credit-only run reads the batch commit on main instead
+# The phase of a file, which is also its place when the batch lands and is credited: statements (0), then reductions by
+# depth (the number of .R<n> in the id: the reduction of a step comes after the reduction that states the step), then
+# proofs (99). A statement or reduction is always in an earlier phase than the files checked against it.
+phase_of() {
+  local id d=0
+  id=$(basename "$1" .lean)
+  case "$1" in
+    statements/*) echo 0 ;;
+    reductions/*)
+      while [[ $id =~ ^(.+)\.R[0-9]+(\.H[0-9]+)?$ ]]; do id=${BASH_REMATCH[1]}; d=$(( d + 1 )); done
+      echo $(( d > 0 ? d : 1 )) ;;
+    *) echo 99 ;;
+  esac
+}
 if (( N > BATCH_MAX )); then
   TOO_MANY=1
 else
@@ -127,7 +144,7 @@ else
   for (( i = 0; i < N; i++ )); do
     p=${PATHS[$i]} s=${STATUS[$i]}
     if [[ $p =~ $SUB_RE ]] && { [[ $s == A ]] || [[ $s == M && $p == proofs/* ]]; }; then
-      KIND[$i]=${p%%/*}
+      KIND[$i]=${p%%/*}; PHASE[$i]=$(phase_of "$p")
       BLOB[$i]=$("${G[@]}" rev-parse "$HEAD_SHA:$p") || { VERDICT[$i]=rejected; REASON[$i]="could not read the file"; }
     else
       VERDICT[$i]=rejected
@@ -135,8 +152,24 @@ else
     fi
   done
 fi
+PHASES=$(printf '%s\n' "${PHASE[@]}" | grep . | sort -nu)   # the phases this batch has, in order
 
-# --- checks, one phase per kind --------------------------------------------------------------------------------------
+# --- checks, one phase per kind (the reductions: one per depth) ------------------------------------------------------
+prerequisite_of() {  # the statement or reduction a submission is checked against (none for a statement)
+  local p=$1 id target
+  id=$(basename "$p" .lean)
+  case "$p" in
+    statements/*) return 1 ;;
+    reductions/*)
+      target=${id%.R*}
+      if [[ $target =~ ^(.+\.R[0-9]+)\.H[0-9]+$ ]]; then printf 'reductions/%s.lean\n' "${BASH_REMATCH[1]}"
+      else printf 'statements/%s.lean\n' "$target"; fi ;;
+    proofs/*)
+      if [[ $id =~ ^(.+\.R[0-9]+)\.H[0-9]+$ ]]; then printf 'reductions/%s.lean\n' "${BASH_REMATCH[1]}"
+      else printf 'statements/%s.lean\n' "$id"; fi ;;
+  esac
+}
+index_of() { local q=$1 j; for (( j = 0; j < N; j++ )); do [[ ${PATHS[$j]} == "$q" ]] && { echo "$j"; return 0; }; done; return 1; }
 # A commit of $1 plus the files whose indexes follow (their blobs at the paths they have in the pull request).
 with_files() {
   local base=$1; shift
@@ -162,10 +195,24 @@ check_one() {  # $1 index, $2 phase tip; writes $BC/v.<index>.json
 }
 TIP=$START
 if (( ! TOO_MANY && ! CREDIT_ONLY )); then
-  for kind in statements reductions proofs; do
+  for phase in $PHASES; do
     todo=()
-    for (( i = 0; i < N; i++ )); do [[ ${KIND[$i]} == "$kind" && -z ${VERDICT[$i]} ]] && todo+=("$i"); done
+    for (( i = 0; i < N; i++ )); do
+      [[ ${PHASE[$i]} == "$phase" && -z ${VERDICT[$i]} ]] || continue
+      # Its statement or reduction is a file of this batch that was not accepted, and main has none: there is nothing
+      # to check it against, so the checker is not asked (its lint would only miss the file). Rejected with it; after
+      # a fault it was not checked either, which does not close the batch.
+      if pre=$(prerequisite_of "${PATHS[$i]}") && j=$(index_of "$pre") && [[ ${VERDICT[$j]} != accepted ]] &&
+          ! "${G[@]}" cat-file -e "$TIP:$pre" 2>/dev/null; then
+        if [[ ${VERDICT[$j]} == rejected ]]; then VERDICT[$i]=rejected; why="was rejected"
+        else VERDICT[$i]=fault; why="could not be checked"; fi
+        REASON[$i]="its prerequisite $pre in this batch $why"
+        log "${PATHS[$i]}: ${VERDICT[$i]} ${REASON[$i]}"; continue
+      fi
+      todo+=("$i")
+    done
     (( ${#todo[@]} )) || continue
+    kind=${KIND[${todo[0]}]}; [[ $kind == reductions ]] && kind="reductions, depth $phase"
     # The checker reads main from $WS (its HEAD and its tools, data, reductions, statements): main plus this batch so far.
     "${G[@]}" checkout -q -f --detach "$TIP" || die "cannot check out $TIP in $WS"
     log "$kind: ${#todo[@]} files on $TIP"
@@ -209,21 +256,6 @@ flagged_on() {  # $1 commit, $2 statement id: flagged in the review files the me
 }
 
 # --- land the accepted files -----------------------------------------------------------------------------------------
-prerequisite_of() {  # the statement or reduction a submission is checked against (none for a statement)
-  local p=$1 id target
-  id=$(basename "$p" .lean)
-  case "$p" in
-    statements/*) return 1 ;;
-    reductions/*)
-      target=${id%.R*}
-      if [[ $target =~ ^(.+\.R[0-9]+)\.H[0-9]+$ ]]; then printf 'reductions/%s.lean\n' "${BASH_REMATCH[1]}"
-      else printf 'statements/%s.lean\n' "$target"; fi ;;
-    proofs/*)
-      if [[ $id =~ ^(.+\.R[0-9]+)\.H[0-9]+$ ]]; then printf 'reductions/%s.lean\n' "${BASH_REMATCH[1]}"
-      else printf 'statements/%s.lean\n' "$id"; fi ;;
-  esac
-}
-index_of() { local q=$1 j; for (( j = 0; j < N; j++ )); do [[ ${PATHS[$j]} == "$q" ]] && { echo "$j"; return 0; }; done; return 1; }
 MERGED=""; PUSH_FAILED=0; HEAD_MOVED=0; NOTHING_LEFT=0; declare -a LANDED=() NEWPRE=()
 accepted_any=0; for (( i = 0; i < N; i++ )); do [[ ${VERDICT[$i]} == accepted ]] && accepted_any=1; done
 # The pull request must still be open at the head that was checked (a contributor may update it meanwhile): read once
@@ -267,9 +299,9 @@ if (( accepted_any && ! DRY_RUN && ! CREDIT_ONLY )); then
     # In phase order: a file lands only if its statement or reduction is on main unchanged since the checks, or lands
     # with it in this batch (so leaving out a reduction leaves out the proofs of its steps too).
     LANDED=(); NEWPRE=(); declare -A LAND=()
-    for kind in statements reductions proofs; do
+    for phase in $PHASES; do
       for (( i = 0; i < N; i++ )); do
-        [[ ${KIND[$i]} == "$kind" && ${VERDICT[$i]} == accepted ]] || continue
+        [[ ${PHASE[$i]} == "$phase" && ${VERDICT[$i]} == accepted ]] || continue
         p=${PATHS[$i]}
         if grep -qxF -- "$p" <<< "$changed"; then
           VERDICT[$i]=rejected; REASON[$i]="landed on main from another pull request while this batch was checked"; continue
@@ -349,7 +381,9 @@ if [[ -n $MERGED ]]; then
   # HOLD_HOURS old and the statement is not flagged; the sweep (--sweep) sends it then.
   added=$("${G[@]}" diff --name-only --diff-filter=A "$MERGED^1" "$MERGED")
   due=$(( $("${G[@]}" log -1 --format=%ct "$MERGED") + HOLD_HOURS * 3600 )); now=$(date -u +%s)
-  for i in "${LANDED[@]}"; do
+  # In phase order (a credit-only run reads the files from the batch commit, in path order): the site must know a
+  # statement or reduction before the files checked against it.
+  for i in $(for i in "${LANDED[@]}"; do echo "$(phase_of "${PATHS[$i]}") $i"; done | sort -s -n | cut -d' ' -f2); do
     p=${PATHS[$i]}; held=0; root=""
     if [[ $p == proofs/* || $p == reductions/* ]]; then
       root=$(root_of "$(basename "$p" .lean)")
